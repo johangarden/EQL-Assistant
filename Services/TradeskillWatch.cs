@@ -62,6 +62,8 @@ public sealed class TradeskillWatch
     private readonly Dictionary<string, LearnedStation> _stations = new(StringComparer.OrdinalIgnoreCase);
     private (DateTime At, double Y, double X, double Z)? _lastLoc;
     private string _zone = "";
+    // The live feed and a replay each count the identical lines of a second (two stacks bought, two combines).
+    private readonly SecondRun _liveRun = new(), _replayRun = new();
 
     // ---- the session on the opened skill ----
     private string? _selected;
@@ -165,6 +167,8 @@ public sealed class TradeskillWatch
         if (close < 0) return;
         string body = line[(close + 1)..].TrimStart();
         DateTime time = ParseTime(line) ?? DateTime.Now; // the log's own clock, live or replayed
+        var run = live ? _liveRun : _replayRun;
+        run.Pass(time);
 
         if (body.StartsWith("You have entered ", StringComparison.Ordinal))
         {
@@ -212,8 +216,10 @@ public sealed class TradeskillWatch
             int count = pu.Groups[1].Success ? int.Parse(pu.Groups[1].Value) : 1;
             long copper = ParseCoins(pu.Groups[4].Value);
             _vendors[item] = new VendorMemory(npc, _zone, time);
-            // The bought ledger learns live and on replays alike, deduped by the log's own line.
-            if (!_bought.Any(b => b.At == time && b.Count == count && b.Item.Equals(item, StringComparison.OrdinalIgnoreCase) && b.Npc.Equals(npc, StringComparison.OrdinalIgnoreCase)))
+            // The bought ledger learns live and on replays alike, deduped by the log's own line — the n-th
+            // identical line of a second is its own purchase (the same stack bought twice: 65 in the rig log).
+            int nthBuy = run.Next(time, "buy|" + count + "|" + item + "|" + npc);
+            if (_bought.Count(b => b.At == time && b.Count == count && b.Item.Equals(item, StringComparison.OrdinalIgnoreCase) && b.Npc.Equals(npc, StringComparison.OrdinalIgnoreCase)) < nthBuy)
             {
                 _bought.Add(new Bought(time, item, count, npc));
                 if (_bought.Count > KeepLedger) _bought.RemoveRange(0, _bought.Count - KeepLedger);
@@ -245,7 +251,8 @@ public sealed class TradeskillWatch
 
     private void LearnCombine(string product, bool success, DateTime time, bool live)
     {
-        if (!_used.Any(u => u.At == time && u.Ok == success && u.Product.Equals(product, StringComparison.OrdinalIgnoreCase)))
+        int nthUse = (live ? _liveRun : _replayRun).Next(time, "use|" + success + "|" + product); // two combines in one second are two
+        if (_used.Count(u => u.At == time && u.Ok == success && u.Product.Equals(product, StringComparison.OrdinalIgnoreCase)) < nthUse)
         {
             _used.Add(new Used(time, product, success));
             if (_used.Count > KeepLedger) _used.RemoveRange(0, _used.Count - KeepLedger);

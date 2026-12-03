@@ -80,21 +80,9 @@ public sealed class RaceBook
     private readonly record struct HitKey(DateTime At, string Faction, int N, int Nth);
     private readonly HashSet<HitKey> _deltaKeys = new();
 
-    /// <summary>The identical lines of the second a reader stands in, counted. The live feed and a replay are
-    /// two readers of the same file, each in the file's order, so each keeps its own count: the n-th identical
-    /// line of a second is the same line whoever reads it. A replay adds nothing the live feed counted, and a
-    /// hand-in one reader saw half of is made whole by the other.</summary>
-    private sealed class Run
-    {
-        private DateTime _at;
-        private readonly Dictionary<(string Faction, int N), int> _seen = new();
-        public int Next(DateTime at, string faction, int n)
-        {
-            if (at != _at) { _at = at; _seen.Clear(); }
-            return _seen[(faction, n)] = _seen.GetValueOrDefault((faction, n)) + 1;
-        }
-    }
-    private readonly Run _liveRun = new(), _replayRun = new();
+    /// <summary>The live feed and a replay are two readers of the same file — each counts the identical lines
+    /// of the second it stands in (<see cref="SecondRun"/>).</summary>
+    private readonly SecondRun _liveRun = new(), _replayRun = new();
     private readonly HashSet<string> _maxed = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _maxedSaid = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Dictionary<string, HitRec>> _hits = new(StringComparer.OrdinalIgnoreCase);
@@ -203,6 +191,8 @@ public sealed class RaceBook
         if (close < 0) return;
         string body = line[(close + 1)..].TrimStart();
         DateTime time = ParseTime(line) ?? DateTime.Now;
+        var run = live ? _liveRun : _replayRun;
+        run.Pass(time);
 
         var k = KillRx.Match(body);
         if (k.Success) { _lastKill = (k.Groups["m"].Value, time); return; }
@@ -265,7 +255,7 @@ public sealed class RaceBook
             {
                 // Identical lines of one second are separate hits (a four-item hand-in): each is its own key.
                 // (No cap on the set: emptying it while the sums stood let the next replay count twice.)
-                int nth = (live ? _liveRun : _replayRun).Next(time, faction, n);
+                int nth = run.Next(time, faction + "|" + n);
                 if (_deltaKeys.Add(new HitKey(time, faction, n, nth)))
                 {
                     _delta[faction] = _delta.GetValueOrDefault(faction) + n;

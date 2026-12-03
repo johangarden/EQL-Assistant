@@ -1477,6 +1477,29 @@ public partial class App : Application
                 "You slash a rat for 5 points of damage.", out lk, out li, out lm, out lr, out _, out _));
             Check("loot: item key strips +N", LootTracker.ItemKey("Sphinx Claw +2") == "sphinx claw"
                 && LootTracker.ItemKey("Bone Chips") == "bone chips");
+            // Two of a kind off one corpse in one second (3 Dec — the rig log, 31 Jul 23:19:56: two Bronze Spear +1
+            // from a royal guard, sold): two entries, and no replay makes a third.
+            {
+                string twinLootPath = Path.Combine(Path.GetTempPath(), "eql_selftest_loot_twins.json");
+                try { File.Delete(twinLootPath); } catch { /* fresh */ }
+                var twinLoot = new LootTracker(new ConfigService(), twinLootPath);
+                const string spear = "[Fri Jul 31 23:19:56 2026] You looted a Bronze Spear +1 from royal guard's corpse and sold it for 2 platinum, 2 gold, 1 silver and 4 copper.";
+                const string before = "[Fri Jul 31 23:19:50 2026] You have slain royal guard!";
+                twinLoot.ProcessLine(spear); twinLoot.ProcessLine(spear);
+                Check("loot: two identical drops in one second are two entries, both sold",
+                    twinLoot.Entries.Count == 2 && twinLoot.TotalVendorCopper == 2 * 2214);
+                twinLoot.ProcessLine(before, live: false); twinLoot.ProcessLine(spear, live: false); twinLoot.ProcessLine(spear, live: false);
+                twinLoot.ProcessLine(before, live: false); twinLoot.ProcessLine(spear, live: false); twinLoot.ProcessLine(spear, live: false);
+                Check("loot: …and a replay of them, run twice, adds nothing", twinLoot.Entries.Count == 2);
+                var twinLoot2 = new LootTracker(new ConfigService(), twinLootPath);
+                twinLoot2.ProcessLine(before, live: false); twinLoot2.ProcessLine(spear, live: false); twinLoot2.ProcessLine(spear, live: false);
+                Check("loot: …nor after a restart — the file's two entries answer for both lines", twinLoot2.Entries.Count == 2);
+                const string chips = "[Fri Jul 31 23:25:00 2026] --You have looted a Bone Chips from an elf skeleton's corpse.--";
+                twinLoot2.ProcessLine(chips, live: false);
+                twinLoot2.ProcessLine(chips); twinLoot2.ProcessLine(chips);
+                Check("loot: a pair the replay read one of is made whole by the live feed", twinLoot2.Entries.Count == 4);
+                try { File.Delete(twinLootPath); } catch { /* temp */ }
+            }
 
             // (Catch-up prompt/mode checks removed in 2.7 — catch-up always runs.)
 
@@ -5145,6 +5168,13 @@ public partial class App : Application
             twins.Standing("Dreadguard Inner") == -320 && twins.Standing("Dreadguard Outer") == -1590);
         for (int i = 0; i < 4; i++) twins.ProcessLine(L(500, twinHit), live: false);
         Check("races: …and a replay of what the dump already holds stays out", twins.Standing("Dreadguard Inner") == -320);
+        // Catch-up pressed twice on a day whose only faction lines are one hand-in: the lines between end the count.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            twins.ProcessLine(L(529, "You say, 'Hail, Teria O`Danos'"), live: false);
+            twins.ProcessLine(L(530, twinHit), live: false); twins.ProcessLine(L(530, twinHit), live: false);
+        }
+        Check("races: two replays in a row over one hand-in — any other line between them starts the count over", twins.Standing("Dreadguard Inner") == -320);
     }
 
     /// <summary>Tradeskill helper (21 Sep): the wiki data, the combine engine
@@ -5239,13 +5269,26 @@ public partial class App : Application
             var w5 = new TradeskillWatch(data, null, tsPath2);
             w5.ProcessLine(L(0, "You have entered Erudin."), live: false);
             w5.ProcessLine(L(1, "You purchased 100 Frosting from Innkeep Seke for  5 platinum."), live: false);
-            w5.ProcessLine(L(1, "You purchased 100 Frosting from Innkeep Seke for  5 platinum."), live: false); // the same line twice (a merged log)
+            w5.ProcessLine(L(0, "You have entered Erudin."), live: false); // the same lines again (a merged log)
+            w5.ProcessLine(L(1, "You purchased 100 Frosting from Innkeep Seke for  5 platinum."), live: false);
             w5.ProcessLine(L(2, "Your Location is -1223.4, -249.1, 53.0"), live: false);
             w5.ProcessLine(L(4, "You lacked the skills to fashion Metal Bits."), live: false);
             w5.SaveLearned();
             var w6 = new TradeskillWatch(data, null, tsPath2);
             Check("ts: the bought / used / station ledgers persist and a replayed line counts once",
                 w6.BoughtSince("Frosting", t0.AddSeconds(-5)) == 100 && w6.StationFor("Forge", "Erudin") is { Y: -1223.4 } && w6.UsedSince(oreIng?.Item ?? "Small Piece of Ore", t0.AddSeconds(-5)) == (oreIng is null ? 0 : Math.Max(1, oreIng.Count)));
+            // The same stack bought twice and two combines within one second (3 Dec — 65 and 10 such lines in the rig log).
+            const string twoPacks = "You purchased 1 Backpack from Klok Koglin for  7 gold 1 silver 7 copper.";
+            w6.ProcessLine(L(200, twoPacks)); w6.ProcessLine(L(200, twoPacks));
+            w6.ProcessLine(L(210, "You lacked the skills to fashion Metal Bits.")); w6.ProcessLine(L(210, "You lacked the skills to fashion Metal Bits."));
+            int usedTwins = w6.UsedSince(oreIng?.Item ?? "Small Piece of Ore", t0.AddSeconds(205));
+            Check("ts: the same stack bought twice in one second is two purchases, two combines in one second are two",
+                w6.BoughtSince("Backpack", t0.AddSeconds(199)) == 2 && usedTwins == (oreIng is null ? 0 : 2 * Math.Max(1, oreIng.Count)));
+            w6.ProcessLine(L(199, "You have entered Erudin."), live: false);
+            w6.ProcessLine(L(200, twoPacks), live: false); w6.ProcessLine(L(200, twoPacks), live: false);
+            w6.ProcessLine(L(210, "You lacked the skills to fashion Metal Bits."), live: false); w6.ProcessLine(L(210, "You lacked the skills to fashion Metal Bits."), live: false);
+            Check("ts: …and a replay of them adds nothing",
+                w6.BoughtSince("Backpack", t0.AddSeconds(199)) == 2 && w6.UsedSince(oreIng?.Item ?? "Small Piece of Ore", t0.AddSeconds(205)) == usedTwins);
             try { File.Delete(tsPath2); } catch { /* temp */ }
         }
 
@@ -6516,7 +6559,7 @@ public partial class App : Application
             ("TriggerEngine", engine.ProcessLine),
             ("CombatParser", combat.ProcessLine),
             ("RaidKills", l => raids.ProcessLine(l)),
-            ("LootTracker", loot.ProcessLine),
+            ("LootTracker", l => loot.ProcessLine(l)),
             ("SkyQuests", sky.ProcessLine),
             ("QuestLines", quests.ProcessLine),
             ("SpellLibrary.MarkSeen", lib.MarkSeenFromLine),

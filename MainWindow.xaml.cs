@@ -500,7 +500,7 @@ public partial class MainWindow : Window
                 if (!TryParseLineTime(line, out var t) || t.Date != today) continue;
                 _combat.Replay(line);
                 _raids.ProcessLine(line, t);
-                _loot.ProcessLine(line); // uses the line's own timestamp; exact dedupe
+                _loot.ProcessLine(line, live: false); // uses the line's own timestamp; exact dedupe
                 _skyQuests.ProcessLine(line);
                 _questLines.ProcessLine(line);
                 _resists.ProcessLine(line);
@@ -588,7 +588,7 @@ public partial class MainWindow : Window
                 }
                 if (!TryParseLineTime(line, out var t)) continue;
                 _raids.ProcessLine(line, t);
-                _loot.ProcessLine(line);
+                _loot.ProcessLine(line, live: false);
                 _skyQuests.ProcessLine(line);
                 _questLines.ProcessLine(line);
                 _resists.ProcessLine(line);
