@@ -185,7 +185,11 @@ the affected suites (with `-Wait`) before committing.
   StandingValue · PointsToMax; max = value + toMax = 2,000). Found next to
   the inventory dump, re-read when their clocks move. The log keeps them
   live: "Your faction standing with X has been adjusted by N." moves a
-  standing (lines AFTER the dump only; deduped by line), "could not
+  standing (lines AFTER the dump only; deduped by line — second + faction +
+  amount + WHICH of that second's identical lines it is, counted per reader,
+  live feed and replay apart: a four-item hand-in prints four identical
+  lines in one second and the bare triple kept one of them, half of the rig
+  log's 18,383 hits — owner, 3 Dec), "could not
   possibly get any better" marks maxed AND records that standing as YOUR
   cap (`CapOf`, persisted — an Ogre caps Dark Bargainers at −220, far under
   the dump's 2,000; MAXED bars draw full, "your cap −220"), and "You have
@@ -582,6 +586,18 @@ these, so merged cross-machine history survives a reset).
   history window and raid auto-keep write through the same instance.
 - Every retroactive consumer (loot, kills, durations, sky) DEDUPES, so
   reparse/merge/catch-up can run any number of times.
+- **Identical lines in one second are separate events** (3 Dec, `SecondRun`):
+  the log's clock ticks in seconds, so a four-item hand-in prints four
+  identical faction lines, a corpse gives two of the same item, a stack is
+  bought twice. "Second + what the line says" as a dedupe key keeps ONE of
+  them. A reader (the live feed and a replay are two, hence the `live` flag
+  on `RaceBook` / `LootTracker` / `TradeskillWatch`) passes EVERY line to
+  its `SecondRun` and asks which of the second's identical lines this is;
+  the consumer records the n-th only when it has fewer than n on file. A
+  replay adds nothing, a group one reader saw half of is completed by the
+  other. New replay-safe counters use it; `SkyQuests`' offers and destroys
+  still dedupe by the raw line (two identical quest items in one trade
+  would count once).
 
 ## Confirmed EQL log line formats
 

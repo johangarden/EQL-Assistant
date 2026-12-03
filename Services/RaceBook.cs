@@ -9,7 +9,8 @@ namespace EQLOverlay.Services;
 /// recipe (three factions to max, or a task), the factions dump gives the
 /// standings, and the log keeps them live — "Your faction standing with X
 /// has been adjusted by N." moves a standing (only lines AFTER the dump; a
-/// reparse dedupes by line), "could not possibly get any better" marks it
+/// reparse dedupes by line — the n-th identical line of a second is its own
+/// line, see <see cref="HitKey"/>), "could not possibly get any better" marks it
 /// maxed, and the "You have slain X!" line just before teaches which mob
 /// gives the hit (persisted in races.json with the ★-tracked races). The
 /// Character window's Races tab reads <see cref="Views"/>; the faction
@@ -72,7 +73,16 @@ public sealed class RaceBook
     private Dictionary<string, FactionDumps.Standing> _standings = new(StringComparer.OrdinalIgnoreCase);
     private List<FactionDumps.Race> _races = new();
     private readonly Dictionary<string, int> _delta = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> _deltaKeys = new(StringComparer.Ordinal);
+    /// <summary>One counted faction line: the log's second, the faction, the amount — and WHICH of that second's
+    /// identical lines it is. Four items handed in at once print four identical lines in one second (owner,
+    /// 3 Dec: "it only catches 1 of 4 faction hits"); second + faction + amount alone folded them into one —
+    /// the rig log had 18,383 such lines and half of them were lost that way.</summary>
+    private readonly record struct HitKey(DateTime At, string Faction, int N, int Nth);
+    private readonly HashSet<HitKey> _deltaKeys = new();
+
+    /// <summary>The live feed and a replay are two readers of the same file — each counts the identical lines
+    /// of the second it stands in (<see cref="SecondRun"/>).</summary>
+    private readonly SecondRun _liveRun = new(), _replayRun = new();
     private readonly HashSet<string> _maxed = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _maxedSaid = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Dictionary<string, HitRec>> _hits = new(StringComparer.OrdinalIgnoreCase);
@@ -155,9 +165,12 @@ public sealed class RaceBook
         {
             _standings = FactionDumps.ParseFactions(factionsText);
             DumpAt = factionsAt;
-            // A fresh dump absorbs what the log added since the last one.
-            var stale = _deltaKeys.Where(k => DateTime.TryParse(k[..k.IndexOf('|')], null, System.Globalization.DateTimeStyles.RoundtripKind, out var t) && factionsAt is { } fa && t <= fa).ToList();
-            if (stale.Count > 0) { _delta.Clear(); _deltaKeys.Clear(); }
+            // A fresh dump absorbs what the log added up to its stamp; the hits after it stay on top.
+            if (factionsAt is { } fa && _deltaKeys.RemoveWhere(k => k.At <= fa) > 0)
+            {
+                _delta.Clear();
+                foreach (var k in _deltaKeys) _delta[k.Faction] = _delta.GetValueOrDefault(k.Faction) + k.N;
+            }
             _maxed.Clear();
         }
         if (achievementsText is not null)
@@ -178,6 +191,8 @@ public sealed class RaceBook
         if (close < 0) return;
         string body = line[(close + 1)..].TrimStart();
         DateTime time = ParseTime(line) ?? DateTime.Now;
+        var run = live ? _liveRun : _replayRun;
+        run.Pass(time);
 
         var k = KillRx.Match(body);
         if (k.Success) { _lastKill = (k.Groups["m"].Value, time); return; }
@@ -238,10 +253,11 @@ public sealed class RaceBook
             }
             if (DumpAt is null || time > DumpAt.Value)
             {
-                string key = $"{time:O}|{faction}|{n}";
-                if (_deltaKeys.Add(key))
+                // Identical lines of one second are separate hits (a four-item hand-in): each is its own key.
+                // (No cap on the set: emptying it while the sums stood let the next replay count twice.)
+                int nth = run.Next(time, faction + "|" + n);
+                if (_deltaKeys.Add(new HitKey(time, faction, n, nth)))
                 {
-                    if (_deltaKeys.Count > 50_000) _deltaKeys.Clear();
                     _delta[faction] = _delta.GetValueOrDefault(faction) + n;
                     if (n > 0) _maxed.Remove(faction);
                 }

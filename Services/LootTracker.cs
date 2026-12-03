@@ -12,7 +12,9 @@ namespace EQLOverlay.Services;
 ///   sold    — "You looted a Rusty Short Sword +2 from ... and sold it for 2 silver and 1 copper."
 /// Entries persist to loot.json. Every entry stores the LINE's timestamp, so a
 /// catch-up replay of lines already seen live dedupes exactly (same second +
-/// item + mob), with no fuzzy time windows.
+/// item + mob), with no fuzzy time windows — and two of the same item off one
+/// corpse in one second are two entries (<see cref="SecondRun"/>, 3 Dec: the
+/// rig log held 264 such lines and the history kept one of each pair).
 /// </summary>
 public sealed class LootTracker
 {
@@ -26,6 +28,7 @@ public sealed class LootTracker
     private readonly string _path;
     private readonly List<LootEntry> _entries = new(); // newest first
     private string _zone = "";
+    private readonly SecondRun _liveRun = new(), _replayRun = new();
 
     /// <summary>The zone the last "You have entered" line named — tier tail
     /// included ("The Plane of Hate - Solo 4 (Refined)"); "" before any.</summary>
@@ -105,9 +108,13 @@ public sealed class LootTracker
         Load();
     }
 
-    public void ProcessLine(string rawLine)
+    /// <param name="live">False for a replay (catch-up, reparse, merge): the live feed and a replay each count
+    /// the identical lines of a second on their own.</param>
+    public void ProcessLine(string rawLine, bool live = true)
     {
         DateTime when = ExtractTimestamp(rawLine, out string body);
+        var run = live ? _liveRun : _replayRun;
+        run.Pass(when);
 
         if (body.StartsWith(ZonePrefix, StringComparison.Ordinal) && body.EndsWith('.'))
         {
@@ -119,12 +126,16 @@ public sealed class LootTracker
                 out long copper, out int count))
             return;
 
-        // Exact-second dedupe: a re-run catch-up feeds the very same lines.
+        // Exact-second dedupe: a re-run catch-up feeds the very same lines. The n-th line of a second for one
+        // item off one corpse is recorded only when fewer than n are on file — two of a kind are two drops.
+        int nth = run.Next(when, kind + "|" + item + "|" + mob);
+        int have = 0;
         foreach (var e in _entries)
         {
             if (e.When == when && e.Kind == kind
                 && e.Item.Equals(item, StringComparison.OrdinalIgnoreCase)
-                && e.Mob.Equals(mob, StringComparison.OrdinalIgnoreCase))
+                && e.Mob.Equals(mob, StringComparison.OrdinalIgnoreCase)
+                && ++have >= nth)
                 return;
         }
 
