@@ -185,7 +185,11 @@ the affected suites (with `-Wait`) before committing.
   StandingValue · PointsToMax; max = value + toMax = 2,000). Found next to
   the inventory dump, re-read when their clocks move. The log keeps them
   live: "Your faction standing with X has been adjusted by N." moves a
-  standing (lines AFTER the dump only; deduped by line), "could not
+  standing (lines AFTER the dump only; deduped by line — second + faction +
+  amount + WHICH of that second's identical lines it is, counted per reader,
+  live feed and replay apart: a four-item hand-in prints four identical
+  lines in one second and the bare triple kept one of them, half of the rig
+  log's 18,383 hits — owner, 3 Dec), "could not
   possibly get any better" marks maxed AND records that standing as YOUR
   cap (`CapOf`, persisted — an Ogre caps Dark Bargainers at −220, far under
   the dump's 2,000; MAXED bars draw full, "your cap −220"), and "You have

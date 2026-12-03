@@ -5042,8 +5042,10 @@ public partial class App : Application
             book.Standing("Guards of Qeynos") == 1999 && hits.StartsWith("Guards of Qeynos:5:a gnoll elite;") && book.TrackedRaceOf("Guards of Qeynos") == "Human (Qeynos)"
             && book.TrackedRaceOf("Sabertooths of Blackburrow") is null && book.TrackedRaceOf("Keepers of the Art") is null
             && book.EstimateKills("Guards of Qeynos") == 1);
-        book.ProcessLine(L(60, "Your faction standing with Guards of Qeynos has been adjusted by 5."));
-        Check("races: the same line replayed is deduped", book.Standing("Guards of Qeynos") == 1999);
+        book.ProcessLine(L(60, "You have slain a gnoll elite!"), live: false);
+        book.ProcessLine(L(60, "Your faction standing with Guards of Qeynos has been adjusted by 5."), live: false);
+        book.ProcessLine(L(60, "Your faction standing with Sabertooths of Blackburrow has been adjusted by -5."), live: false);
+        Check("races: the same line replayed is deduped", book.Standing("Guards of Qeynos") == 1999 && book.Standing("Sabertooths of Blackburrow") == -5);
         book.ProcessLine(L(120, "You have slain a gnoll elite!"));
         book.ProcessLine(L(120, "Your faction standing with Guards of Qeynos has been adjusted by 5."));
         book.ProcessLine(L(180, "You have slain a gnoll elite!"));
@@ -5115,6 +5117,34 @@ public partial class App : Application
         Check("races: the learned cap survives a restart and a fresh dump — still MAXED",
             del2.ViewOf("Dark Bargainers") is { Done: true, CappedBelowMax: true } && del2.CapOf("Dark Bargainers") == -220);
         try { File.Delete(capPath); } catch { /* temp */ }
+
+        // Owner, 3 Dec: "when turning in 4 items at a time (each item gives a faction hit) it only catches 1 of 4".
+        // The rig log, 2 Sep 23:13: four Lion Meat Shipments to Teria O`Danos — four identical faction lines in one second.
+        var twins = new RaceBook(null);
+        twins.LoadDumpText(delFac, delAch, d0, d0);
+        const string twinHit = "Your faction standing with Dreadguard Inner has been adjusted by 5.";
+        twins.ProcessLine(L(500, "Teria O`Danos says, 'Thank you, friend.'"));
+        for (int i = 0; i < 4; i++) twins.ProcessLine(L(500, twinHit));
+        Check("races: four identical hits in one second are four hits — a four-item hand-in moves the standing by all of them",
+            twins.Standing("Dreadguard Inner") == -380 && twins.SourcesOf("Dreadguard Inner") is [{ Mob: "Teria O`Danos (hand-in)", Hit: 5, Count: 4 }]);
+        for (int i = 0; i < 4; i++) twins.ProcessLine(L(500, twinHit), live: false);
+        Check("races: …and a replay of that second adds nothing", twins.Standing("Dreadguard Inner") == -380);
+        for (int i = 0; i < 2; i++) twins.ProcessLine(L(510, twinHit), live: false);
+        for (int i = 0; i < 4; i++) twins.ProcessLine(L(510, twinHit));
+        Check("races: a hand-in the replay read half of is made whole by the live feed", twins.Standing("Dreadguard Inner") == -360);
+        for (int i = 0; i < 2; i++) twins.ProcessLine(L(520, twinHit));
+        for (int i = 0; i < 4; i++) twins.ProcessLine(L(520, twinHit), live: false);
+        for (int i = 0; i < 2; i++) twins.ProcessLine(L(520, twinHit));
+        Check("races: …and one the live feed is in the middle of, by the replay — the feed's last two are not counted again",
+            twins.Standing("Dreadguard Inner") == -340);
+        twins.ProcessLine(L(530, twinHit)); twins.ProcessLine(L(530, twinHit));
+        twins.ProcessLine(L(530, twinHit.Replace("by 5.", "by 10.")));
+        Check("races: different amounts in one second each count", twins.Standing("Dreadguard Inner") == -320);
+        twins.LoadDumpText(delFac.Replace("-400\t2400", "-340\t2340"), null, d0.AddSeconds(525));
+        Check("races: a fresh dump absorbs the hits up to its stamp and keeps the ones after it on top",
+            twins.Standing("Dreadguard Inner") == -320 && twins.Standing("Dreadguard Outer") == -1590);
+        for (int i = 0; i < 4; i++) twins.ProcessLine(L(500, twinHit), live: false);
+        Check("races: …and a replay of what the dump already holds stays out", twins.Standing("Dreadguard Inner") == -320);
     }
 
     /// <summary>Tradeskill helper (21 Sep): the wiki data, the combine engine
