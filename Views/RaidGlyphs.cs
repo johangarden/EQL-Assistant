@@ -4,8 +4,8 @@ using System.Windows.Media;
 namespace EQLOverlay.Views;
 
 /// <summary>
-/// Self-made vector badges for the Raid Kills page: ~9 archetype silhouettes
-/// (dragon, skull, demon, golem, bird, wasp, eye, spirit, claw) mapped over
+/// Self-made vector badges for the Raid Kills page: ~10 archetype silhouettes
+/// (dragon, skull, demon, golem, bird, wasp, eye, spirit, claw, crown) mapped over
 /// the default target list, each with its own tint. No game assets — the
 /// wiki's screenshots are Daybreak's copyright and look muddy at 24px anyway.
 /// A target we don't know (user-edited raid-targets.json) falls back to a
@@ -86,6 +86,12 @@ public static class RaidGlyphs
             "M3.4 3.2 C7.4 6.6 9.8 10.8 10.6 15.8 C6.8 13 4.4 8.8 3.4 3.2 Z " +
             "M10.4 2.2 C15 6.6 17.4 12 17.6 18.4 C13.2 14.6 10.8 9.2 10.4 2.2 Z " +
             "M17.6 3.4 C20.4 6.8 21.8 10.8 21.6 15.2 C18.8 12.4 17.4 8.4 17.6 3.4 Z",
+
+        // Crown: three points with a jewel each, over a band — royalty (the Chardok royals).
+        ["crown"] =
+            "M2.6 7.4 L7.4 12.2 L12 4.6 L16.6 12.2 L21.4 7.4 L19.6 17.4 L4.4 17.4 Z " +
+            "M12 10.4 C12.9 10.4 13.6 11.1 13.6 12 C13.6 12.9 12.9 13.6 12 13.6 C11.1 13.6 10.4 12.9 10.4 12 C10.4 11.1 11.1 10.4 12 10.4 Z " +
+            "M4.4 18.8 L19.6 18.8 L19.6 21.2 L4.4 21.2 Z",
     };
 
     private static readonly Dictionary<string, Geometry> GeometryCache = new(StringComparer.Ordinal);
@@ -152,6 +158,17 @@ public static class RaidGlyphs
         ["Eye of Veeshan"] = ("eye", "#4DD0E1"),
         ["Overseer of Air"] = ("spirit", "#B0BEC5"),
         ["The Hand of Veeshan"] = ("claw", "#7986CB"),
+
+        // Kunark (15 Dec)
+        ["Faydedar"] = ("dragon", "#4DD0E1"),              // water dragon
+        ["Gorenaire"] = ("dragon", "#B3E5FC"),             // ice dragon
+        ["Talendor"] = ("dragon", "#FF8A65"),              // lava dragon
+        ["Severilous"] = ("dragon", "#9CCC65"),            // the green of the Emerald Jungle
+        ["Drusella Sathir"] = ("skull", "#CE93D8"),        // demi lich
+        ["Trakanon"] = ("dragon", "#C0CA33"),              // the poison dragon
+        ["Prince Selrach Di`zok"] = ("crown", "#FFB74D"),
+        ["Overking Bathezid"] = ("crown", "#FFD54F"),
+        ["Queen Velazul Di`zok"] = ("crown", "#F48FB1"),
     };
 
     // Monogram fallback palette (stable pick by name hash).

@@ -367,8 +367,12 @@ further.
 
 Both open from the Fight History window (and raid kills from the tray):
 
-- **Raid kills** — a tiered target list (Open World, Fear, Hate, Sky — edit
-  `raid-targets.json` to taste) with kill counts and dates, detected from death
+- **Raid kills** — a tiered target list (Open World, Fear, Hate, Sky, and
+  Kunark's dragons, Drusella Sathir and the Chardok royals — edit
+  `raid-targets.json` to taste) on a Classic and a Kunark tab. The Kunark tab
+  shows the way in above the bosses it leads to: the Voidling's zone (or the
+  door to click) and a `/way` chip that copies itself for pasting in game.
+  Kill counts and dates are detected from death
   lines and remembered forever. A **This week / All time** toggle scopes the
   whole view to the current **loot lockout week** (resets Tuesday 08:00
   Pacific — per boss, per difficulty; the header counts down to the reset), so

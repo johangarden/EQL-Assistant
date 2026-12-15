@@ -24,11 +24,27 @@ public partial class RaidKillsWindow : Window
     public sealed record KillRow(string Name, string Detail, Brush NameBrush, FontWeight Weight,
         List<BadgeVm> Badges, string Chevron, Visibility DetailsVisibility, List<KillDetailVm> Details,
         Geometry? Glyph, Brush GlyphBrush, Brush GlyphBg, Brush GlyphRing, string Monogram,
-        double GlyphOpacity)
+        double GlyphOpacity, WayVm? Way = null)
     {
         public bool Expandable => Chevron.Length > 0;
+        /// <summary>The fixed columns exist for the rows that have something in them.</summary>
+        public Visibility PillsVisibility => Badges.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public double DetailWidth => Badges.Count > 0 ? 182 : 24;
+        public Visibility WayVisibility => Way is null ? Visibility.Collapsed : Visibility.Visible;
     }
-    public sealed record TierRow(string Title, Visibility ClearedVisibility, List<KillRow> Rows);
+    public sealed record TierRow(string Title, Visibility ClearedVisibility, List<KillRow> Rows, WayVm? Way = null)
+    {
+        public Visibility WayVisibility => Way is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+    /// <summary>The way in to the rows under it: the tag, the zone, a note and the /way chip ("" = no location known).</summary>
+    public sealed record WayVm(string Tag, Brush TagFg, Brush TagLine, string Zone, string Note, string Way, bool Copied)
+    {
+        public string ChipText => Copied ? "copied \u2713" : Way;
+        public Brush ChipFg => Copied ? BadgeOnFg : ChipInk;
+        public Brush ChipBg => Copied ? BadgeOnBg : SegOnBg;
+        public Brush ChipLine => Copied ? CopiedLine : ChipEdge;
+        public Visibility ChipVisibility => Way.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private readonly RaidKills _raids;
     private readonly DispatcherTimer _tick;
@@ -51,23 +67,32 @@ public partial class RaidKillsWindow : Window
     private static readonly Brush SegOnBg = Freeze(Color.FromRgb(0x16, 0x28, 0x3E));
     private static readonly Brush SegOnFg = Freeze(Color.FromRgb(0x4F, 0xC3, 0xF7));
     private static readonly Brush SegOffFg = Freeze(Color.FromRgb(0x7F, 0x93, 0xAD));
+    private static readonly Brush VoidFg = Freeze(Color.FromRgb(0x4D, 0xB6, 0xAC));
+    private static readonly Brush VoidLine = Freeze(Color.FromRgb(0x2C, 0x6B, 0x66));
+    private static readonly Brush NoVoidFg = Freeze(Color.FromRgb(0xFF, 0xB7, 0x4D));
+    private static readonly Brush NoVoidLine = Freeze(Color.FromRgb(0x7A, 0x5A, 0x2A));
+    private static readonly Brush ChipInk = Freeze(Color.FromRgb(0x9F, 0xD8, 0xF5));
+    private static readonly Brush ChipEdge = Freeze(Color.FromRgb(0x2E, 0x55, 0x76));
+    private static readonly Brush CopiedLine = Freeze(Color.FromRgb(0x2E, 0x8B, 0x45));
 
     /// <summary>This-week (the loot lockout window) vs all-time. Week default:
     /// the lockout is the question you open this window to answer.</summary>
     private bool _weekMode = true;
 
+    /// <summary>The era tab: "classic" or "kunark". Opens on Kunark once a Kunark target has died.</summary>
+    private string _era = "classic";
+    private string _copied = "";
+    private DateTime _copiedAt;
+
     public RaidKillsWindow(RaidKills raids)
     {
         InitializeComponent();
-        MenuTabs.Render(MenuRow, new[]
-        {
-            new MenuTabs.Item("classic", "Classic"),
-            new MenuTabs.Item("kunark", "Kunark · soon", Soon: true, Tip: "Joins when its raid targets are added"),
-        }, "classic", _ => { });
+        _raids = raids;
+        if (raids.GetView().Any(t => RaidKills.EraOf(t.Name) == "kunark" && t.Killed > 0)) _era = "kunark";
+        RenderMenu();
         DialogPlacement.Persist(this, "raidkills");
         TitleRow.Children.Insert(0, DialogPlacement.Pin(this, "raidkills"));
         WindowTheme.ApplyDark(this);
-        _raids = raids;
 
         _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _tick.Tick += (_, _) => Refresh();
@@ -75,6 +100,43 @@ public partial class RaidKillsWindow : Window
 
         Loaded += (_, _) => Refresh();
         Closed += (_, _) => _tick.Stop();
+    }
+
+    private void RenderMenu() => MenuTabs.Render(MenuRow, new[]
+    {
+        new MenuTabs.Item("classic", "Classic"),
+        new MenuTabs.Item("kunark", "Kunark"),
+    }, _era, ShowEra);
+
+    /// <summary>Switch the era tab ("classic" / "kunark").</summary>
+    public void ShowEra(string era)
+    {
+        _era = era.Equals("kunark", StringComparison.OrdinalIgnoreCase) ? "kunark" : "classic";
+        RenderMenu();
+        Refresh();
+    }
+
+    /// <summary>Selftest: the tab, the cards as drawn, the title's count.</summary>
+    internal string EraForTest => _era;
+    internal IReadOnlyList<TierRow> TiersForTest => (TiersControl.ItemsSource as IEnumerable<TierRow>)?.ToList() ?? new List<TierRow>();
+    internal string SummaryForTest => SummaryText.Text;
+    /// <summary>Selftest: a chip was clicked (the clipboard stays out of it).</summary>
+    internal void MarkCopiedForTest(string way) { _copied = way; _copiedAt = DateTime.Now; Refresh(); }
+
+    private WayVm ToVm(RaidKills.Entrance e)
+    {
+        string way = e.Way ?? "";
+        return new WayVm(e.Voidling ? "VOIDLING" : "NO VOIDLING", e.Voidling ? VoidFg : NoVoidFg, e.Voidling ? VoidLine : NoVoidLine,
+            e.Zone, e.Note, way, way.Length > 0 && way == _copied && (DateTime.Now - _copiedAt).TotalSeconds < 2.5);
+    }
+
+    private void Way_Click(object sender, MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not WayVm vm || vm.Way.Length == 0) return;
+        try { Clipboard.SetText(vm.Way); } catch { /* clipboard busy — nothing to do */ }
+        _copied = vm.Way; _copiedAt = DateTime.Now;
+        e.Handled = true;
+        Refresh();
     }
 
     private void WeekBtn_Click(object sender, MouseButtonEventArgs e) { _weekMode = true; Refresh(); }
@@ -92,22 +154,30 @@ public partial class RaidKillsWindow : Window
         AllBtnText.Foreground = _weekMode ? SegOffFg : SegOnFg;
         AllBtnText.FontWeight = _weekMode ? FontWeights.Normal : FontWeights.SemiBold;
 
-        var view = _raids.GetView(since);
-        int killed = view.Sum(t => t.Killed);
+        // The tab's own tiers, and the count that goes with them.
+        var view = _raids.GetView(since).Where(t => RaidKills.EraOf(t.Name) == _era).ToList();
+        int killed = view.Sum(t => t.Killed), total = view.Sum(t => t.Targets.Count);
         SummaryText.Text = _weekMode
-            ? $"{killed} / {_raids.TotalTargets} this week"
-            : $"{killed} / {_raids.TotalTargets} defeated";
+            ? $"{killed} / {total} this week"
+            : $"{killed} / {total} defeated";
 
         var left = nextReset - DateTime.Now;
         ResetText.Text = _weekMode
             ? $"resets in {(int)left.TotalDays}d {left.Hours}h (Tue 08:00 Pacific)"
             : "";
 
-        TiersControl.ItemsSource = view.Select(t => new TierRow(
+        var cards = view.Select(t =>
+        {
+          RaidKills.Entrance? above = null; // the way in already drawn over the rows so far
+          return new TierRow(
             $"{t.Name}  ({t.Killed}/{t.Targets.Count})",
             t.Cleared ? Visibility.Visible : Visibility.Collapsed,
             t.Targets.Select(x =>
             {
+                // One strip per run of targets that share a way in (the three Skyfire dragons).
+                var entrance = RaidKills.EntranceOf(x.Name);
+                WayVm? way = entrance is not null && entrance != above ? ToVm(entrance) : null;
+                above = entrance;
                 bool killed = x.Count > 0;
                 bool expanded = killed && _expanded.Contains(x.Name);
                 int drops = killed
@@ -138,9 +208,15 @@ public partial class RaidKillsWindow : Window
                     Freeze(Color.FromArgb(40, c.R, c.G, c.B)),
                     Freeze(Color.FromArgb(96, c.R, c.G, c.B)),
                     badge.Monogram ?? "",
-                    killed ? 1.0 : 0.35); // unearned targets show a faded tease
-            }).ToList()
-        )).ToList();
+                    killed ? 1.0 : 0.35, // unearned targets show a faded tease
+                    way);
+            }).ToList());
+        }).ToList();
+        // Veeshan's Peak keeps its place until the boss names are known (owner, 15 Dec: "keep the VP card").
+        if (_era == "kunark" && !view.Any(t => t.Name.Equals(RaidKills.VeeshansPeakTier, StringComparison.OrdinalIgnoreCase)))
+            cards.Add(new TierRow($"{RaidKills.VeeshansPeakTier}  (names to come)", Visibility.Collapsed, new List<KillRow>(),
+                ToVm(RaidKills.VeeshansPeakEntrance)));
+        TiersControl.ItemsSource = cards;
     }
 
     /// <summary>One line per recorded kill, newest first: timestamp · difficulty

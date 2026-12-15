@@ -8,7 +8,8 @@ namespace EQLOverlay.Services;
 /// Tracks kills of known raid targets, grouped by zone tier. Targets live in a
 /// user-editable raid-targets.json (a default EQ Legends list is written on
 /// first run); kills are detected from death lines and persisted to
-/// raid-kills.json so progression survives restarts.
+/// raid-kills.json so progression survives restarts. A new era's targets
+/// reach a file that already exists as a PACK, appended once (see <see cref="Packs"/>).
 /// </summary>
 public sealed class RaidKills
 {
@@ -74,18 +75,22 @@ public sealed class RaidKills
     private readonly HashSet<string> _targetSet = new(ArticleBlind.Instance);
     private readonly Dictionary<string, List<Kill>> _kills = new(ArticleBlind.Instance);
 
-    /// <summary>Case-insensitive, and blind to a leading "a " / "an " / "the ".</summary>
+    /// <summary>Case-insensitive, blind to a leading "a " / "an " / "the ", and to WHICH tick a name is
+    /// written with: the game prints the Teir`Dal and Di`zok names with a backtick, wikis and people type an
+    /// apostrophe (four Hate minis once recorded nothing for it — see <see cref="TargetRenames"/>).</summary>
     public sealed class ArticleBlind : IEqualityComparer<string>
     {
         public static readonly ArticleBlind Instance = new();
         public static string Key(string s)
         {
             s = s.Trim();
+            if (s.IndexOfAny(Ticks) >= 0) s = s.Replace('\'', '`').Replace('\u2019', '`');
             foreach (var art in new[] { "a ", "an ", "the " })
                 if (s.StartsWith(art, StringComparison.OrdinalIgnoreCase) && s.Length > art.Length)
                     return s[art.Length..].Trim();
             return s;
         }
+        private static readonly char[] Ticks = { '\'', '\u2019' };
         public bool Equals(string? x, string? y) => string.Equals(Key(x ?? ""), Key(y ?? ""), StringComparison.OrdinalIgnoreCase);
         public int GetHashCode(string obj) => StringComparer.OrdinalIgnoreCase.GetHashCode(Key(obj));
     }
@@ -134,9 +139,10 @@ public sealed class RaidKills
         AllowTrailingCommas = true,
     };
 
-    public RaidKills(ConfigService config, string? killsPathOverride = null)
+    /// <param name="targetsPathOverride">Selftests bring their own target list — the real file is the owner's.</param>
+    public RaidKills(ConfigService config, string? killsPathOverride = null, string? targetsPathOverride = null)
     {
-        _targetsPath = Path.Combine(config.ConfigDirectory, "raid-targets.json");
+        _targetsPath = targetsPathOverride ?? Path.Combine(config.ConfigDirectory, "raid-targets.json");
         _killsPath = killsPathOverride ?? Path.Combine(config.ConfigDirectory, "raid-kills.json");
         LoadTargets();
         LoadKills();
@@ -371,7 +377,8 @@ public sealed class RaidKills
                     string fixedName = MigrateTargetName(t.Targets[i]);
                     if (fixedName != t.Targets[i]) { t.Targets[i] = fixedName; renamed = true; }
                 }
-            if (renamed)
+            bool grown = tiers is not null && ApplyPacks();
+            if (renamed || grown)
                 File.WriteAllText(_targetsPath, JsonSerializer.Serialize(_tiers, JsonOpts));
         }
         catch { /* corrupt/unreadable targets file -> empty tracker rather than crash */ }
@@ -379,6 +386,110 @@ public sealed class RaidKills
         foreach (var t in _tiers)
             foreach (var name in t.Targets)
                 _targetSet.Add(name);
+    }
+
+    // ---- target packs ---------------------------------------------------------
+    // raid-targets.json is the owner's file from the first run on, so a new era's
+    // targets can never reach it through the default list. A pack is appended ONCE
+    // and remembered in raid-targets-packs.json beside it: a tier or a name the
+    // owner takes out afterwards stays out, and a name already listed anywhere is
+    // never listed twice.
+
+    private sealed record Pack(string Id, Tier[] Tiers);
+
+    /// <summary>Rulers of Kunark (released 8 Dec 2026). The bosses outside Veeshan's Peak, from the owner's
+    /// raid overview (15 Dec): Faydedar (voidling in Lake of Ill Omen), Gorenaire / Talendor / Severilous
+    /// (Skyfire Mountains), Drusella Sathir (Karnor's Castle), Trakanon (Old Sebilis), and the Chardok
+    /// royals, whom the overview does not name — theirs are eqlwiki's page names. None is confirmed by a
+    /// death line yet; a kill that prints another spelling gets a <see cref="TargetRenames"/> entry.
+    /// Veeshan's Peak waits: eqlwiki lists two different sets of six.</summary>
+    private static readonly Pack[] Packs =
+    {
+        new("kunark", new[]
+        {
+            new Tier { Name = "Kunark", Targets = { "Faydedar", "Gorenaire", "Talendor", "Severilous", "Drusella Sathir", "Trakanon" } },
+            new Tier { Name = "Chardok", Targets = { "Prince Selrach Di`zok", "Overking Bathezid", "Queen Velazul Di`zok" } },
+        }),
+    };
+
+    // ---- eras and the ways in ---------------------------------------------------
+    // The owner's raid overview (15 Dec): a Kunark raid starts at a Voidling in a
+    // public zone — or, with none, at a door or a wall you click. The numbers are
+    // in /loc order (Y, X, Z — the owner's word); /way wants X Y Z (Stations.Way).
+
+    /// <summary>How a raid is entered. <paramref name="Voidling"/> false = nothing to hail, click what the note says.</summary>
+    public sealed record Entrance(bool Voidling, string Zone, string Note, double? Y = null, double? X = null, double? Z = null)
+    {
+        /// <summary>"/way X Y Z" to paste in game — null without a location.</summary>
+        public string? Way => Y is { } y && X is { } x ? Stations.Way(y, x, Z) : null;
+    }
+
+    private static readonly Entrance SkyfireVoidling = new(true, "Skyfire Mountains", "", 2714, 2889, -76);
+    private static readonly Entrance ChardokDoor = new(false, "Chardok", "click a door at the castle", -520, 824, -136);
+    /// <summary>Veeshan's Peak: no Voidling, no /loc — its card stands in the Kunark tab until the boss names are known.</summary>
+    public static readonly Entrance VeeshansPeakEntrance = new(false, "Skyfire Mountains", "click the wall");
+    public const string VeeshansPeakTier = "Veeshan's Peak";
+
+    private static readonly Dictionary<string, Entrance> Entrances = new(ArticleBlind.Instance)
+    {
+        ["Faydedar"] = new(true, "Lake of Ill Omen", "under the water", -374, -342, 36),
+        ["Gorenaire"] = SkyfireVoidling,
+        ["Talendor"] = SkyfireVoidling,
+        ["Severilous"] = SkyfireVoidling,
+        ["Drusella Sathir"] = new(true, "Karnor's Castle", "", 485.11, -1853.40, 26.88),
+        ["Trakanon"] = new(true, "Old Sebilis", "at Juggs", -1334, 110, -176),
+        ["Prince Selrach Di`zok"] = ChardokDoor,
+        ["Overking Bathezid"] = ChardokDoor,
+        ["Queen Velazul Di`zok"] = ChardokDoor,
+    };
+
+    /// <summary>The way in to a target's raid — null when we know none (every classic target, anything the owner added).</summary>
+    public static Entrance? EntranceOf(string target) => Entrances.TryGetValue(target, out var e) ? e : null;
+
+    private static readonly HashSet<string> KunarkTiers = new(StringComparer.OrdinalIgnoreCase) { "Kunark", "Chardok", VeeshansPeakTier };
+
+    /// <summary>"kunark" for the Kunark pack's tiers, "classic" for everything else — the owner's own tiers too.</summary>
+    public static string EraOf(string tierName) => KunarkTiers.Contains(tierName.Trim()) ? "kunark" : "classic";
+
+    private string PacksPath => Path.Combine(Path.GetDirectoryName(_targetsPath) ?? "",
+        Path.GetFileNameWithoutExtension(_targetsPath) + "-packs.json");
+
+    /// <summary>Append the packs this file has not had yet. True when the target list grew.</summary>
+    private bool ApplyPacks()
+    {
+        var applied = new List<string>();
+        try
+        {
+            if (File.Exists(PacksPath))
+                applied = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(PacksPath), JsonOpts) ?? applied;
+        }
+        catch { /* unreadable marker: the name check below still keeps a second run from doubling anything */ }
+
+        bool grown = false, marked = false;
+        foreach (var pack in Packs)
+        {
+            if (applied.Contains(pack.Id, StringComparer.OrdinalIgnoreCase)) continue;
+            var listed = new HashSet<string>(_tiers.SelectMany(t => t.Targets), ArticleBlind.Instance);
+            foreach (var add in pack.Tiers)
+            {
+                var fresh = add.Targets.Where(n => !listed.Contains(n)).ToList();
+                if (fresh.Count == 0) continue;
+                var tier = _tiers.FirstOrDefault(t => t.Name.Equals(add.Name, StringComparison.OrdinalIgnoreCase));
+                if (tier is null) _tiers.Add(tier = new Tier { Name = add.Name });
+                tier.Targets.AddRange(fresh);
+                listed.UnionWith(fresh);
+                grown = true;
+            }
+            applied.Add(pack.Id);
+            marked = true;
+            Log.Info($"Raid targets: the {pack.Id} pack joins the list ({pack.Tiers.Sum(t => t.Targets.Count)} targets).");
+        }
+        if (marked)
+        {
+            try { File.WriteAllText(PacksPath, JsonSerializer.Serialize(applied, JsonOpts)); }
+            catch { /* best-effort */ }
+        }
+        return grown;
     }
 
     private void LoadKills()
