@@ -6114,6 +6114,29 @@ public partial class App : Application
                     && fv.SelectMany(t => t.Targets).All(x => Views.RaidGlyphs.HasGlyph(x.Name))
                     && Views.RaidGlyphs.For("Overking Bathezid").Glyph is not null && Views.RaidGlyphs.GlyphKeys.Contains("crown"));
 
+                // A kill recorded after the fact (the target joined later, then a reparse): its loot is already
+                // in the history — the backfill gives it to the kills without drops, and only to them.
+                {
+                    var bAt = new DateTime(2026, 12, 12, 20, 0, 0);
+                    var bf = new RaidKills(new ConfigService(), Path.Combine(kDir, "fresh", "raid-kills-bf.json"), kFresh);
+                    bf.ProcessLine("[x] You have slain Lady Vox!", bAt);
+                    var voxLoot = new LootTracker.LootEntry(bAt.AddMinutes(1), "Runed Bolster Belt", "Lady Vox", "Permafrost Caverns", LootTracker.LootKind.Kept);
+                    bf.AttributeLoot(voxLoot);
+                    bf.ProcessLine("[x] You have slain Trakanon!", bAt.AddHours(1));
+                    var history = new[]
+                    {
+                        voxLoot,
+                        new LootTracker.LootEntry(bAt.AddHours(1).AddMinutes(2), "Trakanon Tooth", "Trakanon", "Old Sebilis", LootTracker.LootKind.Kept),
+                        new LootTracker.LootEntry(bAt.AddHours(1).AddMinutes(2), "Trakanon Tooth", "Trakanon", "Old Sebilis", LootTracker.LootKind.Kept),
+                        new LootTracker.LootEntry(bAt.AddHours(3), "Trakanon Tooth", "Trakanon", "Old Sebilis", LootTracker.LootKind.Kept), // outside the window
+                    };
+                    bf.BackfillLoot(history);
+                    bf.BackfillLoot(history);
+                    Check("raid loot: a kill recorded after the fact gets its drops from the loot history — once, and a kill that has drops is left alone",
+                        bf.KillsFor("Trakanon") is [{ Items: [{ Item: "Trakanon Tooth", Count: 2 }] }]
+                        && bf.KillsFor("Lady Vox") is [{ Items: [{ Item: "Runed Bolster Belt", Count: 1 }] }]);
+                }
+
                 // The ways in (15 Dec): the owner's overview in /loc order, drawn as a strip over the bosses it leads to.
                 Check("raid ways: /loc order becomes /way X Y Z; a classic target and Veeshan's Peak have no chip",
                     RaidKills.EntranceOf("Faydedar") is { Voidling: true, Zone: "Lake of Ill Omen", Note: "under the water", Way: "/way -342 -374 36" }

@@ -617,6 +617,8 @@ public partial class MainWindow : Window
             _durations.SampleLearned -= onSample;
             EndReplay();
         }
+        // Kills this replay recorded for the first time: their loot is already in the history.
+        _raids.BackfillLoot(_loot.Entries);
 
         _spellLib.SaveSeenIfDirty();
         foreach (var p in petsSeen) _configService.AddKnownPet(_combat.SelfName, p);

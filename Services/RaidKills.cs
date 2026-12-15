@@ -280,7 +280,7 @@ public sealed class RaidKills
     /// non-target mobs or loot outside the window). Returns true when attached.</summary>
     public bool AttributeLoot(LootTracker.LootEntry e) => AttributeLoot(e, save: true);
 
-    private bool AttributeLoot(LootTracker.LootEntry e, bool save)
+    private bool AttributeLoot(LootTracker.LootEntry e, bool save, HashSet<Kill>? only = null)
     {
         if (!_targetSet.TryGetValue(e.Mob, out string? canonical)) return false;
         if (!_kills.TryGetValue(canonical, out var list)) return false;
@@ -291,6 +291,7 @@ public sealed class RaidKills
             .OrderByDescending(k => k.When)
             .FirstOrDefault();
         if (kill is null) return false;
+        if (only is not null && !only.Contains(kill)) return false;
 
         string kind = e.Kind.ToString();
         var existing = kill.Items.FirstOrDefault(i =>
@@ -302,16 +303,21 @@ public sealed class RaidKills
         return true;
     }
 
-    /// <summary>One-time upgrade backfill: attribute the existing loot history to
-    /// the existing kill history (both carry timestamps). Only runs while every
-    /// recorded kill is item-less, so it can never double-count.</summary>
+    /// <summary>Backfill: attribute the existing loot history to the kills that have
+    /// NO drops on file (both carry timestamps). A kill recorded after the fact — a
+    /// target added later, then a reparse (Kunark, 15 Dec) — finds its loot already
+    /// in the history, where the live pinning never sees it again. Only kills that
+    /// are item-less when the pass starts take anything, so running it again can
+    /// never double-count. Runs at startup and after every reparse.</summary>
     public void BackfillLoot(IEnumerable<LootTracker.LootEntry> history)
     {
-        if (_kills.Values.SelectMany(l => l).Any(k => k.Items.Count > 0)) return;
+        var empty = new HashSet<Kill>(_kills.Values.SelectMany(l => l).Where(k => k.Items.Count == 0),
+            ReferenceEqualityComparer.Instance);
+        if (empty.Count == 0) return;
 
         int attached = 0;
         foreach (var e in history.OrderBy(x => x.When))
-            if (AttributeLoot(e, save: false)) attached++;
+            if (AttributeLoot(e, save: false, only: empty)) attached++;
 
         if (attached > 0)
         {

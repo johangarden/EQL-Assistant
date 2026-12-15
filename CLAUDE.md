@@ -611,6 +611,10 @@ these, so merged cross-machine history survives a reset).
   Veeshan's Peak card (strip only, "click the wall", no chip) is drawn by
   the window until a tier of that name exists (owner: "keep the VP card").
   A never-killed row hides its pill column so its name has the room.
+  LOOT FOR LATE KILLS: drops are pinned when the loot line is first
+  recorded, so a kill a reparse records afterwards (a target added later)
+  finds its loot already known — `BackfillLoot` gives the loot history to
+  the kills WITHOUT drops, at startup and after every reparse.
   Entrances (owner's overview): a Voidling starts the raid — Faydedar's in
   Lake of Ill Omen at -374, -342, 36 under the water; the three dragons' in
   Skyfire Mountains at 2714, 2889, -76; Drusella's in Karnor's Castle at
