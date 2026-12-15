@@ -412,6 +412,45 @@ public sealed class RaidKills
         }),
     };
 
+    // ---- eras and the ways in ---------------------------------------------------
+    // The owner's raid overview (15 Dec): a Kunark raid starts at a Voidling in a
+    // public zone — or, with none, at a door or a wall you click. The numbers are
+    // in /loc order (Y, X, Z — the owner's word); /way wants X Y Z (Stations.Way).
+
+    /// <summary>How a raid is entered. <paramref name="Voidling"/> false = nothing to hail, click what the note says.</summary>
+    public sealed record Entrance(bool Voidling, string Zone, string Note, double? Y = null, double? X = null, double? Z = null)
+    {
+        /// <summary>"/way X Y Z" to paste in game — null without a location.</summary>
+        public string? Way => Y is { } y && X is { } x ? Stations.Way(y, x, Z) : null;
+    }
+
+    private static readonly Entrance SkyfireVoidling = new(true, "Skyfire Mountains", "", 2714, 2889, -76);
+    private static readonly Entrance ChardokDoor = new(false, "Chardok", "click a door at the castle", -520, 824, -136);
+    /// <summary>Veeshan's Peak: no Voidling, no /loc — its card stands in the Kunark tab until the boss names are known.</summary>
+    public static readonly Entrance VeeshansPeakEntrance = new(false, "Skyfire Mountains", "click the wall");
+    public const string VeeshansPeakTier = "Veeshan's Peak";
+
+    private static readonly Dictionary<string, Entrance> Entrances = new(ArticleBlind.Instance)
+    {
+        ["Faydedar"] = new(true, "Lake of Ill Omen", "under the water", -374, -342, 36),
+        ["Gorenaire"] = SkyfireVoidling,
+        ["Talendor"] = SkyfireVoidling,
+        ["Severilous"] = SkyfireVoidling,
+        ["Drusella Sathir"] = new(true, "Karnor's Castle", "", 485.11, -1853.40, 26.88),
+        ["Trakanon"] = new(true, "Old Sebilis", "at Juggs", -1334, 110, -176),
+        ["Prince Selrach Di`zok"] = ChardokDoor,
+        ["Overking Bathezid"] = ChardokDoor,
+        ["Queen Velazul Di`zok"] = ChardokDoor,
+    };
+
+    /// <summary>The way in to a target's raid — null when we know none (every classic target, anything the owner added).</summary>
+    public static Entrance? EntranceOf(string target) => Entrances.TryGetValue(target, out var e) ? e : null;
+
+    private static readonly HashSet<string> KunarkTiers = new(StringComparer.OrdinalIgnoreCase) { "Kunark", "Chardok", VeeshansPeakTier };
+
+    /// <summary>"kunark" for the Kunark pack's tiers, "classic" for everything else — the owner's own tiers too.</summary>
+    public static string EraOf(string tierName) => KunarkTiers.Contains(tierName.Trim()) ? "kunark" : "classic";
+
     private string PacksPath => Path.Combine(Path.GetDirectoryName(_targetsPath) ?? "",
         Path.GetFileNameWithoutExtension(_targetsPath) + "-packs.json");
 

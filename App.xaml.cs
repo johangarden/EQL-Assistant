@@ -6113,6 +6113,41 @@ public partial class App : Application
                     && fv[4].Targets.Count == 6 && fv[5].Targets.Count == 3
                     && fv.SelectMany(t => t.Targets).All(x => Views.RaidGlyphs.HasGlyph(x.Name))
                     && Views.RaidGlyphs.For("Overking Bathezid").Glyph is not null && Views.RaidGlyphs.GlyphKeys.Contains("crown"));
+
+                // The ways in (15 Dec): the owner's overview in /loc order, drawn as a strip over the bosses it leads to.
+                Check("raid ways: /loc order becomes /way X Y Z; a classic target and Veeshan's Peak have no chip",
+                    RaidKills.EntranceOf("Faydedar") is { Voidling: true, Zone: "Lake of Ill Omen", Note: "under the water", Way: "/way -342 -374 36" }
+                    && RaidKills.EntranceOf("Drusella Sathir")!.Way == "/way -1853 485 27" && RaidKills.EntranceOf("Trakanon")!.Way == "/way 110 -1334 -176"
+                    && RaidKills.EntranceOf("Queen Velazul Di'zok") is { Voidling: false, Way: "/way 824 -520 -136" }
+                    && RaidKills.EntranceOf("Lady Vox") is null && RaidKills.VeeshansPeakEntrance.Way is null
+                    && RaidKills.EraOf("Chardok") == "kunark" && RaidKills.EraOf("Plane of Sky") == "classic" && RaidKills.EraOf("My own") == "classic");
+                var rwin = new Views.RaidKillsWindow(kun3) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };
+                rwin.Show();
+                var classicCards = rwin.TiersForTest;
+                Check("raid ways: the window opens on Classic while no Kunark target has died — its four tiers, no strips, its own count",
+                    rwin.EraForTest == "classic" && classicCards.Count == 4 && classicCards.All(c => c.Way is null && c.Rows.All(r => r.Way is null))
+                    && rwin.SummaryForTest == "0 / 31 this week");
+                rwin.ShowEra("kunark");
+                var kc = rwin.TiersForTest;
+                Check("raid ways: the Kunark tab — one strip per way in (the three Skyfire dragons share theirs), the royals' door, and the Veeshan's Peak card with a wall to click",
+                    kc.Count == 3 && rwin.SummaryForTest == "0 / 9 this week"
+                    && kc[0].Rows.Select(r => r.Way?.Zone ?? "-").SequenceEqual(new[] { "Lake of Ill Omen", "Skyfire Mountains", "-", "-", "Karnor's Castle", "Old Sebilis" })
+                    && kc[0].Rows[1].Way is { Tag: "VOIDLING", ChipText: "/way 2889 2714 -76" } && kc[0].Rows[5].Way!.Note == "at Juggs"
+                    && kc[1].Rows.Select(r => r.Way?.Tag ?? "-").SequenceEqual(new[] { "NO VOIDLING", "-", "-" }) && kc[1].Rows[0].Way!.Note == "click a door at the castle"
+                    && kc[2] is { Rows.Count: 0, Way: { Tag: "NO VOIDLING", Zone: "Skyfire Mountains", Note: "click the wall", ChipVisibility: Visibility.Collapsed } }
+                    && kc[2].Title.StartsWith("Veeshan's Peak", StringComparison.Ordinal));
+                rwin.MarkCopiedForTest("/way 2889 2714 -76");
+                Check("raid ways: a clicked chip reads copied — that one only",
+                    rwin.TiersForTest[0].Rows[1].Way!.ChipText.StartsWith("copied", StringComparison.Ordinal) && rwin.TiersForTest[0].Rows[0].Way!.ChipText == "/way -342 -374 36");
+                rwin.Close();
+                kun3.ProcessLine("[x] Talendor has been slain by Thorrak!", DateTime.Now.AddMinutes(-5));
+                var rwin2 = new Views.RaidKillsWindow(kun3) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };
+                rwin2.Show();
+                string openedOn = rwin2.EraForTest;
+                rwin2.ShowEra(openedOn); // draw now — a second window's Loaded may not have run yet
+                Check("raid ways: once a Kunark target has died the window opens on Kunark",
+                    openedOn == "kunark" && rwin2.SummaryForTest.StartsWith("1 / 9", StringComparison.Ordinal));
+                rwin2.Close();
                 try { Directory.Delete(kDir, true); } catch { /* temp */ }
             }
 
@@ -6868,6 +6903,34 @@ public partial class App : Application
             };
             tb.Show();
             mgr = tb;
+        }
+        else if (page.Equals("raids", StringComparison.OrdinalIgnoreCase) || page.Equals("raids:classic", StringComparison.OrdinalIgnoreCase))
+        {
+            // The Raid kills window on scratch files: a first-run target list with a few Kunark kills (page "raids"
+            // opens on the Kunark tab, "raids:classic" on Classic).
+            string rdir = Path.Combine(Path.GetTempPath(), "eql_render_raids");
+            try { if (Directory.Exists(rdir)) Directory.Delete(rdir, true); } catch { /* fresh */ }
+            Directory.CreateDirectory(rdir);
+            var rdemo = new RaidKills(new ConfigService(), Path.Combine(rdir, "raid-kills.json"), Path.Combine(rdir, "raid-targets.json"));
+            var rnow = DateTime.Now;
+            rdemo.ProcessLine("[x] You have entered Lake of Ill Omen - Solo.", rnow.AddHours(-30));
+            rdemo.ProcessLine("[x] Faydedar has been slain by Thorrak!", rnow.AddHours(-30));
+            rdemo.ProcessLine("[x] You have entered Lake of Ill Omen - Solo 1 (Awakened).", rnow.AddHours(-29));
+            rdemo.ProcessLine("[x] Faydedar has been slain by Thorrak!", rnow.AddHours(-29));
+            rdemo.ProcessLine("[x] You have entered Skyfire Mountains - Solo.", rnow.AddHours(-5));
+            rdemo.ProcessLine("[x] Gorenaire has been slain by Thorrak!", rnow.AddHours(-5));
+            rdemo.ProcessLine("[x] Talendor has been slain by Thorrak!", rnow.AddHours(-4));
+            rdemo.ProcessLine("[x] You have entered Permafrost Caverns - Solo.", rnow.AddHours(-3));
+            rdemo.ProcessLine("[x] Lady Vox has been slain by Thorrak!", rnow.AddHours(-3));
+            var rk = new Views.RaidKillsWindow(rdemo)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false, Height = 660,
+            };
+            rk.Show();
+            rk.ShowEra(page.EndsWith(":classic", StringComparison.OrdinalIgnoreCase) ? "classic" : "kunark");
+            rk.MarkCopiedForTest("/way 2889 2714 -76");
+            mgr = rk;
         }
         else if (page.Equals("recap", StringComparison.OrdinalIgnoreCase))
         {
