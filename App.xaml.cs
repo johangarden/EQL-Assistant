@@ -6072,6 +6072,50 @@ public partial class App : Application
                 && RaidKills.ArticleBlind.Key("The Hand of Veeshan") == "Hand of Veeshan" && RaidKills.ArticleBlind.Key("Anashti Sul") == "Anashti Sul");
             File.Delete(rkaPath);
 
+            // Kunark (15 Dec): a target list written before the release gets the Kunark pack ONCE — the
+            // owner's own edits stay, what they take out afterwards stays out, a fresh list has it from the start.
+            {
+                string kDir = Path.Combine(Path.GetTempPath(), "eql_selftest_raidpacks");
+                try { if (Directory.Exists(kDir)) Directory.Delete(kDir, true); } catch { /* fresh */ }
+                Directory.CreateDirectory(kDir);
+                string kTargets = Path.Combine(kDir, "raid-targets.json"), kKills = Path.Combine(kDir, "raid-kills.json");
+                File.WriteAllText(kTargets, "[ { \"name\": \"Open World\", \"targets\": [ \"Lord Nagafen\", \"Trakanon\" ] }, { \"name\": \"My own\", \"targets\": [ \"Some Custom Boss\" ] } ]");
+                var kun = new RaidKills(new ConfigService(), kKills, kTargets);
+                var kv = kun.GetView();
+                Check("raid packs: an existing list gains Kunark and Chardok after its own tiers — a name it already has is not listed twice",
+                    kv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Chardok" })
+                    && kv[0].Targets.Select(x => x.Name).SequenceEqual(new[] { "Lord Nagafen", "Trakanon" })
+                    && kv[2].Targets.Select(x => x.Name).SequenceEqual(new[] { "Faydedar", "Gorenaire", "Talendor", "Severilous", "Drusella Sathir" })
+                    && kv[3].Targets.Select(x => x.Name).SequenceEqual(new[] { "Prince Selrach Di`zok", "Overking Bathezid", "Queen Velazul Di`zok" })
+                    && kun.TotalTargets == 11 && File.Exists(Path.Combine(kDir, "raid-targets-packs.json")));
+                var kAt = new DateTime(2026, 12, 15, 21, 0, 0);
+                kun.ProcessLine("[x] You have entered Skyfire Mountains - Solo 2 (Empowered).", kAt);
+                kun.ProcessLine("[x] Gorenaire has been slain by Thorrak`s warder!", kAt.AddMinutes(4));
+                kun.ProcessLine("[x] You have slain Queen Velazul Di'zok!", kAt.AddMinutes(30));
+                Check("raid packs: a Kunark dragon records with its difficulty, and a Di`zok matches with either tick",
+                    kun.KillsFor("Gorenaire") is [{ D: 2 }] && kun.KillsFor("Queen Velazul Di`zok").Count == 1
+                    && kun.IsTarget("Trakanon +2") && kun.IsTarget("Prince Selrach Di'zok") && !kun.IsTarget("a sarnak imperial guard"));
+                // The owner takes the royals out again: the next start leaves them out.
+                string edited = File.ReadAllText(kTargets);
+                var doc = System.Text.Json.Nodes.JsonNode.Parse(edited)!.AsArray();
+                doc.RemoveAt(3);
+                File.WriteAllText(kTargets, doc.ToJsonString());
+                var kun2 = new RaidKills(new ConfigService(), kKills, kTargets);
+                Check("raid packs: a tier removed after the pack stays removed — the pack is applied once",
+                    kun2.GetView().Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark" }) && kun2.KillsFor("Gorenaire").Count == 1);
+                // No file at all: the default list plus the pack.
+                string kFresh = Path.Combine(kDir, "fresh", "raid-targets.json");
+                Directory.CreateDirectory(Path.GetDirectoryName(kFresh)!);
+                var kun3 = new RaidKills(new ConfigService(), Path.Combine(kDir, "fresh", "raid-kills.json"), kFresh);
+                var fv = kun3.GetView();
+                Check("raid packs: a first run writes the classic tiers and Kunark after them, every target with a drawn badge",
+                    fv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "Plane of Fear", "Plane of Hate", "Plane of Sky", "Kunark", "Chardok" })
+                    && fv[4].Targets.Count == 6 && fv[5].Targets.Count == 3
+                    && fv.SelectMany(t => t.Targets).All(x => Views.RaidGlyphs.HasGlyph(x.Name))
+                    && Views.RaidGlyphs.For("Overking Bathezid").Glyph is not null && Views.RaidGlyphs.GlyphKeys.Contains("crown"));
+                try { Directory.Delete(kDir, true); } catch { /* temp */ }
+            }
+
             // Global respawns: the auto-generated death pattern matches both
             // forms; the duration is the learned minimum (typed times retired).
             var respEntry = new Models.RespawnEntry { Name = "Lady Vox" };

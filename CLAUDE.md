@@ -582,6 +582,29 @@ these, so merged cross-machine history survives a reset).
   mob's hit on you, a pet's bite or a DoT tick). Pauses and logouts are
   merged (`PauseCuts`) and leave the clock and BOTH rate bases; the panel
   shows an amber "PAUSED · AFK since HH:mm" line and an amber clock.
+- **Raid target packs** (15 Dec, Kunark): `raid-targets.json` is the owner's
+  file from the first run, so new targets never reach it through
+  `DefaultTargetsJson`. A new era is a PACK in `RaidKills.Packs`, appended
+  ONCE and remembered in `raid-targets-packs.json` beside it — names already
+  listed are skipped, a tier taken out afterwards stays out. Kill matching
+  is exact against the death line but blind to a leading article and to
+  apostrophe-vs-backtick (`ArticleBlind`: the game writes Di`zok, wikis
+  Di'zok). In: tier "Kunark" (Faydedar, Gorenaire, Talendor, Severilous,
+  Drusella Sathir, Trakanon — the owner's overview) and "Chardok" (Prince
+  Selrach Di`zok, Overking Bathezid, Queen Velazul Di`zok — eqlwiki's page
+  names). NONE confirmed by a death line yet; a different spelling goes in
+  `TargetRenames`. Veeshan's Peak is OUT until the names are known: eqlwiki's
+  zone page says six bosses (Commander Grimsnarl, Venril`s Left Hand, Venril
+  Sathir, Phara Dar, Hoshkar, Nexona), its raid list the old six (Silverwing,
+  Xygoz, Phara Dar, Druushk, Nexona, Hoshkar). Every pack target needs a
+  badge in `RaidGlyphs.ByTarget` (the meter suite checks; `crown` drawn for
+  the royals). The raid checks live in the METER suite. Entrances (owner's
+  overview, not in the app yet): a Voidling starts the raid — Faydedar's in
+  Lake of Ill Omen at -374, -342, 36 under the water; the three dragons' in
+  Skyfire Mountains at 2714, 2889, -76; Drusella's in Karnor's Castle at
+  485.11, -1853.40, 26.88; Trakanon's in Old Sebilis at Juggs, -1334, 110,
+  -176; Chardok has none, click a door at the castle, -520, 824, -136;
+  Veeshan's Peak has none, click the wall.
 - Kept fights live in ONE shared list (`ConfigService.SavedFights`) — the
   history window and raid auto-keep write through the same instance.
 - Every retroactive consumer (loot, kills, durations, sky) DEDUPES, so

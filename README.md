@@ -367,7 +367,8 @@ further.
 
 Both open from the Fight History window (and raid kills from the tray):
 
-- **Raid kills** — a tiered target list (Open World, Fear, Hate, Sky — edit
+- **Raid kills** — a tiered target list (Open World, Fear, Hate, Sky, and
+  Kunark's dragons, Drusella Sathir and the Chardok royals — edit
   `raid-targets.json` to taste) with kill counts and dates, detected from death
   lines and remembered forever. A **This week / All time** toggle scopes the
   whole view to the current **loot lockout week** (resets Tuesday 08:00
