@@ -192,7 +192,11 @@ public sealed class QuestLines
     public string Credit { get; private set; } = "";
 
     private readonly Dictionary<string, (string Notice, string Footer)> _packNotes = new(StringComparer.OrdinalIgnoreCase);
-    /// <summary>One pack's quests: "" = Notable quests, "epics" = the class epics.</summary>
+    /// <summary>A pack of ONE QUEST PER CLASS (the epics, the Trials of Cabilis): its view opens on
+    /// "Fits my combo" and folds the other classes.</summary>
+    public static bool IsClassPack(string pack) => pack is "epics" or "cabilis";
+
+    /// <summary>One pack's quests: "" = Notable quests, "epics" = the class epics, "cabilis" = the Trials of Cabilis.</summary>
     public IReadOnlyList<Quest> QuestsIn(string pack) => _quests.Where(q => q.Pack.Equals(pack, StringComparison.OrdinalIgnoreCase)).ToList();
     /// <summary>The pack's standing notice (the epics' "unverified before Kunark" line) and its list footer.</summary>
     public string NoticeOf(string pack) => _packNotes.GetValueOrDefault(pack).Notice ?? "";
@@ -250,6 +254,7 @@ public sealed class QuestLines
     {
         LoadFile("quest-lines.json");
         LoadFile("epic-quests.json"); // the class epics — their own pack (25 Nov)
+        LoadFile("cabilis-quests.json"); // the Trials of Cabilis — Kunark's six class quest lines (16 Dec)
     }
 
     private void LoadFile(string name)

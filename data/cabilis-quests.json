@@ -1,0 +1,4481 @@
+{
+ "credit": "Trials of Cabilis steps transcribed from eqlwiki.com's Cabilis class quest pages; step-tracking design EQL Assistant.",
+ "pack": "cabilis",
+ "notice": "The Trials of Cabilis are by class, not race — a non-Iksar starts with the penance and some faction work. The steps are eqlwiki's write-ups, not yet checked against the live game: a name the game spells differently will not tick by itself — tick the step by hand.",
+ "footer": "Six class quest lines from eqlwiki. The Warrior, Monk, Shaman and Necromancer pages stop before the final reward — the missing steps are added as they are written up.",
+ "quests": [
+  {
+   "key": "cab-war",
+   "name": "Trial of the Warrior",
+   "pack": "cabilis",
+   "reward": "Pride of the Legion",
+   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: BACK PRIMARY\nSkill: Piercing Atk Delay: 24\nDMG: 14\nAC: 15\nSTR: +10 STA: +10 HP: +75\nSV MAGIC: +10\nEffect: Rage of Xyzith (Combat, Casting Time: Instant, Req Level 50)\nWT: 8.0 Size: GIANT\nClass: WAR\nRace: ALL",
+   "classes": [
+    "WAR"
+   ],
+   "minLevel": 1,
+   "start": "Drill Master Vygan · Cabilis",
+   "wiki": "https://eqlwiki.com/Warrior_Pike_Quests",
+   "note": "eqlwiki's page ends at the Legionnaire's Mancatcher: the Champion's and Warlord mancatchers and the Pride of the Legion are not written up.",
+   "steps": [
+    {
+     "id": "pen-start",
+     "title": "Hail Crusader Zixo and answer \"no\" for a Ragged Book",
+     "kind": "say",
+     "npc": "Crusader Zixo",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "get": [
+      "Ragged Book"
+     ],
+     "say": "Hail, Crusader Zixo",
+     "note": "Whoever was not created an Iksar of this class starts here. Read the book on the way."
+    },
+    {
+     "id": "pen-book",
+     "title": "Hand the Toilmaster the Ragged Book — keep the book he returns",
+     "kind": "handin",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "get": [
+      "Rites of Exoneration"
+     ],
+     "handin": [
+      {
+       "name": "Ragged Book",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-hammer",
+     "title": "Ask the Toilmaster for the hammer",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "get": [
+      "Hammer of Exoneration"
+     ],
+     "say": "I need the Hammer of Exoneration"
+    },
+    {
+     "id": "pen-bag",
+     "title": "Ask the Toilmaster for the bag",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "get": [
+      "Penance Bag"
+     ],
+     "say": "I need the bag"
+    },
+    {
+     "id": "pen-mortar",
+     "title": "Ask a mortician for the mortar and pestle",
+     "kind": "say",
+     "npc": "a mortician",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "get": [
+      "Grotesque Mortar and Pestle"
+     ],
+     "say": "I desire a mortar and pestle",
+     "note": "In the building by the Necromancer guild, on the west side."
+    },
+    {
+     "id": "pen-bone",
+     "title": "Grind 8 Bone Fragments into Powdered Bone — seven times",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Grotesque Mortar and Pestle",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "make": [
+      "Powdered Bone"
+     ],
+     "bring": [
+      {
+       "name": "Bone Fragment",
+       "count": 8
+      }
+     ],
+     "note": "The hammer's Bone Shatter proc makes the fragments: 56 procs in all. Any long fight will do."
+    },
+    {
+     "id": "pen-fill",
+     "title": "Combine 7 Powdered Bone and a Flask of Bloodwater in the Penance Bag",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Penance Bag",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "make": [
+      "Filled Penance Bag"
+     ],
+     "bring": [
+      {
+       "name": "Powdered Bone",
+       "count": 7
+      },
+      {
+       "name": "Flask of Bloodwater",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-end",
+     "title": "Hand Crusader Zixo the filled bag and the Rites of Exoneration",
+     "kind": "handin",
+     "npc": "Crusader Zixo",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Partisan's Pike",
+     "optional": true,
+     "get": [
+      "Partisan's Pike"
+     ],
+     "handin": [
+      {
+       "name": "Filled Penance Bag",
+       "count": 1
+      },
+      {
+       "name": "Rites of Exoneration",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "mil-ask",
+     "title": "Tell Drill Master Vygan you want to upgrade the partisan pike",
+     "kind": "say",
+     "npc": "Drill Master Vygan",
+     "zone": "Cabilis",
+     "part": "Militia's Pike",
+     "say": "I desire to upgrade the partisan pike"
+    },
+    {
+     "id": "mil-escort",
+     "title": "Kill a froglok escort for the fife and a Bixie Berry Pie",
+     "kind": "kill",
+     "npc": "a froglok escort",
+     "zone": "Swamp of No Hope",
+     "part": "Militia's Pike",
+     "kill": [
+      "a froglok escort"
+     ],
+     "loot": [
+      "Froglok Escort Fife",
+      "Bixie Berry Pie"
+     ]
+    },
+    {
+     "id": "mil-pie",
+     "title": "Ask Klok Unlar about the bixie berry pie",
+     "kind": "say",
+     "npc": "Klok Unlar",
+     "zone": "Cabilis",
+     "part": "Militia's Pike",
+     "say": "What bixie berry pie?",
+     "note": "Bugrin the Gatherer appears outside the shop and runs — be quick."
+    },
+    {
+     "id": "mil-bugrin",
+     "title": "Kill Bugrin the Gatherer for his head",
+     "kind": "kill",
+     "npc": "Bugrin the Gatherer",
+     "zone": "Cabilis",
+     "part": "Militia's Pike",
+     "kill": [
+      "Bugrin the Gatherer"
+     ],
+     "loot": [
+      "Iksar Head"
+     ]
+    },
+    {
+     "id": "mil-end",
+     "title": "Hand Drill Master Vygan the head, the fife and your Partisan's Pike",
+     "kind": "handin",
+     "npc": "Drill Master Vygan",
+     "zone": "Cabilis",
+     "part": "Militia's Pike",
+     "get": [
+      "Militia's Pike"
+     ],
+     "handin": [
+      {
+       "name": "Iksar Head",
+       "count": 1
+      },
+      {
+       "name": "Froglok Escort Fife",
+       "count": 1
+      },
+      {
+       "name": "Partisan's Pike",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "geo-ask",
+     "title": "Tell Drill Master Vygan you want a geozite tool",
+     "kind": "say",
+     "npc": "Drill Master Vygan",
+     "zone": "Cabilis",
+     "part": "The Geozite Tool — needed from the Footman's Pike on",
+     "get": [
+      "Pincer Satchel"
+     ],
+     "say": "I want a geozite tool"
+    },
+    {
+     "id": "geo-pincers",
+     "title": "Kill large scorpions for 2 Large Scorpion Pincers",
+     "kind": "kill",
+     "npc": "a large scorpion",
+     "zone": "Field of Bone",
+     "part": "The Geozite Tool — needed from the Footman's Pike on",
+     "kill": [
+      "a large scorpion"
+     ],
+     "loot": [
+      "Large Scorpion Pincer"
+     ]
+    },
+    {
+     "id": "geo-satchel",
+     "title": "Combine the 2 pincers in the Pincer Satchel",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Pincer Satchel",
+     "part": "The Geozite Tool — needed from the Footman's Pike on",
+     "make": [
+      "Full Pincer Satchel"
+     ],
+     "bring": [
+      {
+       "name": "Large Scorpion Pincer",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "id": "geo-give",
+     "title": "Hand Drill Master Vygan the full satchel for a note to a warlord",
+     "kind": "handin",
+     "npc": "Drill Master Vygan",
+     "zone": "Cabilis",
+     "part": "The Geozite Tool — needed from the Footman's Pike on",
+     "handin": [
+      {
+       "name": "Full Pincer Satchel",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "geo-warlord",
+     "title": "Do the task of the warlord your note names",
+     "kind": "quest",
+     "npc": "",
+     "zone": "",
+     "part": "The Geozite Tool — needed from the Footman's Pike on",
+     "get": [
+      "Geozite Tool"
+     ],
+     "note": "One of three, at random: Warlord Hikyg (Swamp of No Hope) — 8 Busted Froglok Slave Shackles in his bag; Warlord Zyzz (Field of Bone) — charred bones; Warlord Vyzer (Warsliks Woods) — stolen pages. Details: eqlwiki.com/Geozite_Tool_Quest."
+    },
+    {
+     "id": "foot-ask",
+     "title": "Tell Drill Master Kyg you will slay many beasts",
+     "kind": "say",
+     "npc": "Drill Master Kyg",
+     "zone": "Cabilis",
+     "part": "Footman's Pike",
+     "get": [
+      "Footman's Pack"
+     ],
+     "say": "I will slay many beasts"
+    },
+    {
+     "id": "foot-frog",
+     "title": "Kill froglok bounders for 2 Froglok Bounder Javelins",
+     "kind": "kill",
+     "npc": "a froglok bounder",
+     "zone": "Swamp of No Hope",
+     "part": "Footman's Pike",
+     "kill": [
+      "a froglok bounder"
+     ],
+     "loot": [
+      "Froglok Bounder Javelin"
+     ]
+    },
+    {
+     "id": "foot-gob",
+     "title": "Kill goblin hunters for 2 Goblin Hunter Javelins",
+     "kind": "kill",
+     "npc": "a goblin hunter",
+     "zone": "Lake of Ill Omen",
+     "part": "Footman's Pike",
+     "kill": [
+      "a goblin hunter"
+     ],
+     "loot": [
+      "Goblin Hunter Javelin"
+     ]
+    },
+    {
+     "id": "foot-pack",
+     "title": "Combine the four javelins in the Footman's Pack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Footman's Pack",
+     "part": "Footman's Pike",
+     "make": [
+      "Full Footman's Pack"
+     ],
+     "bring": [
+      {
+       "name": "Froglok Bounder Javelin",
+       "count": 2
+      },
+      {
+       "name": "Goblin Hunter Javelin",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "id": "foot-give",
+     "title": "Hand Drill Master Kyg the full pack and your Militia's Pike",
+     "kind": "handin",
+     "npc": "Drill Master Kyg",
+     "zone": "Cabilis",
+     "part": "Footman's Pike",
+     "get": [
+      "Footman Head Plans"
+     ],
+     "handin": [
+      {
+       "name": "Full Footman's Pack",
+       "count": 1
+      },
+      {
+       "name": "Militia's Pike",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "foot-head",
+     "title": "Forge the Footman's Pike Head",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Footman's Pike",
+     "make": [
+      "Footman's Pike Head"
+     ],
+     "bring": [
+      {
+       "name": "Raw Pike Head",
+       "count": 1
+      },
+      {
+       "name": "Footman Head Plans",
+       "count": 1
+      },
+      {
+       "name": "Petrified Redwood",
+       "count": 1
+      },
+      {
+       "name": "Geozite Tool",
+       "count": 1
+      }
+     ],
+     "note": "Raw Pike Head from Weaponsmith Grugl. Petrified Redwood is foraged in Warsliks Woods or drops from succulents in The Overthere."
+    },
+    {
+     "id": "foot-pike",
+     "title": "Forge the Footman's Pike",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Footman's Pike",
+     "make": [
+      "Footman's Pike"
+     ],
+     "bring": [
+      {
+       "name": "Iron Rod",
+       "count": 1
+      },
+      {
+       "name": "Forging Hammer",
+       "count": 1
+      },
+      {
+       "name": "Footman's Pike Head",
+       "count": 1
+      }
+     ],
+     "note": "Iron Rod and Forging Hammer from Weaponsmith Grugl."
+    },
+    {
+     "id": "sol-ask",
+     "title": "Ask War Baron Eator about the memory of Sebilis",
+     "kind": "say",
+     "npc": "War Baron Eator",
+     "zone": "Cabilis",
+     "part": "Soldier's Pike",
+     "say": "What memory of Sebilis?"
+    },
+    {
+     "id": "sol-gems",
+     "title": "Kill thick boned skeletons for An Emerald, A Sapphire and the Thick Iksar Skull",
+     "kind": "kill",
+     "npc": "thick boned skeleton",
+     "zone": "Kurn's Tower",
+     "part": "Soldier's Pike",
+     "kill": [
+      "thick boned skeleton"
+     ],
+     "loot": [
+      "An Emerald",
+      "A Sapphire",
+      "Thick Iksar Skull"
+     ],
+     "note": "The basement. Each of the three spawns drops a different one."
+    },
+    {
+     "id": "sol-ruby",
+     "title": "Break the ruby out of the skull in a forge",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Soldier's Pike",
+     "make": [
+      "A Ruby"
+     ],
+     "bring": [
+      {
+       "name": "Thick Iksar Skull",
+       "count": 1
+      },
+      {
+       "name": "Forging Hammer",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "sol-give",
+     "title": "Hand War Baron Eator the three gems and your Footman's Pike",
+     "kind": "handin",
+     "npc": "War Baron Eator",
+     "zone": "Cabilis",
+     "part": "Soldier's Pike",
+     "get": [
+      "Soldier Head Plans"
+     ],
+     "handin": [
+      {
+       "name": "An Emerald",
+       "count": 1
+      },
+      {
+       "name": "A Ruby",
+       "count": 1
+      },
+      {
+       "name": "A Sapphire",
+       "count": 1
+      },
+      {
+       "name": "Footman's Pike",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "sol-head",
+     "title": "Forge the Soldier's Pike Head",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Soldier's Pike",
+     "make": [
+      "Soldier's Pike Head"
+     ],
+     "bring": [
+      {
+       "name": "Raw Pike Head",
+       "count": 1
+      },
+      {
+       "name": "Soldier Head Plans",
+       "count": 1
+      },
+      {
+       "name": "Gold Nugget",
+       "count": 1
+      },
+      {
+       "name": "Geozite Tool",
+       "count": 1
+      }
+     ],
+     "note": "The Gold Nugget is foraged in Frontier Mountains — the one that identifies as Frontier Fool's Gold."
+    },
+    {
+     "id": "sol-pike",
+     "title": "Forge the Soldier's Pike",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Soldier's Pike",
+     "make": [
+      "Soldier's Pike"
+     ],
+     "bring": [
+      {
+       "name": "Iron Rod",
+       "count": 1
+      },
+      {
+       "name": "Forging Hammer",
+       "count": 1
+      },
+      {
+       "name": "Soldier's Pike Head",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "tro-ask",
+     "title": "Tell Drill Master Kyg you will assist Warlord Hikyg",
+     "kind": "say",
+     "npc": "Drill Master Kyg",
+     "zone": "Cabilis",
+     "part": "Trooper's Pike",
+     "get": [
+      "A Sealed Note"
+     ],
+     "say": "I will assist Warlord Hikyg",
+     "note": "First: \"What about Footman Moglok?\""
+    },
+    {
+     "id": "tro-moglok",
+     "title": "Hand Footman Moglok the note for the first head",
+     "kind": "handin",
+     "npc": "Footman Moglok",
+     "zone": "Swamp of No Hope",
+     "part": "Trooper's Pike",
+     "get": [
+      "Froglok Head"
+     ],
+     "handin": [
+      {
+       "name": "A Sealed Note",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "tro-heads",
+     "title": "Kill froglok outlanders for the other two Froglok Heads",
+     "kind": "kill",
+     "npc": "a froglok outlander",
+     "zone": "Swamp of No Hope",
+     "part": "Trooper's Pike",
+     "kill": [
+      "a froglok outlander"
+     ],
+     "loot": [
+      "Froglok Head"
+     ],
+     "note": "By the waterfall towards Trakanon's Teeth: the west spawn always drops Barsh's head; the one beside it is rarely an outlander with Flindle's."
+    },
+    {
+     "id": "tro-give",
+     "title": "Hand Warlord Hikyg the three heads and your Soldier's Pike",
+     "kind": "handin",
+     "npc": "Warlord Hikyg",
+     "zone": "Swamp of No Hope",
+     "part": "Trooper's Pike",
+     "get": [
+      "Trooper Head Plans"
+     ],
+     "handin": [
+      {
+       "name": "Froglok Head",
+       "count": 3
+      },
+      {
+       "name": "Soldier's Pike",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "tro-head",
+     "title": "Forge the Trooper's Pike Head",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Trooper's Pike",
+     "make": [
+      "Trooper's Pike Head"
+     ],
+     "bring": [
+      {
+       "name": "Raw Pike Head",
+       "count": 1
+      },
+      {
+       "name": "Trooper Head Plans",
+       "count": 1
+      },
+      {
+       "name": "Radiant Meteorite",
+       "count": 1
+      },
+      {
+       "name": "Geozite Tool",
+       "count": 1
+      }
+     ],
+     "note": "Radiant Meteorite is foraged in the Burning Woods."
+    },
+    {
+     "id": "tro-pike",
+     "title": "Forge the Trooper's Pike",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Trooper's Pike",
+     "make": [
+      "Trooper's Pike"
+     ],
+     "bring": [
+      {
+       "name": "Iron Rod",
+       "count": 1
+      },
+      {
+       "name": "Forging Hammer",
+       "count": 1
+      },
+      {
+       "name": "Trooper's Pike Head",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "leg-ask",
+     "title": "Tell War Baron Eator you are a brave trooper of the empire",
+     "kind": "say",
+     "npc": "War Baron Eator",
+     "zone": "Cabilis",
+     "part": "Legionnaire's Mancatcher",
+     "say": "I am a brave trooper of the empire"
+    },
+    {
+     "id": "leg-geot",
+     "title": "Report to Warlord Geot",
+     "kind": "say",
+     "npc": "Warlord Geot",
+     "zone": "Lake of Ill Omen",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Lake Garrison Pack"
+     ],
+     "say": "I am a trooper reporting for duty"
+    },
+    {
+     "id": "leg-geot-kill",
+     "title": "Kill sarnak legionnaires for 4 Tattooed Sarnak Heads",
+     "kind": "kill",
+     "npc": "a Sarnak legionnaire",
+     "zone": "Lake of Ill Omen",
+     "part": "Legionnaire's Mancatcher",
+     "kill": [
+      "a Sarnak legionnaire"
+     ],
+     "loot": [
+      "Tattooed Sarnak Head"
+     ]
+    },
+    {
+     "id": "leg-geot-pack",
+     "title": "Combine the 4 heads in the Lake Garrison Pack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Lake Garrison Pack",
+     "part": "Legionnaire's Mancatcher",
+     "make": [
+      "Four Sarnak Heads"
+     ],
+     "bring": [
+      {
+       "name": "Tattooed Sarnak Head",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "id": "leg-geot-give",
+     "title": "Hand Warlord Geot the pack for his recommendation",
+     "kind": "handin",
+     "npc": "Warlord Geot",
+     "zone": "Lake of Ill Omen",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Legionnaire Recommendation"
+     ],
+     "handin": [
+      {
+       "name": "Four Sarnak Heads",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "leg-vyzer",
+     "title": "Report to Warlord Vyzer",
+     "kind": "say",
+     "npc": "Warlord Vyzer",
+     "zone": "Warsliks Woods",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Woods Garrison Pack"
+     ],
+     "say": "I am a trooper reporting for duty"
+    },
+    {
+     "id": "leg-vyzer-kill",
+     "title": "Kill goblin warlords for 4 Goblin Warlord Warbeads",
+     "kind": "kill",
+     "npc": "goblin warlord",
+     "zone": "Warsliks Woods",
+     "part": "Legionnaire's Mancatcher",
+     "kill": [
+      "goblin warlord"
+     ],
+     "loot": [
+      "Goblin Warlord Warbeads"
+     ]
+    },
+    {
+     "id": "leg-vyzer-pack",
+     "title": "Combine the 4 warbeads in the Woods Garrison Pack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Woods Garrison Pack",
+     "part": "Legionnaire's Mancatcher",
+     "make": [
+      "Four Warbeads"
+     ],
+     "bring": [
+      {
+       "name": "Goblin Warlord Warbeads",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "id": "leg-vyzer-give",
+     "title": "Hand Warlord Vyzer the pack for his recommendation",
+     "kind": "handin",
+     "npc": "Warlord Vyzer",
+     "zone": "Warsliks Woods",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Legionnaire Recommendation"
+     ],
+     "handin": [
+      {
+       "name": "Four Warbeads",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "leg-hikyg",
+     "title": "Report to Warlord Hikyg",
+     "kind": "say",
+     "npc": "Warlord Hikyg",
+     "zone": "Swamp of No Hope",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Swamp Garrison Pack"
+     ],
+     "say": "I am a trooper reporting for duty"
+    },
+    {
+     "id": "leg-hikyg-kill",
+     "title": "Kill froglok krup guards for 4 Krup Warrior Guards",
+     "kind": "kill",
+     "npc": "froglok krup guard",
+     "zone": "Swamp of No Hope",
+     "part": "Legionnaire's Mancatcher",
+     "kill": [
+      "froglok krup guard"
+     ],
+     "loot": [
+      "Krup Warrior Guard"
+     ]
+    },
+    {
+     "id": "leg-hikyg-pack",
+     "title": "Combine the 4 shields in the Swamp Garrison Pack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Swamp Garrison Pack",
+     "part": "Legionnaire's Mancatcher",
+     "make": [
+      "Four Crushed Shields"
+     ],
+     "bring": [
+      {
+       "name": "Krup Warrior Guard",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "id": "leg-hikyg-give",
+     "title": "Hand Warlord Hikyg the pack for his recommendation",
+     "kind": "handin",
+     "npc": "Warlord Hikyg",
+     "zone": "Swamp of No Hope",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Legionnaire Recommendation"
+     ],
+     "handin": [
+      {
+       "name": "Four Crushed Shields",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "leg-give",
+     "title": "Hand War Baron Eator the three recommendations and your Trooper's Pike",
+     "kind": "handin",
+     "npc": "War Baron Eator",
+     "zone": "Cabilis",
+     "part": "Legionnaire's Mancatcher",
+     "get": [
+      "Legionnaire Crown Plans"
+     ],
+     "handin": [
+      {
+       "name": "Legionnaire Recommendation",
+       "count": 3
+      },
+      {
+       "name": "Trooper's Pike",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "leg-crown",
+     "title": "Forge the Legionnaire's Mancatcher Crown",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Legionnaire's Mancatcher",
+     "make": [
+      "Legionnaire's Mancatcher Crown"
+     ],
+     "bring": [
+      {
+       "name": "Mancatcher Crown",
+       "count": 1
+      },
+      {
+       "name": "Legionnaire Crown Plans",
+       "count": 1
+      },
+      {
+       "name": "Peridot",
+       "count": 1
+      },
+      {
+       "name": "Geozite Tool",
+       "count": 1
+      }
+     ],
+     "note": "The raw crown from Weaponsmith Grugl, the Peridot from the gem merchants by the bank."
+    },
+    {
+     "id": "leg-pike",
+     "title": "Forge the Legionnaire's Mancatcher",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Legionnaire's Mancatcher",
+     "make": [
+      "Legionnaire's Mancatcher"
+     ],
+     "bring": [
+      {
+       "name": "Steel Rod",
+       "count": 1
+      },
+      {
+       "name": "Forging Hammer",
+       "count": 1
+      },
+      {
+       "name": "Legionnaire's Mancatcher Crown",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pride",
+     "title": "The road from the Legionnaire's Mancatcher to the Pride of the Legion",
+     "kind": "quest",
+     "npc": "",
+     "zone": "",
+     "part": "Pride of the Legion",
+     "note": "Not written up yet: eqlwiki's page ends at the Legionnaire's Mancatcher. Tick this by hand when you hold the Pride of the Legion; the steps are added when a source has them."
+    }
+   ]
+  },
+  {
+   "key": "cab-shd",
+   "name": "Trial of the Shadow Knight",
+   "pack": "cabilis",
+   "reward": "Greenmist",
+   "rewardStats": "MAGIC ITEM LORE ITEM NO TRADE\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 22\nDMG: 18\nAC: 5\nSTR: +5 DEX: +5 INT: +10\nSV DISEASE: +10 SV MAGIC: +25 SV POISON: +5\nEffect: Greenmist (Combat, Casting Time: Instant, Req Level 45)\nWT: 4.0 Size: MEDIUM\nClass: SHD\nRace: ALL",
+   "classes": [
+    "SHD"
+   ],
+   "minLevel": 1,
+   "start": "Arch Duke Xog · Cabilis",
+   "wiki": "https://eqlwiki.com/Crusader's_Tests",
+   "warning": "The last test goes through Chardok's library, Karnor's Castle, Howling Stones (Drusella Sathir) and the Crypt of Dalnir — a group's work.",
+   "note": "Crusaders of Greenmist faction carries the tests; bone chips raise it.",
+   "steps": [
+    {
+     "id": "pen-start",
+     "title": "Hail Squire Gristle and answer \"no\" for a Ragged Book",
+     "kind": "say",
+     "npc": "Squire Gristle",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "get": [
+      "Ragged Book"
+     ],
+     "say": "Hail, Squire Gristle",
+     "note": "Whoever was not created an Iksar of this class starts here. Read the book on the way."
+    },
+    {
+     "id": "pen-book",
+     "title": "Hand the Toilmaster the Ragged Book — keep the book he returns",
+     "kind": "handin",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "get": [
+      "Rites of Exoneration"
+     ],
+     "handin": [
+      {
+       "name": "Ragged Book",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-hammer",
+     "title": "Ask the Toilmaster for the hammer",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "get": [
+      "Hammer of Exoneration"
+     ],
+     "say": "I need the Hammer of Exoneration"
+    },
+    {
+     "id": "pen-bag",
+     "title": "Ask the Toilmaster for the bag",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "get": [
+      "Penance Bag"
+     ],
+     "say": "I need the bag"
+    },
+    {
+     "id": "pen-mortar",
+     "title": "Ask a mortician for the mortar and pestle",
+     "kind": "say",
+     "npc": "a mortician",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "get": [
+      "Grotesque Mortar and Pestle"
+     ],
+     "say": "I desire a mortar and pestle",
+     "note": "In the building by the Necromancer guild, on the west side."
+    },
+    {
+     "id": "pen-bone",
+     "title": "Grind 8 Bone Fragments into Powdered Bone — seven times",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Grotesque Mortar and Pestle",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "make": [
+      "Powdered Bone"
+     ],
+     "bring": [
+      {
+       "name": "Bone Fragment",
+       "count": 8
+      }
+     ],
+     "note": "The hammer's Bone Shatter proc makes the fragments: 56 procs in all. Any long fight will do."
+    },
+    {
+     "id": "pen-fill",
+     "title": "Combine 7 Powdered Bone and a Flask of Bloodwater in the Penance Bag",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Penance Bag",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "make": [
+      "Filled Penance Bag"
+     ],
+     "bring": [
+      {
+       "name": "Powdered Bone",
+       "count": 7
+      },
+      {
+       "name": "Flask of Bloodwater",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-end",
+     "title": "Hand Squire Gristle the filled bag and the Rites of Exoneration",
+     "kind": "handin",
+     "npc": "Squire Gristle",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Pawn's Khukri",
+     "optional": true,
+     "get": [
+      "Pawn's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Filled Penance Bag",
+       "count": 1
+      },
+      {
+       "name": "Rites of Exoneration",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pawn-ask",
+     "title": "Ask Lord Gikzic for the test of a pawn",
+     "kind": "say",
+     "npc": "Lord Gikzic",
+     "zone": "Cabilis",
+     "part": "Test of the Pawn — Knave's Khukri",
+     "get": [
+      "Sarnak Head Pack"
+     ],
+     "say": "I wish to perform the test of a pawn"
+    },
+    {
+     "id": "pawn-heads",
+     "title": "Kill sarnak hatchlings for 4 Sarnak Whelp Heads",
+     "kind": "kill",
+     "npc": "A Sarnak Hatchling",
+     "zone": "Lake of Ill Omen",
+     "part": "Test of the Pawn — Knave's Khukri",
+     "kill": [
+      "A Sarnak Hatchling"
+     ],
+     "loot": [
+      "Sarnak Whelp Head"
+     ]
+    },
+    {
+     "id": "pawn-pack",
+     "title": "Combine the 4 heads in the Sarnak Head Pack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Sarnak Head Pack",
+     "part": "Test of the Pawn — Knave's Khukri",
+     "make": [
+      "Full Pack of Sarnak Heads"
+     ],
+     "bring": [
+      {
+       "name": "Sarnak Whelp Head",
+       "count": 4
+      }
+     ],
+     "caution": "Combine first — loose heads are not what he takes."
+    },
+    {
+     "id": "pawn-end",
+     "title": "Hand Lord Gikzic the full pack and your Pawn's Khukri",
+     "kind": "handin",
+     "npc": "Lord Gikzic",
+     "zone": "Cabilis",
+     "part": "Test of the Pawn — Knave's Khukri",
+     "get": [
+      "Knave's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Full Pack of Sarnak Heads",
+       "count": 1
+      },
+      {
+       "name": "Pawn's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pain-ask",
+     "title": "Tell Lord Gikzic you will retrieve the tome",
+     "kind": "say",
+     "npc": "Lord Gikzic",
+     "zone": "Cabilis",
+     "part": "Test of Pain — Squire's Khukri",
+     "get": [
+      "Page of a Tome"
+     ],
+     "say": "I will retrieve the tome",
+     "note": "He hands you page ten of 'Origins Of Pain'."
+    },
+    {
+     "id": "pain-raiders",
+     "title": "Kill froglok raiders for the Tome Binder and pages one to nine",
+     "kind": "kill",
+     "npc": "a froglok raider",
+     "zone": "Swamp of No Hope",
+     "part": "Test of Pain — Squire's Khukri",
+     "kill": [
+      "a froglok raider"
+     ],
+     "loot": [
+      "Tome Binder",
+      "Page of a Tome"
+     ],
+     "note": "The bandit camp east of Cabilis. The raiders are out at night (from 8pm game time)."
+    },
+    {
+     "id": "pain-tome",
+     "title": "Combine the ten pages in the Tome Binder",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Tome Binder",
+     "part": "Test of Pain — Squire's Khukri",
+     "make": [
+      "Magically Locked Tome"
+     ],
+     "bring": [
+      {
+       "name": "Page of a Tome",
+       "count": 10
+      }
+     ]
+    },
+    {
+     "id": "pain-end",
+     "title": "Hand Lord Gikzic the tome and your Knave's Khukri",
+     "kind": "handin",
+     "npc": "Lord Gikzic",
+     "zone": "Cabilis",
+     "part": "Test of Pain — Squire's Khukri",
+     "get": [
+      "Squire's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Magically Locked Tome",
+       "count": 1
+      },
+      {
+       "name": "Knave's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "suf-ask",
+     "title": "Accept Lord Korzin's calling",
+     "kind": "say",
+     "npc": "Lord Korzin",
+     "zone": "Cabilis",
+     "part": "Test of Suffering — Knight's Khukri",
+     "say": "I accept the calling"
+    },
+    {
+     "id": "suf-skull",
+     "title": "Loot a Glowing Skull in Kurn's Tower",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Kurn's Tower",
+     "part": "Test of Suffering — Knight's Khukri",
+     "killAny": [
+      "Greater Scalebone",
+      "Lesser Charbone Skeleton",
+      "Lesser Icebone Skeleton"
+     ],
+     "loot": [
+      "Glowing Skull"
+     ],
+     "caution": "The skull is a temporary item: it is gone if you log out. Hand it in at once."
+    },
+    {
+     "id": "suf-end",
+     "title": "Hand Lord Korzin the Glowing Skull and your Squire's Khukri",
+     "kind": "handin",
+     "npc": "Lord Korzin",
+     "zone": "Cabilis",
+     "part": "Test of Suffering — Knight's Khukri",
+     "get": [
+      "Knight's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Glowing Skull",
+       "count": 1
+      },
+      {
+       "name": "Squire's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "zeal-ask",
+     "title": "Tell Lord Qyzar you will rescue Grizzle",
+     "kind": "say",
+     "npc": "Lord Qyzar",
+     "zone": "Cabilis",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "say": "I will rescue Grizzle",
+     "note": "His opening question: \"The year is 371 AG and our father is Rile.\""
+    },
+    {
+     "id": "zeal-giant",
+     "title": "Kill the forest giant that holds Grizzle, if he is not at the Cabilis gate",
+     "kind": "kill",
+     "npc": "a forest giant",
+     "zone": "Warsliks Woods",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "optional": true,
+     "kill": [
+      "a forest giant"
+     ],
+     "note": "The round building in the middle of the giant fort. An Iksar knight springs from the corpse and runs for Cabilis."
+    },
+    {
+     "id": "zeal-knight",
+     "title": "Ask the Iksar knight for the Chalp diagram",
+     "kind": "say",
+     "npc": "an Iksar knight",
+     "zone": "Warsliks Woods",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "say": "Do you have the Chalp diagram?"
+    },
+    {
+     "id": "zeal-scrolls",
+     "title": "Kill forest giant saplings for the Misscribed Gate and the Misscribed Lifetap",
+     "kind": "kill",
+     "npc": "a Forest Giant Sapling",
+     "zone": "Warsliks Woods",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "kill": [
+      "a Forest Giant Sapling"
+     ],
+     "loot": [
+      "Misscribed Gate",
+      "Misscribed Lifetap"
+     ]
+    },
+    {
+     "id": "zeal-bottle",
+     "title": "Pick up the Scroll in a Bottle under water in the northwest corner",
+     "kind": "ground",
+     "npc": "",
+     "zone": "Warsliks Woods",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "get": [
+      "Scroll in a Bottle"
+     ]
+    },
+    {
+     "id": "zeal-shovel",
+     "title": "Buy a Shovel",
+     "kind": "buy",
+     "npc": "",
+     "zone": "",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "get": [
+      "Shovel"
+     ]
+    },
+    {
+     "id": "zeal-give",
+     "title": "Hand the Iksar knight the two scrolls, the bottle and the Shovel",
+     "kind": "handin",
+     "npc": "an Iksar knight",
+     "zone": "Warsliks Woods",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "get": [
+      "Chalp Diagram"
+     ],
+     "handin": [
+      {
+       "name": "Misscribed Gate",
+       "count": 1
+      },
+      {
+       "name": "Misscribed Lifetap",
+       "count": 1
+      },
+      {
+       "name": "Scroll in a Bottle",
+       "count": 1
+      },
+      {
+       "name": "Shovel",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "zeal-end",
+     "title": "Hand Lord Qyzar the Chalp Diagram and your Knight's Khukri",
+     "kind": "handin",
+     "npc": "Lord Qyzar",
+     "zone": "Cabilis",
+     "part": "Test of the Zealot — Zealot's Khukri",
+     "get": [
+      "Zealot's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Chalp Diagram",
+       "count": 1
+      },
+      {
+       "name": "Knight's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "bet-ask",
+     "title": "Ask Lord Qyzar about the matter of betrayal",
+     "kind": "say",
+     "npc": "Lord Qyzar",
+     "zone": "Cabilis",
+     "part": "Test of Betrayal — Crusader's Khukri",
+     "say": "What matter of betrayal?"
+    },
+    {
+     "id": "bet-coin",
+     "title": "Tell the Iksar crusader you are ready to depart",
+     "kind": "say",
+     "npc": "an Iksar crusader",
+     "zone": "Cabilis",
+     "part": "Test of Betrayal — Crusader's Khukri",
+     "get": [
+      "Coin"
+     ],
+     "say": "I am ready to depart",
+     "note": "Bottom floor of the western tower. First: \"I have been sent to apprehend the traitor.\""
+    },
+    {
+     "id": "bet-azeal",
+     "title": "Hand Tracker Azeal the Coin once he kneels at the boulder",
+     "kind": "handin",
+     "npc": "Tracker Azeal",
+     "zone": "Firiona Vie",
+     "part": "Test of Betrayal — Crusader's Khukri",
+     "handin": [
+      {
+       "name": "Coin",
+       "count": 1
+      }
+     ],
+     "note": "He leaves the outpost around 9pm game time. He turns into Hero Goxnok — follow him."
+    },
+    {
+     "id": "bet-spy",
+     "title": "Kill a drachnid spy for the Charasis Tome",
+     "kind": "kill",
+     "npc": "a drachnid spy",
+     "zone": "Firiona Vie",
+     "part": "Test of Betrayal — Crusader's Khukri",
+     "kill": [
+      "a drachnid spy"
+     ],
+     "loot": [
+      "Charasis Tome"
+     ]
+    },
+    {
+     "id": "bet-goxnok",
+     "title": "Hail Hero Goxnok, then kill him for the Charasis Tome Copy",
+     "kind": "kill",
+     "npc": "Hero Goxnok",
+     "zone": "Firiona Vie",
+     "part": "Test of Betrayal — Crusader's Khukri",
+     "kill": [
+      "Hero Goxnok"
+     ],
+     "loot": [
+      "Charasis Tome Copy"
+     ],
+     "caution": "He harm touches."
+    },
+    {
+     "id": "bet-end",
+     "title": "Hand Lord Qyzar both tomes and your Zealot's Khukri",
+     "kind": "handin",
+     "npc": "Lord Qyzar",
+     "zone": "Cabilis",
+     "part": "Test of Betrayal — Crusader's Khukri",
+     "get": [
+      "Crusader's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Charasis Tome",
+       "count": 1
+      },
+      {
+       "name": "Charasis Tome Copy",
+       "count": 1
+      },
+      {
+       "name": "Zealot's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "hero-ask",
+     "title": "Ask Lord Qyzar about the visceral dagger",
+     "kind": "say",
+     "npc": "Lord Qyzar",
+     "zone": "Cabilis",
+     "part": "Test of the Hero — Hero's Khukri",
+     "say": "What of the visceral dagger?"
+    },
+    {
+     "id": "hero-dagger",
+     "title": "Do the Visceral Dagger quest in the Crypt of Dalnir",
+     "kind": "quest",
+     "npc": "",
+     "zone": "Crypt of Dalnir",
+     "part": "Test of the Hero — Hero's Khukri",
+     "get": [
+      "The Visceral Dagger"
+     ],
+     "note": "Its own quest (level 30): eqlwiki.com/Visceral_Dagger."
+    },
+    {
+     "id": "hero-end",
+     "title": "Hand Lord Qyzar the dagger and your Crusader's Khukri",
+     "kind": "handin",
+     "npc": "Lord Qyzar",
+     "zone": "Cabilis",
+     "part": "Test of the Hero — Hero's Khukri",
+     "get": [
+      "Hero's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "The Visceral Dagger",
+       "count": 1
+      },
+      {
+       "name": "Crusader's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "lord-ask",
+     "title": "Ask Arch Duke Xog where Argest is",
+     "kind": "say",
+     "npc": "Arch Duke Xog",
+     "zone": "Cabilis",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "say": "Where is Argest?"
+    },
+    {
+     "id": "lord-s1",
+     "title": "Kill the failed crypt raider for Illegible Scroll I",
+     "kind": "kill",
+     "npc": "failed crypt raider",
+     "zone": "Kaesora",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "kill": [
+      "failed crypt raider"
+     ],
+     "loot": [
+      "Illegible Scroll"
+     ]
+    },
+    {
+     "id": "lord-s2",
+     "title": "Kill the Spectral Courier for Illegible Scrolls II, III and IV",
+     "kind": "kill",
+     "npc": "Spectral Courier",
+     "zone": "City of Mist",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "kill": [
+      "Spectral Courier"
+     ],
+     "loot": [
+      "Illegible Scroll"
+     ]
+    },
+    {
+     "id": "lord-s5",
+     "title": "Kill a dark librarian for Illegible Scroll V",
+     "kind": "kill",
+     "npc": "a dark librarian",
+     "zone": "Castle Mistmoore",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "kill": [
+      "a dark librarian"
+     ],
+     "loot": [
+      "Illegible Scroll"
+     ]
+    },
+    {
+     "id": "lord-s6",
+     "title": "Kill a dark ass`t librarian for Illegible Scroll VI",
+     "kind": "kill",
+     "npc": "a dark ass`t librarian",
+     "zone": "Castle Mistmoore",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "kill": [
+      "a dark ass`t librarian"
+     ],
+     "loot": [
+      "Illegible Scroll"
+     ]
+    },
+    {
+     "id": "lord-keys",
+     "title": "Kill the goblin penkeeper and penmaster for a Bone Key, a Bone Necklace and a Stone Key",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Frontier Mountains",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "killAny": [
+      "a goblin penkeeper",
+      "a goblin penmaster"
+     ],
+     "loot": [
+      "A Bone Key",
+      "A Bone Necklace",
+      "A Stone Key"
+     ]
+    },
+    {
+     "id": "lord-argest",
+     "title": "Hand the enslaved iksar the three keys",
+     "kind": "handin",
+     "npc": "an enslaved iksar",
+     "zone": "Frontier Mountains",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "get": [
+      "Coarse Iron Needle"
+     ],
+     "handin": [
+      {
+       "name": "A Bone Key",
+       "count": 1
+      },
+      {
+       "name": "A Bone Necklace",
+       "count": 1
+      },
+      {
+       "name": "A Stone Key",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "lord-tome",
+     "title": "Combine the six scrolls and the needle in the pottery wheel of the Droga jail",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Temple of Droga, Tinmizer's Stupendous Contraption",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "make": [
+      "Stupendous Tome"
+     ],
+     "bring": [
+      {
+       "name": "Illegible Scroll",
+       "count": 6
+      },
+      {
+       "name": "Coarse Iron Needle",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "lord-end",
+     "title": "Hand Arch Duke Xog the Stupendous Tome and your Hero's Khukri",
+     "kind": "handin",
+     "npc": "Arch Duke Xog",
+     "zone": "Cabilis",
+     "part": "Test of the Lord — Lord of Pain's Khukri",
+     "get": [
+      "Lord of Pain's Khukri"
+     ],
+     "handin": [
+      {
+       "name": "Stupendous Tome",
+       "count": 1
+      },
+      {
+       "name": "Hero's Khukri",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-zimor",
+     "title": "Hail Librarian Zimor",
+     "kind": "say",
+     "npc": "Librarian Zimor",
+     "zone": "Cabilis",
+     "part": "Crusaders of Greenmist",
+     "say": "Hail, Librarian Zimor"
+    },
+    {
+     "id": "gm-history",
+     "title": "Loot The History of the Greenmist in the Chardok library",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Chardok",
+     "part": "Crusaders of Greenmist",
+     "killAny": [
+      "Loremaster Piza`tak",
+      "Grand Lorekeeper Kino Shai`din"
+     ],
+     "loot": [
+      "The History of the Greenmist"
+     ]
+    },
+    {
+     "id": "gm-history-give",
+     "title": "Hand Librarian Zimor the history",
+     "kind": "handin",
+     "npc": "Librarian Zimor",
+     "zone": "Cabilis",
+     "part": "Crusaders of Greenmist",
+     "get": [
+      "Note to Oxyn"
+     ],
+     "handin": [
+      {
+       "name": "The History of the Greenmist",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-oxyn",
+     "title": "Hand Hierophant Oxyn the note",
+     "kind": "handin",
+     "npc": "Hierophant Oxyn",
+     "zone": "Cabilis",
+     "part": "Crusaders of Greenmist",
+     "get": [
+      "Bottle of Liquid Deklium"
+     ],
+     "handin": [
+      {
+       "name": "Note to Oxyn",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-granika",
+     "title": "Hand Alchemist Granika the bottle",
+     "kind": "handin",
+     "npc": "Alchemist Granika",
+     "zone": "The Overthere",
+     "part": "Crusaders of Greenmist",
+     "handin": [
+      {
+       "name": "Bottle of Liquid Deklium",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-golem",
+     "title": "Kill A Glowing Cliff Golem for the Chunk of Tynnonium",
+     "kind": "kill",
+     "npc": "A Glowing Cliff Golem",
+     "zone": "The Overthere",
+     "part": "Crusaders of Greenmist",
+     "kill": [
+      "A Glowing Cliff Golem"
+     ],
+     "loot": [
+      "Chunk of Tynnonium"
+     ]
+    },
+    {
+     "id": "gm-chunk",
+     "title": "Show Hierophant Oxyn the Chunk of Tynnonium",
+     "kind": "handin",
+     "npc": "Hierophant Oxyn",
+     "zone": "Cabilis",
+     "part": "Crusaders of Greenmist",
+     "get": [
+      "Note to Librarian Zimor"
+     ],
+     "handin": [
+      {
+       "name": "Chunk of Tynnonium",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-notes",
+     "title": "Hand Librarian Zimor Oxyn's note",
+     "kind": "handin",
+     "npc": "Librarian Zimor",
+     "zone": "Cabilis",
+     "part": "Crusaders of Greenmist",
+     "get": [
+      "Notes from the Greenmist Tome"
+     ],
+     "handin": [
+      {
+       "name": "Note to Librarian Zimor",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-hammer",
+     "title": "Kill Weaponsmith Ko`Zirr for the Hammer of 1406",
+     "kind": "kill",
+     "npc": "Weaponsmith Ko`Zirr",
+     "zone": "Lake of Ill Omen",
+     "part": "Crusaders of Greenmist",
+     "kill": [
+      "Weaponsmith Ko`Zirr"
+     ],
+     "loot": [
+      "Hammer of 1406"
+     ]
+    },
+    {
+     "id": "gm-shard",
+     "title": "Loot the Greenish Metal Shard in Chardok's lower caves",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Chardok",
+     "part": "Crusaders of Greenmist",
+     "killAny": [
+      "a Alchemist`s Acolyte",
+      "An Apprentice Herbalist"
+     ],
+     "loot": [
+      "Greenish Metal Shard"
+     ],
+     "note": "eqlwiki's checklist names the acolyte, its walkthrough the herbalist."
+    },
+    {
+     "id": "gm-blade",
+     "title": "Pick up Rile's Shattered Blade in Karnor's Castle",
+     "kind": "ground",
+     "npc": "",
+     "zone": "Karnor's Castle",
+     "part": "Crusaders of Greenmist",
+     "get": [
+      "Rile's Shattered Blade"
+     ],
+     "note": "On a large wooden box next to the jail area."
+    },
+    {
+     "id": "gm-mirror",
+     "title": "Kill Drusella Sathir for the Mirror of Self-loathing",
+     "kind": "kill",
+     "npc": "Drusella Sathir",
+     "zone": "Howling Stones",
+     "part": "Crusaders of Greenmist",
+     "kill": [
+      "Drusella Sathir"
+     ],
+     "loot": [
+      "Mirror of Self-loathing"
+     ]
+    },
+    {
+     "id": "gm-paper",
+     "title": "Buy a Piece of Parchment and a Quill",
+     "kind": "buy",
+     "npc": "Visar Glolith",
+     "zone": "Cabilis",
+     "part": "Crusaders of Greenmist"
+    },
+    {
+     "id": "gm-tradesman",
+     "title": "Hand a tormented tradesman the mirror",
+     "kind": "handin",
+     "npc": "a tormented tradesman",
+     "zone": "Crypt of Dalnir, the forge room",
+     "part": "Crusaders of Greenmist",
+     "handin": [
+      {
+       "name": "Mirror of Self-loathing",
+       "count": 1
+      }
+     ],
+     "note": "Keep the forge room clear until he appears. Haggle Baron Dalnir takes his place."
+    },
+    {
+     "id": "gm-dalnir",
+     "title": "Hand Haggle Baron Dalnir the parchment, the quill and Rile's Shattered Blade",
+     "kind": "handin",
+     "npc": "Haggle Baron Dalnir",
+     "zone": "Crypt of Dalnir",
+     "part": "Crusaders of Greenmist",
+     "get": [
+      "Greenmist Design Pattern"
+     ],
+     "handin": [
+      {
+       "name": "Piece of Parchment",
+       "count": 1
+      },
+      {
+       "name": "Quill",
+       "count": 1
+      },
+      {
+       "name": "Rile's Shattered Blade",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "gm-forge1",
+     "title": "Forge the Greenmist Khukri Blade",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Crypt of Dalnir, the Grand Forge",
+     "part": "Crusaders of Greenmist",
+     "make": [
+      "Greenmist Khukri Blade"
+     ],
+     "bring": [
+      {
+       "name": "Greenmist Design Pattern",
+       "count": 1
+      },
+      {
+       "name": "Chunk of Tynnonium",
+       "count": 1
+      },
+      {
+       "name": "Hammer of 1406",
+       "count": 1
+      },
+      {
+       "name": "Notes from the Greenmist Tome",
+       "count": 1
+      }
+     ],
+     "note": "The hammer and the notes come back."
+    },
+    {
+     "id": "gm-forge2",
+     "title": "Forge Greenmist",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Crypt of Dalnir, the Grand Forge",
+     "part": "Crusaders of Greenmist",
+     "make": [
+      "Greenmist"
+     ],
+     "bring": [
+      {
+       "name": "Lord of Pain's Khukri",
+       "count": 1
+      },
+      {
+       "name": "Greenish Metal Shard",
+       "count": 1
+      },
+      {
+       "name": "Greenmist Khukri Blade",
+       "count": 1
+      },
+      {
+       "name": "Notes from the Greenmist Tome",
+       "count": 1
+      },
+      {
+       "name": "Hammer of 1406",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "cab-mnk",
+   "name": "Trial of the Monk",
+   "pack": "cabilis",
+   "reward": "Whistling Fists",
+   "rewardStats": "",
+   "classes": [
+    "MNK"
+   ],
+   "minLevel": 1,
+   "start": "Grand Master Glox · Cabilis",
+   "wiki": "https://eqlwiki.com/Monk_Shackle_Quests",
+   "warning": "Every shackle is handed in for a later one — never destroy an old shackle.",
+   "note": "eqlwiki's page ends at the Shackle of Steel: the road to the Whistling Fists is not written up.",
+   "steps": [
+    {
+     "id": "pen-start",
+     "title": "Hail Master Niska and answer \"no\" for a Ragged Book",
+     "kind": "say",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "get": [
+      "Ragged Book"
+     ],
+     "say": "Hail, Master Niska",
+     "note": "Whoever was not created an Iksar of this class starts here. Read the book on the way."
+    },
+    {
+     "id": "pen-book",
+     "title": "Hand the Toilmaster the Ragged Book — keep the book he returns",
+     "kind": "handin",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "get": [
+      "Rites of Exoneration"
+     ],
+     "handin": [
+      {
+       "name": "Ragged Book",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-hammer",
+     "title": "Ask the Toilmaster for the hammer",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "get": [
+      "Hammer of Exoneration"
+     ],
+     "say": "I need the Hammer of Exoneration"
+    },
+    {
+     "id": "pen-bag",
+     "title": "Ask the Toilmaster for the bag",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "get": [
+      "Penance Bag"
+     ],
+     "say": "I need the bag"
+    },
+    {
+     "id": "pen-mortar",
+     "title": "Ask a mortician for the mortar and pestle",
+     "kind": "say",
+     "npc": "a mortician",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "get": [
+      "Grotesque Mortar and Pestle"
+     ],
+     "say": "I desire a mortar and pestle",
+     "note": "In the building by the Necromancer guild, on the west side."
+    },
+    {
+     "id": "pen-bone",
+     "title": "Grind 8 Bone Fragments into Powdered Bone — seven times",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Grotesque Mortar and Pestle",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "make": [
+      "Powdered Bone"
+     ],
+     "bring": [
+      {
+       "name": "Bone Fragment",
+       "count": 8
+      }
+     ],
+     "note": "The hammer's Bone Shatter proc makes the fragments: 56 procs in all. Any long fight will do."
+    },
+    {
+     "id": "pen-fill",
+     "title": "Combine 7 Powdered Bone and a Flask of Bloodwater in the Penance Bag",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Penance Bag",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "make": [
+      "Filled Penance Bag"
+     ],
+     "bring": [
+      {
+       "name": "Powdered Bone",
+       "count": 7
+      },
+      {
+       "name": "Flask of Bloodwater",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-end",
+     "title": "Hand Master Niska the filled bag and the Rites of Exoneration",
+     "kind": "handin",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Shackle of Dust",
+     "optional": true,
+     "get": [
+      "Shackle of Dust"
+     ],
+     "handin": [
+      {
+       "name": "Filled Penance Bag",
+       "count": 1
+      },
+      {
+       "name": "Rites of Exoneration",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "clay-ask",
+     "title": "Tell Master Raska you want to earn the second shackle",
+     "kind": "say",
+     "npc": "Master Raska",
+     "zone": "Cabilis",
+     "part": "Shackle of Clay",
+     "get": [
+      "First Rite Pack"
+     ],
+     "say": "I want to earn the second shackle",
+     "caution": "Needs amiable faction."
+    },
+    {
+     "id": "clay-items",
+     "title": "Collect Goblin Scout Beads, a Large Scorpion Pincer, a Skipping Stone and a Sabertooth Cub Canine",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Shackle of Clay",
+     "note": "Beads: Lake of Ill Omen or Warsliks Woods · pincer: Field of Bone · stone: Swamp of No Hope · canine: Lake of Ill Omen."
+    },
+    {
+     "id": "clay-pack",
+     "title": "Combine the four in the First Rite Pack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "First Rite Pack",
+     "part": "Shackle of Clay",
+     "make": [
+      "Full First Rite Pack"
+     ],
+     "bring": [
+      {
+       "name": "Goblin Scout Beads",
+       "count": 1
+      },
+      {
+       "name": "Large Scorpion Pincer",
+       "count": 1
+      },
+      {
+       "name": "Skipping Stone",
+       "count": 1
+      },
+      {
+       "name": "Sabertooth Cub Canine",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "clay-end",
+     "title": "Hand Master Raska the full pack",
+     "kind": "handin",
+     "npc": "Master Raska",
+     "zone": "Cabilis",
+     "part": "Shackle of Clay",
+     "get": [
+      "Shackle of Clay"
+     ],
+     "handin": [
+      {
+       "name": "Full First Rite Pack",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "stone-ask",
+     "title": "Tell Master Raska you are ready for the task of cleansing",
+     "kind": "say",
+     "npc": "Master Raska",
+     "zone": "Cabilis",
+     "part": "Shackle of Stone",
+     "say": "I am ready to perform the task of cleansing"
+    },
+    {
+     "id": "stone-masks",
+     "title": "Kill Iksar bandits for 2 Iksar Bandit Masks",
+     "kind": "kill",
+     "npc": "an iksar bandit",
+     "zone": "Field of Bone",
+     "part": "Shackle of Stone",
+     "kill": [
+      "an iksar bandit"
+     ],
+     "loot": [
+      "Iksar Bandit Mask"
+     ],
+     "note": "In and around the central pit, and by the Kaesora entrance."
+    },
+    {
+     "id": "stone-end",
+     "title": "Hand Master Raska the two masks and the shackles of dust and clay",
+     "kind": "handin",
+     "npc": "Master Raska",
+     "zone": "Cabilis",
+     "part": "Shackle of Stone",
+     "get": [
+      "Shackle of Stone"
+     ],
+     "handin": [
+      {
+       "name": "Iksar Bandit Mask",
+       "count": 2
+      },
+      {
+       "name": "Shackle of Dust",
+       "count": 1
+      },
+      {
+       "name": "Shackle of Clay",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "rock-ask",
+     "title": "Tell Master Niska you want the Shackle of Rock",
+     "kind": "say",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "Shackle of Rock",
+     "say": "I want the Shackle of Rock"
+    },
+    {
+     "id": "rock-rinmark",
+     "title": "Tell the Iksar master (Rinmark) you will return the hand",
+     "kind": "say",
+     "npc": "an Iksar master",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Rock",
+     "get": [
+      "Tattered Sack from Rinmark"
+     ],
+     "say": "I will return the hand to Cabilis"
+    },
+    {
+     "id": "rock-items",
+     "title": "Collect Excavator Claws, Intact Brutling Choppers, a Torn Sash and Goblin Sparring Gloves",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Shackle of Rock",
+     "note": "Claws: burynai in Kurn's Tower · choppers: a skulking brutling, Warsliks Woods · sash: a young ronin, Oasis of Marr · gloves: a goblin pit fighter, Warsliks Woods."
+    },
+    {
+     "id": "rock-sack",
+     "title": "Combine the four in Rinmark's sack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Tattered Sack from Rinmark",
+     "part": "Shackle of Rock",
+     "make": [
+      "Full Sack for Master"
+     ],
+     "bring": [
+      {
+       "name": "Excavator Claws",
+       "count": 1
+      },
+      {
+       "name": "Intact Brutling Choppers",
+       "count": 1
+      },
+      {
+       "name": "Torn Sash",
+       "count": 1
+      },
+      {
+       "name": "Goblin Sparring Gloves",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "rock-right",
+     "title": "Hand the Iksar master the full sack for the right hand",
+     "kind": "handin",
+     "npc": "an Iksar master",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Rock",
+     "get": [
+      "Iksar Right Hand"
+     ],
+     "handin": [
+      {
+       "name": "Full Sack for Master",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "rock-oowomp",
+     "title": "Pay The Great Oowomp 5 gold to call the dancing skeleton",
+     "kind": "handin",
+     "npc": "The Great Oowomp",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Rock",
+     "coins": "5 gold"
+    },
+    {
+     "id": "rock-gomoz",
+     "title": "Tell the dancing skeleton you will return the hand",
+     "kind": "say",
+     "npc": "a dancing skeleton",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Rock",
+     "get": [
+      "Hand With Only a Thumb"
+     ],
+     "say": "I will return the hand to Cabilis"
+    },
+    {
+     "id": "rock-fingers",
+     "title": "Kill fingered skeletons for the four withered fingers",
+     "kind": "kill",
+     "npc": "fingered skeleton",
+     "zone": "Kurn's Tower",
+     "part": "Shackle of Rock",
+     "kill": [
+      "fingered skeleton"
+     ],
+     "loot": [
+      "Withered 2.5 Inch Finger",
+      "Withered 3 Inch Finger",
+      "Withered 3.1 Inch Finger",
+      "Withered 4 Inch Finger"
+     ]
+    },
+    {
+     "id": "rock-left",
+     "title": "Combine the four fingers in the hand",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Hand With Only a Thumb",
+     "part": "Shackle of Rock",
+     "make": [
+      "Iksar Left Hand"
+     ],
+     "bring": [
+      {
+       "name": "Withered 2.5 Inch Finger",
+       "count": 1
+      },
+      {
+       "name": "Withered 3 Inch Finger",
+       "count": 1
+      },
+      {
+       "name": "Withered 3.1 Inch Finger",
+       "count": 1
+      },
+      {
+       "name": "Withered 4 Inch Finger",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "rock-courier",
+     "title": "Kill a Sarnak courier for the other Iksar Left Hand",
+     "kind": "kill",
+     "npc": "a Sarnak courier",
+     "zone": "Lake of Ill Omen",
+     "part": "Shackle of Rock",
+     "kill": [
+      "a Sarnak courier"
+     ],
+     "loot": [
+      "Iksar Left Hand"
+     ]
+    },
+    {
+     "id": "rock-end",
+     "title": "Hand Master Niska the three hands",
+     "kind": "handin",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "Shackle of Rock",
+     "get": [
+      "Shackle of Rock"
+     ],
+     "handin": [
+      {
+       "name": "Iksar Right Hand",
+       "count": 1
+      },
+      {
+       "name": "Iksar Left Hand",
+       "count": 2
+      }
+     ],
+     "caution": "Master Niska in Cabilis — not the Iksar master."
+    },
+    {
+     "id": "cop-ask",
+     "title": "Ask Master Niska about the troubles with an outlander",
+     "kind": "say",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "Shackle of Copper",
+     "say": "What troubles with an outlander?"
+    },
+    {
+     "id": "cop-kwinn",
+     "title": "Kill Kwinn the Outlander for his head",
+     "kind": "kill",
+     "npc": "Kwinn the Outlander",
+     "zone": "Firiona Vie",
+     "part": "Shackle of Copper",
+     "kill": [
+      "Kwinn the Outlander"
+     ],
+     "loot": [
+      "An Outlander's Head"
+     ],
+     "note": "A rare spawn; frogloks often kill him first."
+    },
+    {
+     "id": "cop-end",
+     "title": "Hand Master Niska the head and the shackles of stone and rock",
+     "kind": "handin",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "Shackle of Copper",
+     "get": [
+      "Shackle of Copper"
+     ],
+     "handin": [
+      {
+       "name": "An Outlander's Head",
+       "count": 1
+      },
+      {
+       "name": "Shackle of Stone",
+       "count": 1
+      },
+      {
+       "name": "Shackle of Rock",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "bro-ask",
+     "title": "Tell Master Niska you will be her personal courier",
+     "kind": "say",
+     "npc": "Master Niska",
+     "zone": "Cabilis",
+     "part": "Shackle of Bronze",
+     "get": [
+      "Tin Box"
+     ],
+     "say": "I will be your personal courier"
+    },
+    {
+     "id": "bro-box",
+     "title": "Hand the Iksar master the Tin Box",
+     "kind": "handin",
+     "npc": "an Iksar master",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Bronze",
+     "handin": [
+      {
+       "name": "Tin Box",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "bro-garden",
+     "title": "Tell him you will help with his rock garden",
+     "kind": "say",
+     "npc": "an Iksar master",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Bronze",
+     "get": [
+      "Empty Tin Box"
+     ],
+     "say": "I will assist old Rinmark in completing his rock garden"
+    },
+    {
+     "id": "bro-forage",
+     "title": "Forage a Radiant Meteorite, a Gold Nugget, Rile's Sand Coin and a Plains Pebble",
+     "kind": "forage",
+     "npc": "",
+     "zone": "",
+     "part": "Shackle of Bronze",
+     "note": "Meteorite: Burning Woods · nugget (Frontier Fool's Gold): Frontier Mountains · sand coin: Timorous Deep · pebble: the Karana plains."
+    },
+    {
+     "id": "bro-loot",
+     "title": "Loot Petrified Redwood, A Scarlet Stone, Jade Magma, a Heart of Ice and an Unholy Coldstone",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Shackle of Bronze",
+     "note": "Redwood: succulents in The Overthere (or foraged in Warsliks Woods) · scarlet stone: a drolvarg scavenger, Firiona Vie · magma: a burynai miner, Frontier Mountains · heart: Icebone Skeleton, Swamp of No Hope or Lake of Ill Omen · coldstone: a goblin priest, Permafrost."
+    },
+    {
+     "id": "bro-tektite",
+     "title": "Bring Tektite two Carnelians for a Tektite fragment",
+     "kind": "handin",
+     "npc": "Tektite",
+     "zone": "The Overthere, the outpost",
+     "part": "Shackle of Bronze",
+     "get": [
+      "Tektite"
+     ],
+     "handin": [
+      {
+       "name": "Carnelian",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "id": "bro-fill",
+     "title": "Combine the ten pebbles in the tin box",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Empty Tin Box",
+     "part": "Shackle of Bronze",
+     "make": [
+      "Pebble Filled Box"
+     ],
+     "bring": [
+      {
+       "name": "Radiant Meteorite",
+       "count": 1
+      },
+      {
+       "name": "Gold Nugget",
+       "count": 1
+      },
+      {
+       "name": "Rile's Sand Coin",
+       "count": 1
+      },
+      {
+       "name": "Plains Pebble",
+       "count": 1
+      },
+      {
+       "name": "Petrified Redwood",
+       "count": 1
+      },
+      {
+       "name": "A Scarlet Stone",
+       "count": 1
+      },
+      {
+       "name": "Jade Magma",
+       "count": 1
+      },
+      {
+       "name": "Heart of Ice",
+       "count": 1
+      },
+      {
+       "name": "Unholy Coldstone",
+       "count": 1
+      },
+      {
+       "name": "Tektite",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "bro-end",
+     "title": "Hand the Iksar master the filled box",
+     "kind": "handin",
+     "npc": "an Iksar master",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Bronze",
+     "get": [
+      "Shackle of Bronze"
+     ],
+     "handin": [
+      {
+       "name": "Pebble Filled Box",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "steel-ask",
+     "title": "Ask the Iksar master where his student is",
+     "kind": "say",
+     "npc": "an Iksar master",
+     "zone": "Timorous Deep",
+     "part": "Shackle of Steel",
+     "get": [
+      "Part of a Large Key"
+     ],
+     "say": "Where is your student?"
+    },
+    {
+     "id": "steel-copper",
+     "title": "Kill a goblin interrogator for the Copper Key",
+     "kind": "kill",
+     "npc": "a goblin interrogator",
+     "zone": "Temple of Droga, the jail",
+     "part": "Shackle of Steel",
+     "kill": [
+      "a goblin interrogator"
+     ],
+     "loot": [
+      "Copper Key"
+     ]
+    },
+    {
+     "id": "steel-nickel",
+     "title": "Kill a coerced penkeeper for the Nickel Key",
+     "kind": "kill",
+     "npc": "a coerced penkeeper",
+     "zone": "Crypt of Dalnir, third level",
+     "part": "Shackle of Steel",
+     "kill": [
+      "a coerced penkeeper"
+     ],
+     "loot": [
+      "Nickel Key"
+     ]
+    },
+    {
+     "id": "steel-key",
+     "title": "Combine the two keys in the key base",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Part of a Large Key",
+     "part": "Shackle of Steel",
+     "make": [
+      "Coppernickel Key"
+     ],
+     "bring": [
+      {
+       "name": "Copper Key",
+       "count": 1
+      },
+      {
+       "name": "Nickel Key",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "steel-end",
+     "title": "Hand the Iksar slave (Veltar) the key and the shackles of copper and bronze",
+     "kind": "handin",
+     "npc": "an Iksar slave",
+     "zone": "Frontier Mountains, the goblin caves",
+     "part": "Shackle of Steel",
+     "get": [
+      "Shackle of Steel"
+     ],
+     "handin": [
+      {
+       "name": "Coppernickel Key",
+       "count": 1
+      },
+      {
+       "name": "Shackle of Copper",
+       "count": 1
+      },
+      {
+       "name": "Shackle of Bronze",
+       "count": 1
+      }
+     ],
+     "caution": "Hail him first. \"a crazed iksar slave\" stands in the same spot, attacks, and eats the items."
+    },
+    {
+     "id": "fists",
+     "title": "The road from the Shackle of Steel to the Whistling Fists",
+     "kind": "quest",
+     "npc": "",
+     "zone": "",
+     "part": "Whistling Fists",
+     "note": "Not written up yet: eqlwiki's page ends at the Shackle of Steel. Tick this by hand when you hold the Whistling Fists; the steps are added when a source has them."
+    }
+   ]
+  },
+  {
+   "key": "cab-shm",
+   "name": "Trial of the Shaman",
+   "pack": "cabilis",
+   "reward": "Skyiron Cudgel of the Ancients",
+   "rewardStats": "",
+   "classes": [
+    "SHM"
+   ],
+   "minLevel": 5,
+   "start": "Hierophant Oxyn · Cabilis",
+   "wiki": "https://eqlwiki.com/Shaman_Skull_Quests",
+   "note": "eqlwiki's page ends at the Iron Cudgel of the Channeler: the later cudgels are not written up.",
+   "steps": [
+    {
+     "id": "pen-start",
+     "title": "Hail Hierophant Zand and answer \"yes\" for a Ragged Book",
+     "kind": "say",
+     "npc": "Hierophant Zand",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "get": [
+      "Ragged Book"
+     ],
+     "say": "Hail, Hierophant Zand",
+     "note": "Whoever was not created an Iksar of this class starts here. Read the book on the way."
+    },
+    {
+     "id": "pen-book",
+     "title": "Hand the Toilmaster the Ragged Book — keep the book he returns",
+     "kind": "handin",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "get": [
+      "Rites of Exoneration"
+     ],
+     "handin": [
+      {
+       "name": "Ragged Book",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-hammer",
+     "title": "Ask the Toilmaster for the hammer",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "get": [
+      "Hammer of Exoneration"
+     ],
+     "say": "I need the Hammer of Exoneration"
+    },
+    {
+     "id": "pen-bag",
+     "title": "Ask the Toilmaster for the bag",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "get": [
+      "Penance Bag"
+     ],
+     "say": "I need the bag"
+    },
+    {
+     "id": "pen-mortar",
+     "title": "Ask a mortician for the mortar and pestle",
+     "kind": "say",
+     "npc": "a mortician",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "get": [
+      "Grotesque Mortar and Pestle"
+     ],
+     "say": "I desire a mortar and pestle",
+     "note": "In the building by the Necromancer guild, on the west side."
+    },
+    {
+     "id": "pen-bone",
+     "title": "Grind 8 Bone Fragments into Powdered Bone — seven times",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Grotesque Mortar and Pestle",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "make": [
+      "Powdered Bone"
+     ],
+     "bring": [
+      {
+       "name": "Bone Fragment",
+       "count": 8
+      }
+     ],
+     "note": "The hammer's Bone Shatter proc makes the fragments: 56 procs in all. Any long fight will do."
+    },
+    {
+     "id": "pen-fill",
+     "title": "Combine 7 Powdered Bone and a Flask of Bloodwater in the Penance Bag",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Penance Bag",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "make": [
+      "Filled Penance Bag"
+     ],
+     "bring": [
+      {
+       "name": "Powdered Bone",
+       "count": 7
+      },
+      {
+       "name": "Flask of Bloodwater",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-end",
+     "title": "Hand Hierophant Zand the filled bag and the Rites of Exoneration",
+     "kind": "handin",
+     "npc": "Hierophant Zand",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Iron Cudgel of the Petitioner",
+     "optional": true,
+     "get": [
+      "Iron Cudgel of the Petitioner"
+     ],
+     "handin": [
+      {
+       "name": "Filled Penance Bag",
+       "count": 1
+      },
+      {
+       "name": "Rites of Exoneration",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "cla-ask",
+     "title": "Ask Hierophant Oxyn about the lost skulls",
+     "kind": "say",
+     "npc": "Hierophant Oxyn",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Clairvoyant",
+     "say": "What lost skulls?"
+    },
+    {
+     "id": "cla-skulls",
+     "title": "Kill Iksar outcasts for the Logrin, Morgl and Waz skulls",
+     "kind": "kill",
+     "npc": "an iksar outcast",
+     "zone": "Cabilis sewers",
+     "part": "Iron Cudgel of the Clairvoyant",
+     "kill": [
+      "an iksar outcast"
+     ],
+     "loot": [
+      "Logrin Skull",
+      "Morgl Skull",
+      "Waz Skull"
+     ],
+     "note": "The sewers under the east-side docks, or the Swamp of No Hope (harder at low level)."
+    },
+    {
+     "id": "cla-end",
+     "title": "Hand Hierophant Oxyn the three skulls and your Iron Cudgel of the Petitioner",
+     "kind": "handin",
+     "npc": "Hierophant Oxyn",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Clairvoyant",
+     "get": [
+      "Iron Cudgel of the Clairvoyant"
+     ],
+     "handin": [
+      {
+       "name": "Logrin Skull",
+       "count": 1
+      },
+      {
+       "name": "Morgl Skull",
+       "count": 1
+      },
+      {
+       "name": "Waz Skull",
+       "count": 1
+      },
+      {
+       "name": "Iron Cudgel of the Petitioner",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "seer-ask",
+     "title": "Tell Hierophant Oxyn you will collect the ancient skulls",
+     "kind": "say",
+     "npc": "Hierophant Oxyn",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Seer",
+     "say": "I will assist in collecting the ancient skulls"
+    },
+    {
+     "id": "seer-jawless",
+     "title": "Kill a rogue shaman in Warsliks Woods for the Jawless Skull",
+     "kind": "kill",
+     "npc": "a rogue shaman",
+     "zone": "Warsliks Woods",
+     "part": "Iron Cudgel of the Seer",
+     "kill": [
+      "a rogue shaman"
+     ],
+     "loot": [
+      "Jawless Skull"
+     ],
+     "note": "Near the Field of Bone side."
+    },
+    {
+     "id": "seer-mandible",
+     "title": "Kill a rogue shaman in the Field of Bone for A Mandible",
+     "kind": "kill",
+     "npc": "a rogue shaman",
+     "zone": "Field of Bone",
+     "part": "Iron Cudgel of the Seer",
+     "kill": [
+      "a rogue shaman"
+     ],
+     "loot": [
+      "A Mandible"
+     ],
+     "note": "Northeast of Kurn's Tower."
+    },
+    {
+     "id": "seer-clay",
+     "title": "Forage Mendglow Clay",
+     "kind": "forage",
+     "npc": "",
+     "zone": "Burning Woods",
+     "part": "Iron Cudgel of the Seer",
+     "get": [
+      "Mendglow Clay"
+     ],
+     "note": "Tradeable."
+    },
+    {
+     "id": "seer-skull2",
+     "title": "Mend the skull on a pottery wheel",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A pottery wheel",
+     "part": "Iron Cudgel of the Seer",
+     "make": [
+      "Skull with II"
+     ],
+     "bring": [
+      {
+       "name": "Jawless Skull",
+       "count": 1
+      },
+      {
+       "name": "A Mandible",
+       "count": 1
+      },
+      {
+       "name": "Mendglow Clay",
+       "count": 1
+      }
+     ],
+     "caution": "A failed combine returns only the Jawless Skull."
+    },
+    {
+     "id": "seer-skull1",
+     "title": "Kill a stuffed barracuda for the Skull with I",
+     "kind": "kill",
+     "npc": "a stuffed barracuda",
+     "zone": "Lake of Ill Omen",
+     "part": "Iron Cudgel of the Seer",
+     "kill": [
+      "a stuffed barracuda"
+     ],
+     "loot": [
+      "Skull with I"
+     ],
+     "note": "It swims around the dome in the middle of the lake."
+    },
+    {
+     "id": "seer-end",
+     "title": "Hand Hierophant Oxyn both skulls and your Iron Cudgel of the Clairvoyant",
+     "kind": "handin",
+     "npc": "Hierophant Oxyn",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Seer",
+     "get": [
+      "Iron Cudgel of the Seer"
+     ],
+     "handin": [
+      {
+       "name": "Skull with I",
+       "count": 1
+      },
+      {
+       "name": "Skull with II",
+       "count": 1
+      },
+      {
+       "name": "Iron Cudgel of the Clairvoyant",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "mys-ask",
+     "title": "Tell Hierophant Zand you are the chosen savior",
+     "kind": "say",
+     "npc": "Hierophant Zand",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Mystic",
+     "say": "I am the chosen savior"
+    },
+    {
+     "id": "mys-doll",
+     "title": "Kill A Goblin Hextracer for A Froglok Hex Doll",
+     "kind": "kill",
+     "npc": "A Goblin Hextracer",
+     "zone": "Warsliks Woods",
+     "part": "Iron Cudgel of the Mystic",
+     "kill": [
+      "A Goblin Hextracer"
+     ],
+     "loot": [
+      "A Froglok Hex Doll"
+     ],
+     "note": "By the lake south of the giant fort."
+    },
+    {
+     "id": "mys-doll-give",
+     "title": "Hand Hierophant Zand the hex doll for a note",
+     "kind": "handin",
+     "npc": "Hierophant Zand",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Mystic",
+     "handin": [
+      {
+       "name": "A Froglok Hex Doll",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "mys-quarg",
+     "title": "Hand Crusader Quarg the note for A Skull Chest",
+     "kind": "give",
+     "npc": "Crusader Quarg",
+     "zone": "Field of Bone",
+     "part": "Iron Cudgel of the Mystic",
+     "get": [
+      "A Skull Chest"
+     ],
+     "note": "He wanders the buildings by the Cabilis entrance. eqlwiki does not name the note."
+    },
+    {
+     "id": "mys-skulls",
+     "title": "Kill the undead crusader for six Iksar Skulls with an 'X'",
+     "kind": "kill",
+     "npc": "undead crusader",
+     "zone": "Kurn's Tower",
+     "part": "Iron Cudgel of the Mystic",
+     "kill": [
+      "undead crusader"
+     ],
+     "loot": [
+      "Iksar Skull with an 'X'"
+     ],
+     "note": "One leader's skull (lore) and five of the caste."
+    },
+    {
+     "id": "mys-chest",
+     "title": "Combine the six skulls in the chest",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A Skull Chest",
+     "part": "Iron Cudgel of the Mystic",
+     "make": [
+      "Full C.O.B.B. Chest"
+     ],
+     "bring": [
+      {
+       "name": "Iksar Skull with an 'X'",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "id": "mys-end",
+     "title": "Hand Crusader Quarg the full chest and your Iron Cudgel of the Seer",
+     "kind": "handin",
+     "npc": "Crusader Quarg",
+     "zone": "Field of Bone",
+     "part": "Iron Cudgel of the Mystic",
+     "get": [
+      "Iron Cudgel of the Mystic"
+     ],
+     "handin": [
+      {
+       "name": "Full C.O.B.B. Chest",
+       "count": 1
+      },
+      {
+       "name": "Iron Cudgel of the Seer",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pro-ask",
+     "title": "Tell Crusader Quarg you will collect the crusaders of Rok Nilok",
+     "kind": "say",
+     "npc": "Crusader Quarg",
+     "zone": "Field of Bone",
+     "part": "Iron Cudgel of the Prophet",
+     "get": [
+      "A Skull Chest"
+     ],
+     "say": "I will collect the crusaders of Rok Nilok"
+    },
+    {
+     "id": "pro-skulls",
+     "title": "Kill goblin bloodtracers for six Tiny Glowing Skulls",
+     "kind": "kill",
+     "npc": "a goblin bloodtracer",
+     "zone": "Warsliks Woods",
+     "part": "Iron Cudgel of the Prophet",
+     "kill": [
+      "a goblin bloodtracer"
+     ],
+     "loot": [
+      "Tiny Glowing Skull"
+     ],
+     "note": "One lore skull and five others."
+    },
+    {
+     "id": "pro-chest",
+     "title": "Combine the six skulls in the chest",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A Skull Chest",
+     "part": "Iron Cudgel of the Prophet",
+     "make": [
+      "Full C.O.R.N. Chest"
+     ],
+     "bring": [
+      {
+       "name": "Tiny Glowing Skull",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "id": "pro-end",
+     "title": "Hand Mystic Dovan the full chest and your Iron Cudgel of the Mystic",
+     "kind": "handin",
+     "npc": "Mystic Dovan",
+     "zone": "Swamp of No Hope",
+     "part": "Iron Cudgel of the Prophet",
+     "get": [
+      "Iron Cudgel of the Prophet"
+     ],
+     "handin": [
+      {
+       "name": "Full C.O.R.N. Chest",
+       "count": 1
+      },
+      {
+       "name": "Iron Cudgel of the Mystic",
+       "count": 1
+      }
+     ],
+     "note": "He stands on the roof of Warlord Hikyg's building after 9pm; by day Captain Nedar is in his place."
+    },
+    {
+     "id": "cha-ask",
+     "title": "Ask Hierophant Zand about the skulls of Di Nozok",
+     "kind": "say",
+     "npc": "Hierophant Zand",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Channeler",
+     "say": "What skulls of Di Nozok?"
+    },
+    {
+     "id": "cha-helm",
+     "title": "Kill a Sarnak adherant for the Iksar Skull Helm",
+     "kind": "kill",
+     "npc": "a Sarnak adherant",
+     "zone": "Lake of Ill Omen",
+     "part": "Iron Cudgel of the Channeler",
+     "kill": [
+      "a Sarnak adherant"
+     ],
+     "loot": [
+      "Iksar Skull Helm"
+     ]
+    },
+    {
+     "id": "cha-canopic",
+     "title": "Kill Overseer Dlubish for the Dai Nozok skull canopic",
+     "kind": "kill",
+     "npc": "Overseer Dlubish",
+     "zone": "Mines of Nurga or Temple of Droga",
+     "part": "Iron Cudgel of the Channeler",
+     "kill": [
+      "Overseer Dlubish"
+     ],
+     "loot": [
+      "Dai Nozok skull canopic"
+     ]
+    },
+    {
+     "id": "cha-totems",
+     "title": "Kill Froglok Ton Warriors for a Ton Warrior Totem and the three Pieces of Totem",
+     "kind": "kill",
+     "npc": "Froglok Ton Warrior",
+     "zone": "Swamp of No Hope",
+     "part": "Iron Cudgel of the Channeler",
+     "kill": [
+      "Froglok Ton Warrior"
+     ],
+     "loot": [
+      "Ton Warrior Totem",
+      "Piece of Totem"
+     ]
+    },
+    {
+     "id": "cha-totem2",
+     "title": "Mend the second totem on a pottery wheel",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A pottery wheel",
+     "part": "Iron Cudgel of the Channeler",
+     "make": [
+      "Ton Warrior Totem"
+     ],
+     "bring": [
+      {
+       "name": "Piece of Totem",
+       "count": 3
+      },
+      {
+       "name": "Mendglow Clay",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "cha-galdon",
+     "title": "Hand Galdon Vok Nir the two totems, the canopic and 400 gold",
+     "kind": "handin",
+     "npc": "Galdon Vok Nir",
+     "zone": "The Overthere",
+     "part": "Iron Cudgel of the Channeler",
+     "get": [
+      "Iksar Skull"
+     ],
+     "handin": [
+      {
+       "name": "Ton Warrior Totem",
+       "count": 2
+      },
+      {
+       "name": "Dai Nozok skull canopic",
+       "count": 1
+      }
+     ],
+     "coins": "400 gold",
+     "caution": "Mind your faction in the outpost."
+    },
+    {
+     "id": "cha-end",
+     "title": "Hand Hierophant Zand both skulls and your Iron Cudgel of the Prophet",
+     "kind": "handin",
+     "npc": "Hierophant Zand",
+     "zone": "Cabilis",
+     "part": "Iron Cudgel of the Channeler",
+     "get": [
+      "Iron Cudgel of the Channeler"
+     ],
+     "handin": [
+      {
+       "name": "Iksar Skull Helm",
+       "count": 1
+      },
+      {
+       "name": "Iksar Skull",
+       "count": 1
+      },
+      {
+       "name": "Iron Cudgel of the Prophet",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "skyiron",
+     "title": "The road from the Iron Cudgel of the Channeler to the Skyiron Cudgel of the Ancients",
+     "kind": "quest",
+     "npc": "",
+     "zone": "",
+     "part": "Skyiron Cudgel of the Ancients",
+     "note": "Not written up yet: eqlwiki's page ends at the Iron Cudgel of the Channeler. Tick this by hand when you hold the Skyiron Cudgel of the Ancients; the steps are added when a source has them."
+    }
+   ]
+  },
+  {
+   "key": "cab-nec",
+   "name": "Trial of the Necromancer",
+   "pack": "cabilis",
+   "reward": "Demi-Lich Skullcap",
+   "rewardStats": "",
+   "classes": [
+    "NEC"
+   ],
+   "minLevel": 4,
+   "start": "Master Xydoz · Cabilis",
+   "wiki": "https://eqlwiki.com/Necromancer_Skullcap_Quests",
+   "warning": "Brood of Kotiz faction gates the later ranks (high amiable for the sixth, kindly for the seventh).",
+   "note": "eqlwiki's page ends at the Necromancer Skullcap: the road to the Demi-Lich Skullcap is not written up.",
+   "steps": [
+    {
+     "id": "pen-start",
+     "title": "Hail Nihilist Zeegarn and answer \"no\" for a Ragged Book",
+     "kind": "say",
+     "npc": "Nihilist Zeegarn",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "get": [
+      "Ragged Book"
+     ],
+     "say": "Hail, Nihilist Zeegarn",
+     "note": "Whoever was not created an Iksar of this class starts here. Read the book on the way."
+    },
+    {
+     "id": "pen-book",
+     "title": "Hand the Toilmaster the Ragged Book — keep the book he returns",
+     "kind": "handin",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "get": [
+      "Rites of Exoneration"
+     ],
+     "handin": [
+      {
+       "name": "Ragged Book",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-hammer",
+     "title": "Ask the Toilmaster for the hammer",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "get": [
+      "Hammer of Exoneration"
+     ],
+     "say": "I need the Hammer of Exoneration"
+    },
+    {
+     "id": "pen-bag",
+     "title": "Ask the Toilmaster for the bag",
+     "kind": "say",
+     "npc": "The Toilmaster",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "get": [
+      "Penance Bag"
+     ],
+     "say": "I need the bag"
+    },
+    {
+     "id": "pen-mortar",
+     "title": "Ask a mortician for the mortar and pestle",
+     "kind": "say",
+     "npc": "a mortician",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "get": [
+      "Grotesque Mortar and Pestle"
+     ],
+     "say": "I desire a mortar and pestle",
+     "note": "In the building by the Necromancer guild, on the west side."
+    },
+    {
+     "id": "pen-bone",
+     "title": "Grind 8 Bone Fragments into Powdered Bone — seven times",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Grotesque Mortar and Pestle",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "make": [
+      "Powdered Bone"
+     ],
+     "bring": [
+      {
+       "name": "Bone Fragment",
+       "count": 8
+      }
+     ],
+     "note": "The hammer's Bone Shatter proc makes the fragments: 56 procs in all. Any long fight will do."
+    },
+    {
+     "id": "pen-fill",
+     "title": "Combine 7 Powdered Bone and a Flask of Bloodwater in the Penance Bag",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Penance Bag",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "make": [
+      "Filled Penance Bag"
+     ],
+     "bring": [
+      {
+       "name": "Powdered Bone",
+       "count": 7
+      },
+      {
+       "name": "Flask of Bloodwater",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "pen-end",
+     "title": "Hand Nihilist Zeegarn the filled bag and the Rites of Exoneration",
+     "kind": "handin",
+     "npc": "Nihilist Zeegarn",
+     "zone": "Cabilis",
+     "part": "The Penance — if you do not have your Drape of the Brood",
+     "optional": true,
+     "get": [
+      "Drape of the Brood"
+     ],
+     "handin": [
+      {
+       "name": "Filled Penance Bag",
+       "count": 1
+      },
+      {
+       "name": "Rites of Exoneration",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r1-brains",
+     "title": "Kill sarnak hatchlings for 4 Sarnak Hatchling Brains",
+     "kind": "kill",
+     "npc": "A Sarnak Hatchling",
+     "zone": "Lake of Ill Omen",
+     "part": "Apprentice Skullcap — 1st Rank",
+     "kill": [
+      "A Sarnak Hatchling"
+     ],
+     "loot": [
+      "Sarnak Hatchling Brain"
+     ],
+     "note": "Keep the Torn Tapestry and the Ripped Tapestry they drop for the second rank."
+    },
+    {
+     "id": "r1-end",
+     "title": "Hand Master Xydoz the four brains",
+     "kind": "handin",
+     "npc": "Master Xydoz",
+     "zone": "Cabilis",
+     "part": "Apprentice Skullcap — 1st Rank",
+     "get": [
+      "Apprentice Skullcap - 1st Rank"
+     ],
+     "handin": [
+      {
+       "name": "Sarnak Hatchling Brain",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "id": "r2-ask",
+     "title": "Ask Master Xydoz about the second rank skullcap",
+     "kind": "say",
+     "npc": "Master Xydoz",
+     "zone": "Cabilis",
+     "part": "Apprentice Skullcap — 2nd Rank",
+     "say": "What second rank skullcap?"
+    },
+    {
+     "id": "r2-mend",
+     "title": "Tailor the Torn Tapestry and the Ripped Tapestry together",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A sewing kit",
+     "part": "Apprentice Skullcap — 2nd Rank",
+     "make": [
+      "Mended Tapestry"
+     ],
+     "bring": [
+      {
+       "name": "Torn Tapestry",
+       "count": 1
+      },
+      {
+       "name": "Ripped Tapestry",
+       "count": 1
+      }
+     ],
+     "note": "Both drop from sarnak hatchlings; Klok Sargin in Lake of Ill Omen often sells them."
+    },
+    {
+     "id": "r2-end",
+     "title": "Hand Master Xydoz the Mended Tapestry and your 1st rank skullcap",
+     "kind": "handin",
+     "npc": "Master Xydoz",
+     "zone": "Cabilis",
+     "part": "Apprentice Skullcap — 2nd Rank",
+     "get": [
+      "Apprentice Skullcap - 2nd Rank"
+     ],
+     "handin": [
+      {
+       "name": "Mended Tapestry",
+       "count": 1
+      },
+      {
+       "name": "Apprentice Skullcap - 1st Rank",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r3-ask",
+     "title": "Tell Master Rixiz you will do the bidding of the tower",
+     "kind": "say",
+     "npc": "Master Rixiz",
+     "zone": "Cabilis",
+     "part": "Apprentice Skullcap — 3rd Rank",
+     "say": "I will do the bidding of the tower",
+     "note": "He hands you a glass canopic."
+    },
+    {
+     "id": "r3-powder",
+     "title": "Smith Bone Granite Powder",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A forge",
+     "part": "Apprentice Skullcap — 3rd Rank",
+     "make": [
+      "Bone Granite Powder"
+     ],
+     "bring": [
+      {
+       "name": "Bone Chips",
+       "count": 2
+      },
+      {
+       "name": "Forging Hammer",
+       "count": 1
+      },
+      {
+       "name": "Pile of Granite Pebbles",
+       "count": 1
+      }
+     ],
+     "caution": "The powder is a temporary item."
+    },
+    {
+     "id": "r3-fluid",
+     "title": "Brew Embalming Fluid",
+     "kind": "combine",
+     "npc": "",
+     "zone": "A brew barrel",
+     "part": "Apprentice Skullcap — 3rd Rank",
+     "make": [
+      "Embalming Fluid"
+     ],
+     "bring": [
+      {
+       "name": "Bog Juice",
+       "count": 2
+      },
+      {
+       "name": "Bone Granite Powder",
+       "count": 1
+      },
+      {
+       "name": "Rubbing Alcohol",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r3-brain",
+     "title": "Kill a Sarnak Crypt Raider for a Sarnak Raider Brain",
+     "kind": "kill",
+     "npc": "Sarnak Crypt Raider",
+     "zone": "Lake of Ill Omen",
+     "part": "Apprentice Skullcap — 3rd Rank",
+     "kill": [
+      "Sarnak Crypt Raider"
+     ],
+     "loot": [
+      "Sarnak Raider Brain"
+     ],
+     "note": "Around the explorer tower."
+    },
+    {
+     "id": "r3-canopic",
+     "title": "Combine the brain and the fluid in the glass canopic",
+     "kind": "combine",
+     "npc": "",
+     "zone": "",
+     "part": "Apprentice Skullcap — 3rd Rank"
+    },
+    {
+     "id": "r3-end",
+     "title": "Hand Master Rixiz the filled canopic and your 2nd rank skullcap",
+     "kind": "give",
+     "npc": "Master Rixiz",
+     "zone": "Cabilis",
+     "part": "Apprentice Skullcap — 3rd Rank",
+     "get": [
+      "Apprentice Skullcap - 3rd Rank"
+     ]
+    },
+    {
+     "id": "r4-ask",
+     "title": "Hail Master Kyvix",
+     "kind": "say",
+     "npc": "Master Kyvix",
+     "zone": "Cabilis",
+     "part": "Dark Binder Skullcap",
+     "get": [
+      "Brood Sack"
+     ],
+     "say": "Hail, Master Kyvix"
+    },
+    {
+     "id": "r4-items",
+     "title": "Collect a Creeper Cabbage, a Scorpion Telson, Intact Brutling Choppers and A Cracked Femur",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Dark Binder Skullcap",
+     "note": "Cabbage: man eating creeper, Swamp of No Hope (it is food — do not eat it) · telson with the Poison Bolt charge: A Heartsting Scorpion, Field of Bone · choppers: A Skulking Brutling, Warsliks Woods · femur: Greater Scalebone, Kurn's Tower."
+    },
+    {
+     "id": "r4-sack",
+     "title": "Combine the four in the Brood Sack",
+     "kind": "combine",
+     "npc": "",
+     "zone": "",
+     "part": "Dark Binder Skullcap"
+    },
+    {
+     "id": "r4-end",
+     "title": "Hand Master Kyvix the full sack and your 3rd rank skullcap",
+     "kind": "give",
+     "npc": "Master Kyvix",
+     "zone": "Cabilis",
+     "part": "Dark Binder Skullcap",
+     "get": [
+      "Dark Binder Skullcap"
+     ]
+    },
+    {
+     "id": "r5-ask",
+     "title": "Ask Master Kyvix about the true mission",
+     "kind": "talk",
+     "npc": "Master Kyvix",
+     "zone": "Cabilis",
+     "part": "Occultist Skullcap",
+     "get": [
+      "Spectacle"
+     ]
+    },
+    {
+     "id": "r5-items",
+     "title": "Buy Green Death Rum; loot a Forsaken Pariah Mask and an Evergreen Ivy Ringband",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Occultist Skullcap",
+     "note": "Rum: East Cabilis · mask: an Iksar pariah (Lake of Ill Omen, Warsliks Woods, Swamp of No Hope) · ringband: forest giant evergreens, Warsliks Woods."
+    },
+    {
+     "id": "r5-ryx",
+     "title": "Hand a skeleton worker (Ryx) the Spectacle, the rum, the mask and the ringband",
+     "kind": "handin",
+     "npc": "a skeleton worker",
+     "zone": "Field of Bone",
+     "part": "Occultist Skullcap",
+     "get": [
+      "Journal"
+     ],
+     "handin": [
+      {
+       "name": "Spectacle",
+       "count": 1
+      },
+      {
+       "name": "Green Death Rum",
+       "count": 1
+      },
+      {
+       "name": "Forsaken Pariah Mask",
+       "count": 1
+      },
+      {
+       "name": "Evergreen Ivy Ringband",
+       "count": 1
+      }
+     ],
+     "note": "On the eastern island at the north end of the zone."
+    },
+    {
+     "id": "r5-end",
+     "title": "Hand Master Kyvix the Journal and your Dark Binder Skullcap",
+     "kind": "handin",
+     "npc": "Master Kyvix",
+     "zone": "Cabilis",
+     "part": "Occultist Skullcap",
+     "get": [
+      "Occultist Skullcap"
+     ],
+     "handin": [
+      {
+       "name": "Journal",
+       "count": 1
+      },
+      {
+       "name": "Dark Binder Skullcap",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r6-ask",
+     "title": "Tell Keeper Rott you are the chosen occultist",
+     "kind": "say",
+     "npc": "Keeper Rott",
+     "zone": "Cabilis",
+     "part": "Revenant Skullcap",
+     "say": "I am the chosen occultist",
+     "caution": "Needs high amiable Brood of Kotiz faction."
+    },
+    {
+     "id": "r6-candle",
+     "title": "Kill sarnak revenants for the Stem and the Foot of Candlestick",
+     "kind": "kill",
+     "npc": "A sarnak revenant",
+     "zone": "Lake of Ill Omen",
+     "part": "Revenant Skullcap",
+     "kill": [
+      "A sarnak revenant"
+     ],
+     "loot": [
+      "Stem of Candlestick",
+      "Foot of Candlestick"
+     ]
+    },
+    {
+     "id": "r6-end",
+     "title": "Hand Master Kyvix both pieces and your Occultist Skullcap",
+     "kind": "handin",
+     "npc": "Master Kyvix",
+     "zone": "Cabilis",
+     "part": "Revenant Skullcap",
+     "get": [
+      "Revenant Skullcap"
+     ],
+     "handin": [
+      {
+       "name": "Stem of Candlestick",
+       "count": 1
+      },
+      {
+       "name": "Foot of Candlestick",
+       "count": 1
+      },
+      {
+       "name": "Occultist Skullcap",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r7-ask",
+     "title": "Tell Harbinger Glosk you are the new revenant",
+     "kind": "say",
+     "npc": "Harbinger Glosk",
+     "zone": "Cabilis",
+     "part": "Sorcerer Skullcap",
+     "get": [
+      "Unfinished Sceptre"
+     ],
+     "say": "I am the new revenant",
+     "caution": "Needs kindly Brood of Kotiz faction; skeletal form helps."
+    },
+    {
+     "id": "r7-rokgus",
+     "title": "Kill Chief RokGus for the Eye of RokGus",
+     "kind": "kill",
+     "npc": "Chief RokGus",
+     "zone": "Temple of Droga",
+     "part": "Sorcerer Skullcap",
+     "kill": [
+      "Chief RokGus"
+     ],
+     "loot": [
+      "Eye of RokGus"
+     ]
+    },
+    {
+     "id": "r7-oracle",
+     "title": "Kill A Sarnak gem oracle for the Gem of Yet to Come",
+     "kind": "kill",
+     "npc": "A Sarnak gem oracle",
+     "zone": "Lake of Ill Omen",
+     "part": "Sorcerer Skullcap",
+     "kill": [
+      "A Sarnak gem oracle"
+     ],
+     "loot": [
+      "Gem of Yet to Come"
+     ],
+     "note": "The southwest fort — or the south ruins of The Overthere."
+    },
+    {
+     "id": "r7-jack",
+     "title": "Kill Red Eye Jack for the Jewel of Ganak",
+     "kind": "kill",
+     "npc": "Red Eye Jack",
+     "zone": "Tomar's Terrorfields",
+     "part": "Sorcerer Skullcap",
+     "kill": [
+      "Red Eye Jack"
+     ],
+     "loot": [
+      "Jewel of Ganak"
+     ]
+    },
+    {
+     "id": "r7-charbone",
+     "title": "Kill a greater charbone for the Shiny Emerald",
+     "kind": "kill",
+     "npc": "greater charbone",
+     "zone": "Emerald Jungle",
+     "part": "Sorcerer Skullcap",
+     "kill": [
+      "greater charbone"
+     ],
+     "loot": [
+      "Shiny Emerald"
+     ]
+    },
+    {
+     "id": "r7-smith",
+     "title": "Kill An Undead Blacksmith for the Forge Hammer of Dalnir",
+     "kind": "kill",
+     "npc": "An Undead Blacksmith",
+     "zone": "Crypt of Dalnir, third level",
+     "part": "Sorcerer Skullcap",
+     "kill": [
+      "An Undead Blacksmith"
+     ],
+     "loot": [
+      "Forge Hammer of Dalnir"
+     ]
+    },
+    {
+     "id": "r7-sceptre",
+     "title": "Forge the sceptre in the Forge of Dalnir",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Crypt of Dalnir, the Forge of Dalnir",
+     "part": "Sorcerer Skullcap",
+     "make": [
+      "Sceptre of Emperor Vekin"
+     ],
+     "bring": [
+      {
+       "name": "Unfinished Sceptre",
+       "count": 1
+      },
+      {
+       "name": "Eye of RokGus",
+       "count": 1
+      },
+      {
+       "name": "Gem of Yet to Come",
+       "count": 1
+      },
+      {
+       "name": "Jewel of Ganak",
+       "count": 1
+      },
+      {
+       "name": "Shiny Emerald",
+       "count": 1
+      },
+      {
+       "name": "Forge Hammer of Dalnir",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r7-end",
+     "title": "Hand Harbinger Glosk the sceptre and your Revenant Skullcap",
+     "kind": "handin",
+     "npc": "Harbinger Glosk",
+     "zone": "Cabilis",
+     "part": "Sorcerer Skullcap",
+     "get": [
+      "Sorcerer Skullcap"
+     ],
+     "handin": [
+      {
+       "name": "Sceptre of Emperor Vekin",
+       "count": 1
+      },
+      {
+       "name": "Revenant Skullcap",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r8-ask",
+     "title": "Tell an Iksar hermit about the great sorcerer",
+     "kind": "say",
+     "npc": "An Iksar hermit",
+     "zone": "Cabilis",
+     "part": "Necromancer Skullcap",
+     "get": [
+      "Flaxen Hilt"
+     ],
+     "say": "great sorcerer"
+    },
+    {
+     "id": "r8-hair",
+     "title": "Kill Chief RokGus for the Flaxen Lock of Hair",
+     "kind": "kill",
+     "npc": "Chief RokGus",
+     "zone": "Temple of Droga",
+     "part": "Necromancer Skullcap",
+     "kill": [
+      "Chief RokGus"
+     ],
+     "loot": [
+      "Flaxen Lock of Hair"
+     ],
+     "note": "A rare drop."
+    },
+    {
+     "id": "r8-whip",
+     "title": "Kill A wulfware lonewolf for the Yellow Whip",
+     "kind": "kill",
+     "npc": "A wulfware lonewolf",
+     "zone": "Dreadlands",
+     "part": "Necromancer Skullcap",
+     "kill": [
+      "A wulfware lonewolf"
+     ],
+     "loot": [
+      "Yellow Whip"
+     ]
+    },
+    {
+     "id": "r8-bookmark",
+     "title": "Do The Tome Raider quest for the Large Tassel Bookmark",
+     "kind": "quest",
+     "npc": "",
+     "zone": "Kaesora",
+     "part": "Necromancer Skullcap",
+     "get": [
+      "Large Tassel Bookmark"
+     ]
+    },
+    {
+     "id": "r8-whip-make",
+     "title": "Combine the three in the Flaxen Hilt",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Flaxen Hilt",
+     "part": "Necromancer Skullcap",
+     "make": [
+      "Barbed Scale Whip"
+     ],
+     "bring": [
+      {
+       "name": "Flaxen Lock of Hair",
+       "count": 1
+      },
+      {
+       "name": "Yellow Whip",
+       "count": 1
+      },
+      {
+       "name": "Large Tassel Bookmark",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "r8-end",
+     "title": "Hand an Iksar hermit the whip and your Sorcerer Skullcap",
+     "kind": "handin",
+     "npc": "An Iksar hermit",
+     "zone": "Cabilis",
+     "part": "Necromancer Skullcap",
+     "get": [
+      "Necromancer Skullcap"
+     ],
+     "handin": [
+      {
+       "name": "Barbed Scale Whip",
+       "count": 1
+      },
+      {
+       "name": "Sorcerer Skullcap",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "demilich",
+     "title": "The road from the Necromancer Skullcap to the Demi-Lich Skullcap",
+     "kind": "quest",
+     "npc": "",
+     "zone": "",
+     "part": "Demi-Lich Skullcap",
+     "note": "Not written up yet: eqlwiki's page ends at the Necromancer Skullcap. Tick this by hand when you hold the Demi-Lich Skullcap; the steps are added when a source has them."
+    }
+   ]
+  },
+  {
+   "key": "cab-bst",
+   "name": "Trial of the Beastlord",
+   "pack": "cabilis",
+   "reward": "Claw of the Spiritual Elder",
+   "rewardStats": "LORE EQUIPPED NO TRADE QUEST PLACEABLE\nSlot: Primary Secondary\nSkill: Hand to Hand Atk Delay: 20\nDMG: 15\nAC: 5\nHP: +50 MANA: +40 STR: +10 STA: +10 WIS: +10 CHA: +10\nSV Magic: +5 SV Fire: +5 SV Cold: +5 SV Disease: +5 SV Poison: +5\nEffect: Jarsath's Frenzy (Combat, Casting Time: Instant) at Level 50\nWT: 3.5 Size: MEDIUM\nClass: BST\nRace: ALL",
+   "classes": [
+    "BST"
+   ],
+   "minLevel": 1,
+   "start": "Prime Patriarch Vuzx · Cabilis",
+   "wiki": "https://eqlwiki.com/Claw_of_the_Spiritual_Elder_Quest",
+   "warning": "Every claw is handed in for the next — keep the lower claws even if you never wear them.",
+   "steps": [
+    {
+     "id": "cub-ask",
+     "title": "Tell Prime Patriarch Vuzx you will help aid the cause",
+     "kind": "say",
+     "npc": "Prime Patriarch Vuzx",
+     "zone": "Cabilis",
+     "part": "Claw of the Cub",
+     "say": "I will help aid in our cause",
+     "note": "No penance for beastlords. For faction, do Trooper Mozo's bone chips first."
+    },
+    {
+     "id": "cub-items",
+     "title": "Collect a Sarnak Raider Brain, a Froglok Bounder Javelin, an Iksar Bandit Mask and a Mandible",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Claw of the Cub",
+     "note": "Brain: a sarnak crypt raider, Lake of Ill Omen · javelin: a froglok bounder, Swamp of No Hope · mask: an iksar bandit, the pit in Field of Bone · mandible: a rogue shaman near Kurn's Tower."
+    },
+    {
+     "id": "cub-end",
+     "title": "Hand Prime Patriarch Vuzx the four",
+     "kind": "handin",
+     "npc": "Prime Patriarch Vuzx",
+     "zone": "Cabilis",
+     "part": "Claw of the Cub",
+     "get": [
+      "Claw of the Cub"
+     ],
+     "handin": [
+      {
+       "name": "Sarnak Raider Brain",
+       "count": 1
+      },
+      {
+       "name": "Froglok Bounder Javelin",
+       "count": 1
+      },
+      {
+       "name": "Iksar Bandit Mask",
+       "count": 1
+      },
+      {
+       "name": "Mandible",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "sco-ask",
+     "title": "Tell Elder Patriarch Ixthal you wish to become a Patriarch",
+     "kind": "say",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Scout",
+     "say": "I wish to become a Patriarch of Cabilis"
+    },
+    {
+     "id": "sco-items",
+     "title": "Collect a Cracked Femur, a Creeper Cabbage and Lichenclover",
+     "kind": "loot",
+     "npc": "",
+     "zone": "",
+     "part": "Claw of the Scout",
+     "note": "Femur: skeletons in the newbie zones · cabbage: man eating creepers · lichenclover: froglok ton warriors — all in the Swamp of No Hope."
+    },
+    {
+     "id": "sco-end",
+     "title": "Hand Elder Patriarch Ixthal the three and your Claw of the Cub",
+     "kind": "handin",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Scout",
+     "get": [
+      "Claw of the Scout"
+     ],
+     "handin": [
+      {
+       "name": "Cracked Femur",
+       "count": 1
+      },
+      {
+       "name": "Creeper Cabbage",
+       "count": 1
+      },
+      {
+       "name": "Lichenclover",
+       "count": 1
+      },
+      {
+       "name": "Claw of the Cub",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "app-ask",
+     "title": "Ask Elder Patriarch Ixthal about the missing member",
+     "kind": "say",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Apprentice",
+     "say": "What missing member?",
+     "note": "eqlwiki: the lead-in dialogue seems broken, this phrase skips it; level 20 may be needed."
+    },
+    {
+     "id": "app-welgaz",
+     "title": "Tell the injured traveller (Welgaz) who sent you",
+     "kind": "say",
+     "npc": "an injured traveller",
+     "zone": "Warsliks Woods",
+     "part": "Claw of the Apprentice",
+     "say": "Elder Patriarch Ixthal sent me to find you",
+     "note": "Directly north of Cabilis."
+    },
+    {
+     "id": "app-food",
+     "title": "Bake Noodles and brew Legion Lager",
+     "kind": "combine",
+     "npc": "",
+     "zone": "",
+     "part": "Claw of the Apprentice",
+     "note": "Noodles: Baking, trivial 31 · Legion Lager: Brewing, trivial 36 — Deadbone Barley (foraged, Field of Bone) and a Giant Blood Sac (leeches, Swamp of No Hope)."
+    },
+    {
+     "id": "app-give",
+     "title": "Hand the injured traveller the Noodles and the Legion Lager",
+     "kind": "handin",
+     "npc": "an injured traveller",
+     "zone": "Warsliks Woods",
+     "part": "Claw of the Apprentice",
+     "get": [
+      "Welgaz's Note"
+     ],
+     "handin": [
+      {
+       "name": "Noodles",
+       "count": 1
+      },
+      {
+       "name": "Legion Lager",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "app-end",
+     "title": "Hand Elder Patriarch Ixthal the note and your Claw of the Scout",
+     "kind": "handin",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Apprentice",
+     "get": [
+      "Claw of the Apprentice"
+     ],
+     "handin": [
+      {
+       "name": "Welgaz's Note",
+       "count": 1
+      },
+      {
+       "name": "Claw of the Scout",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "you-ask",
+     "title": "Tell Elder Patriarch Ixthal you wish to aid the cause",
+     "kind": "say",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Young Patriarch",
+     "get": [
+      "Spiritual Tome"
+     ],
+     "say": "I wish to aid the cause"
+    },
+    {
+     "id": "you-plans",
+     "title": "Kill kly evokers for the eight Battle Plans",
+     "kind": "kill",
+     "npc": "a kly evoker",
+     "zone": "Crypt of Dalnir",
+     "part": "Claw of the Young Patriarch",
+     "kill": [
+      "a kly evoker"
+     ],
+     "loot": [
+      "Battle Plans"
+     ],
+     "note": "Eight DIFFERENT plans that look the same — check each one's lore."
+    },
+    {
+     "id": "you-tome",
+     "title": "Combine the eight plans in the Spiritual Tome",
+     "kind": "combine",
+     "npc": "",
+     "zone": "",
+     "part": "Claw of the Young Patriarch"
+    },
+    {
+     "id": "you-end",
+     "title": "Hand Elder Patriarch Ixthal the tome and your Claw of the Apprentice",
+     "kind": "give",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Young Patriarch",
+     "get": [
+      "Claw of the Young Patriarch"
+     ]
+    },
+    {
+     "id": "mat-zreezas",
+     "title": "Hail Zreezas",
+     "kind": "say",
+     "npc": "Zreezas",
+     "zone": "Cabilis",
+     "part": "Claw of the Mature Patriarch",
+     "optional": true,
+     "say": "Hail, Zreezas",
+     "note": "Downstairs from the guildmasters. His story, and the Hidden Plans from a corrupt spiritualist, are not needed for the hand-in."
+    },
+    {
+     "id": "mat-symbols",
+     "title": "Kill the three loyal followers for a Symbol of Lativ each",
+     "kind": "kill",
+     "npc": "a loyal follower",
+     "zone": "Dreadlands · Frontier Mountains · Burning Woods",
+     "part": "Claw of the Mature Patriarch",
+     "kill": [
+      "a loyal follower"
+     ],
+     "loot": [
+      "Symbol of Lativ"
+     ]
+    },
+    {
+     "id": "mat-end",
+     "title": "Hand Elder Patriarch Ixthal the three symbols and your Claw of the Young Patriarch",
+     "kind": "handin",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Mature Patriarch",
+     "get": [
+      "Claw of the Mature Patriarch"
+     ],
+     "handin": [
+      {
+       "name": "Symbol of Lativ",
+       "count": 3
+      },
+      {
+       "name": "Claw of the Young Patriarch",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "eld-ask",
+     "title": "Ask Zreezas where Lativ is",
+     "kind": "say",
+     "npc": "Zreezas",
+     "zone": "Cabilis",
+     "part": "Claw of the Spiritual Elder",
+     "say": "Where is Lativ?"
+    },
+    {
+     "id": "eld-lativ",
+     "title": "Kill Lativ for his remains",
+     "kind": "kill",
+     "npc": "Lativ",
+     "zone": "Trakanon's Teeth",
+     "part": "Claw of the Spiritual Elder",
+     "kill": [
+      "Lativ"
+     ],
+     "loot": [
+      "Lativ's Remains"
+     ]
+    },
+    {
+     "id": "eld-show",
+     "title": "Show the remains to Zreezas, then to Prime Patriarch Vuzx",
+     "kind": "talk",
+     "npc": "Prime Patriarch Vuzx",
+     "zone": "Cabilis",
+     "part": "Claw of the Spiritual Elder"
+    },
+    {
+     "id": "eld-container",
+     "title": "Tell Prime Patriarch Vuzx you can find the pieces of the seal",
+     "kind": "say",
+     "npc": "Prime Patriarch Vuzx",
+     "zone": "Cabilis",
+     "part": "Claw of the Spiritual Elder",
+     "get": [
+      "Vuzx's Container"
+     ],
+     "say": "I am capable of finding the pieces of the seal"
+    },
+    {
+     "id": "eld-seals",
+     "title": "Loot the four Broken Seals from the rare spawns of the City of Mist",
+     "kind": "loot",
+     "npc": "",
+     "zone": "City of Mist",
+     "part": "Claw of the Spiritual Elder",
+     "get": [
+      "Broken Seal"
+     ],
+     "note": "Chipped, cracked, damaged and splintered."
+    },
+    {
+     "id": "eld-kiola",
+     "title": "Brew Heady Kiola",
+     "kind": "combine",
+     "npc": "",
+     "zone": "",
+     "part": "Claw of the Spiritual Elder",
+     "get": [
+      "Heady Kiola"
+     ]
+    },
+    {
+     "id": "eld-seal",
+     "title": "Combine the kiola, the remains and the four seals in Vuzx's Container",
+     "kind": "combine",
+     "npc": "",
+     "zone": "Vuzx's Container",
+     "part": "Claw of the Spiritual Elder",
+     "make": [
+      "Seal of Choatl"
+     ],
+     "bring": [
+      {
+       "name": "Heady Kiola",
+       "count": 1
+      },
+      {
+       "name": "Lativ's Remains",
+       "count": 1
+      },
+      {
+       "name": "Broken Seal",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "id": "eld-spirit",
+     "title": "Take the seal to Lativ's spirit and hail him for the Sacred Figurine",
+     "kind": "talk",
+     "npc": "Lativ",
+     "zone": "Emerald Jungle",
+     "part": "Claw of the Spiritual Elder",
+     "get": [
+      "Sacred Figurine"
+     ]
+    },
+    {
+     "id": "eld-end",
+     "title": "Hand Elder Patriarch Ixthal the Sacred Figurine and your Claw of the Mature Patriarch",
+     "kind": "handin",
+     "npc": "Elder Patriarch Ixthal",
+     "zone": "Cabilis",
+     "part": "Claw of the Spiritual Elder",
+     "get": [
+      "Claw of the Spiritual Elder"
+     ],
+     "handin": [
+      {
+       "name": "Sacred Figurine",
+       "count": 1
+      },
+      {
+       "name": "Claw of the Mature Patriarch",
+       "count": 1
+      }
+     ],
+     "note": "Tell Prime Patriarch Vuzx \"I have completed the mission\" first."
+    }
+   ]
+  }
+ ]
+}

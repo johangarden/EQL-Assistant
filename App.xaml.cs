@@ -3283,6 +3283,33 @@ public partial class App : Application
                     try { File.Delete(epPath); } catch { /* temp */ }
 
                     // The Quests window: the Epics tab is real, opens on your combo's epics and folds the rest.
+                    // The Trials of Cabilis (16 Dec): Kunark's six class quest lines, a third pack in the same engine.
+                    {
+                        var cab = eq.QuestsIn("cabilis");
+                        var cshd = cab.First(q => q.Key == "cab-shd");
+                        var cmnk = cab.First(q => q.Key == "cab-mnk");
+                        Check("cabilis: six class trials load as their own pack — 268 steps, every one in a part, the penance optional, the unwritten roads closed by a hand-ticked step",
+                            cab.Count == 6 && cab.Select(q => q.Classes[0]).OrderBy(c => c).SequenceEqual(new[] { "BST", "MNK", "NEC", "SHD", "SHM", "WAR" })
+                            && cab.Sum(q => q.Steps.Count) == 268 && cab.All(q => q.Steps.All(x => x.Part.Length > 0 && x.Title.Length > 0) && q.Wiki.StartsWith("https://eqlwiki.com/", StringComparison.Ordinal))
+                            && cshd.Reward == "Greenmist" && cshd.RewardStats.Contains("Slot:", StringComparison.Ordinal) && cshd.Steps.Count == 62 && eq.RequiredCount(cshd) == 53
+                            && cshd.Steps.Take(8).All(x => x.Optional && x.Part.StartsWith("The Penance", StringComparison.Ordinal))
+                            && eq.NextStep(cshd) == St(cshd, "pawn-ask") && St(cshd, "gm-forge2").Make.Contains("Greenmist")
+                            && cmnk.Reward == "Whistling Fists" && cmnk.Steps[^1] is { Id: "fists", Kind: "quest" } && cab.First(q => q.Key == "cab-bst").Steps.All(x => !x.Part.StartsWith("The Penance", StringComparison.Ordinal))
+                            && eq.NoticeOf("cabilis").Contains("by class, not race", StringComparison.Ordinal) && eq.QuestsIn("epics").Count == 16 && eq.QuestsIn("").Count == 3
+                            && QuestLines.IsClassPack("cabilis") && QuestLines.IsClassPack("epics") && !QuestLines.IsClassPack(""));
+
+                        string cbPath = Path.Combine(Path.GetTempPath(), "eql_test_cabilis.json");
+                        try { File.Delete(cbPath); } catch { /* fresh */ }
+                        var cq = new QuestLines(new ConfigService(), null, cbPath);
+                        var qshd = cq.Quests.First(q => q.Key == "cab-shd");
+                        cq.ProcessLine(EL(0, "You say, 'I wish to perform the test of a pawn'"));
+                        cq.ProcessLine(EL(900, "You have fashioned the items together to create something new: Full Pack of Sarnak Heads."));
+                        Check("cabilis: the shadow knight's first test ticks from the log — the said phrase and the pack's combine line; the penance never counts",
+                            cq.IsDone(qshd, St(qshd, "pawn-ask")) && cq.IsDone(qshd, St(qshd, "pawn-pack")) && !cq.IsDone(qshd, St(qshd, "pen-start"))
+                            && cq.DoneCount(qshd) >= 2 && !cq.IsComplete(qshd));
+                        try { File.Delete(cbPath); } catch { /* temp */ }
+                    }
+
                     string vwPath = Path.Combine(Path.GetTempPath(), "eql_test_epics_view.json");
                     try { File.Delete(vwPath); } catch { /* fresh */ }
                     var csE = new ConfigService();
@@ -3291,6 +3318,12 @@ public partial class App : Application
                         WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
                     };
                     skyE.Show();
+                    skyE.ShowPack("cabilis");
+                    var cabTexts = skyE.LinesViewForTest.ListTextsForTest.ToList();
+                    Check("cabilis view: its own tab — a SHD/SHM/NEC sees those three trials as cards, the warrior, monk and beastlord folded, the pack's notice up",
+                        skyE.Pack == "cabilis" && skyE.LinesViewForTest.Pack == "cabilis" && skyE.LinesViewForTest.NoticeForTest.Contains("by class, not race", StringComparison.Ordinal)
+                        && cabTexts.Contains("Trial of the Shadow Knight") && cabTexts.Contains("Trial of the Shaman") && cabTexts.Contains("Trial of the Necromancer")
+                        && !cabTexts.Contains("Trial of the Monk") && cabTexts.Any(t => t.Contains("3 other classes", StringComparison.Ordinal)));
                     skyE.ShowPack("epics");
                     var epicView = skyE.LinesViewForTest;
                     var listTexts = epicView.ListTextsForTest.ToList();
@@ -7305,6 +7338,34 @@ public partial class App : Application
             };
             win.Show(at15 ? 15 : 44, classes, lib.UnlocksAt(at15 ? 15 : 44, classes));
             mgr = win;
+        }
+        else if (page.Equals("quests:cabilis", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:cabilis:mnk", StringComparison.OrdinalIgnoreCase))
+        {
+            // The Trials of Cabilis on a scratch progress file: a shadow knight two tests in (quests:cabilis:mnk — a monk's card instead).
+            string cPath = Path.Combine(Path.GetTempPath(), "eql_render_cabilis.json");
+            try { File.Delete(cPath); } catch { /* fresh */ }
+            var csc = new ConfigService();
+            var cl = new QuestLines(csc, null, cPath);
+            var c0 = DateTime.Now.AddHours(-3);
+            string CL(int sec, string body) => $"[{c0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
+            bool monk = page.EndsWith(":mnk", StringComparison.OrdinalIgnoreCase);
+            if (!monk)
+            {
+                cl.ProcessLine(CL(0, "You say, 'I wish to perform the test of a pawn'"));
+                cl.ProcessLine(CL(600, "You have fashioned the items together to create something new: Full Pack of Sarnak Heads."));
+                foreach (var it in new[] { "Full Pack of Sarnak Heads", "Pawn's Khukri" }) cl.ProcessLine(CL(700, $"You offered 1 {it} to Lord Gikzic."));
+                cl.ProcessLine(CL(702, "You complete the trade with Lord Gikzic."));
+                cl.ProcessLine(CL(800, "You say, 'I will retrieve the tome'"));
+            }
+            var swC = new Views.SkyWindow(new SkyQuests(csc, new LootTracker(csc)), null, () => monk ? "MNK/BST/WAR" : "SHD/SHM/NEC", cl)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+            };
+            swC.Show();
+            swC.ShowPack("cabilis");
+            swC.LinesViewForTest.Select(monk ? "cab-mnk" : "cab-shd");
+            mgr = swC;
         }
         else if (page.Equals("quests:epics", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:epics:open", StringComparison.OrdinalIgnoreCase)
                  || page.Equals("quests:epics:bst", StringComparison.OrdinalIgnoreCase))
