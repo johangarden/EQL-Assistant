@@ -70,7 +70,7 @@ public partial class QuestLinesView : UserControl
             if (_pack.Equals(value, StringComparison.OrdinalIgnoreCase)) return;
             _pack = value;
             _selected = null;
-            _lens = value == "epics" ? "mine" : "all";
+            _lens = QuestLines.IsClassPack(value) ? "mine" : "all";
             _othersOpen = false;
             _partFlips.Clear();
         }
@@ -103,7 +103,7 @@ public partial class QuestLinesView : UserControl
         Pills.Children.Clear();
         foreach (var (id, label, tip) in new[]
         {
-            ("all", _pack == "epics" && _lines is not null ? $"All {PackQuests().Count}" : "All", "Every quest line in the pack"),
+            ("all", QuestLines.IsClassPack(_pack) && _lines is not null ? $"All {PackQuests().Count}" : "All", "Every quest line in the pack"),
             ("mine", "Fits my combo", "Lines a class in your /who combo can do (any-class lines always fit)"),
             ("tracked", "★ Tracked", "Lines you starred"),
         })
@@ -258,7 +258,7 @@ public partial class QuestLinesView : UserControl
             {
                 Text = $"{(open ? "▾" : "▸")}  {others.Count} other class{(others.Count == 1 ? "" : "es")}",
                 Foreground = Hint, FontSize = 11.5, Cursor = Cursors.Hand, Margin = new Thickness(2, 2, 0, 6),
-                ToolTip = "Epics for classes outside your /who combo",
+                ToolTip = "Quests for classes outside your /who combo",
             };
             head.MouseLeftButtonDown += (_, _) => { _othersOpen = !open; Refresh(); };
             ListHost.Children.Add(head);
