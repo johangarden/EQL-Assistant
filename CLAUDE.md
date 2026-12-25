@@ -72,7 +72,7 @@ Selftest suites are gated exe arguments; results land in `%TEMP%`:
 | `--bench <log>` | `eql_bench.txt` — µs/line per live consumer on a real log with the real loadout, headroom vs the log's peak rate (65 lines/s observed) |
 | `--sky-audit <log> [item filter]` | `eql_sky_audit.txt` — replays a log through the loot ledger + Sky tracker on scratch files (`SkyAudit`): every quest item's looted / offered / destroyed / held with the lines behind them. The Data page's "Audit quest ledger" runs the same replay on the followed log + merged copies, shows the drift against the live ledger and offers to realign it (`SkyQuests.AdoptFrom`) |
 | `--render-glyphs [png]` | raid-badge contact sheet (iterate vectors visually) |
-| `--render-manager <page> <png> [--bottom]` | screenshot one Manager page off-screen (compare a build against a design mock); `character:<tab>` renders the Character window, `toolbar` / `toolbar:hidden` / `toolbar:catchup` / `toolbar:working` / `toolbar:labels` / `toolbar:playing` / `toolbar:open` the toolbar (eye struck; catch-up progress card; locked + muted + anvil lit + badges; the same with labels under the keys; labels with every state key neutral — sound on, shown, locked; labels with all three red — muted, hidden, unlocked), `quests:lines` / `quests:sky` / `quests:sky:all` / `quests:house` the Quests window on the Notable quests pack / the Plane of Sky pack (class badges) / the same with every card shown (reward links) / quest item housekeeping unfolded (item icons), `recap` a synthetic death recap, `incoming` the incoming-damage panel, `faction` / `faction:maxed` / `faction:bad` / `faction:standing` the faction helper card (a hit · the cap · the wrong way · between hits), `character:races` the Races tab on demo dumps (the Character window no longer lists it — see Tools), `tools` / `tools:<page>` the Tools window on demo data (home · eff · inv · bis · slots · focus · stats · races · reinc · fx · charms · res · ts — and `tools:reinc:tip` the reincarnation page's mouse-over cards side by side, `tools:reinc:wide` the page at 1720 px with its fourth column, `tools:reinc:now` the narrow page's right card on "Have now", `tools:reinc:levels` the page with every class at 50 and the levels block open, `tools:reinc:hover` the wide page with the mouse on "Chance to hit" (the Ranger's pills lit); a real inventory dump in env EQL_TOOLS_DUMP replaces the demo one — the fx board reads it from a temp copy, a real log in EQL_STATS_LOG feeds the statistics, EQL_FOCUS_OPEN=1 unfolds the focus marks), `meter:incoming` / `meter:incoming:quiet` / `meter:ending` the DPS meter with that chart docked as its cap (mid-fight / folded / a fight gone quiet 3 s ago — the subline's "ends in 7s"), `charm` / `charm:broke` the charm card, `mez` the mez panel, `library:<search>` the spell library window searched as typed (EFFECT column), `library:eff` / `library:eff:heal` / `library:eff:fire` its Efficiency tab on a demo yield (damage · healing · a Wizard's fire nukes), `library:inv` its Invocations tab on a synthetic stretch (`library:invfile` on the log in env EQL_INV_LOG, 60 min to EQL_INV_END "yyyy-MM-dd HH:mm", regen EQL_INV_REGEN, max mana EQL_INV_POOL, combo EQL_INV_CLASSES), `levelup` / `levelup:15` the level-up card (SHD/SHM/ENC at 44 / DRU/BRD/WIZ at 15), `tradeskill` / `tradeskill:ladder` / `tradeskill:trivial` the tradeskill helper card (Brewing mid-step / the whole ladder / Blacksmithing gone trivial), `sct` a combat-text lane with a crit frozen mid-flight, `quests:epics` / `quests:epics:open` / `quests:epics:bst` the Epics pack mid-quest on a scratch progress file (the shadow knight's current part / the last two parts unfolded / a WAR/BST on the Beastlord epic), `quests:cabilis` / `quests:cabilis:mnk` the Trials of Cabilis pack (a shadow knight two tests in / a monk's card), `raids` / `raids:classic` the Raid kills window on a scratch first-run list with a few Kunark kills (the Kunark tab with one chip just copied / the Classic tab), `session` / `session:armed` / `session:afk` the session stats panel on its demo evening (the running clock + RESET / after the first click, "RESET?" / paused by an A.F.K. line six minutes ago), `Data:reparse` the Data page with the reparse progress card mid-run |
+| `--render-manager <page> <png> [--bottom]` | screenshot one Manager page off-screen (compare a build against a design mock); `character:<tab>` renders the Character window, `toolbar` / `toolbar:hidden` / `toolbar:catchup` / `toolbar:working` / `toolbar:labels` / `toolbar:playing` / `toolbar:open` the toolbar (eye struck; catch-up progress card; locked + muted + anvil lit + badges; the same with labels under the keys; labels with every state key neutral — sound on, shown, locked; labels with all three red — muted, hidden, unlocked), `quests:lines` / `quests:sky` / `quests:sky:all` / `quests:house` the Quests window on the Notable quests pack / the Plane of Sky pack (class badges) / the same with every card shown (reward links) / quest item housekeeping unfolded (item icons), `recap` a synthetic death recap, `incoming` the incoming-damage panel, `faction` / `faction:maxed` / `faction:bad` / `faction:standing` the faction helper card (a hit · the cap · the wrong way · between hits), `character:races` the Races tab on demo dumps (the Character window no longer lists it — see Tools), `tools` / `tools:<page>` the Tools window on demo data (home · eff · inv · bis · slots · focus · stats · races · reinc · fx · charms · res · ts — and `tools:reinc:tip` the reincarnation page's mouse-over cards side by side, `tools:reinc:wide` the page at 1720 px with its fourth column, `tools:reinc:now` the narrow page's right card on "Have now", `tools:reinc:levels` the page with every class at 50 and the levels block open, `tools:reinc:hover` the wide page with the mouse on "Chance to hit" (the Ranger's pills lit); a real inventory dump in env EQL_TOOLS_DUMP replaces the demo one — the fx board reads it from a temp copy, a real log in EQL_STATS_LOG feeds the statistics, EQL_FOCUS_OPEN=1 unfolds the focus marks), `meter:incoming` / `meter:incoming:quiet` / `meter:ending` the DPS meter with that chart docked as its cap (mid-fight / folded / a fight gone quiet 3 s ago — the subline's "ends in 7s"), `charm` / `charm:broke` the charm card, `mez` the mez panel, `library:<search>` the spell library window searched as typed (EFFECT column), `library:eff` / `library:eff:heal` / `library:eff:fire` its Efficiency tab on a demo yield (damage · healing · a Wizard's fire nukes), `library:inv` its Invocations tab on a synthetic stretch (`library:invfile` on the log in env EQL_INV_LOG, 60 min to EQL_INV_END "yyyy-MM-dd HH:mm", regen EQL_INV_REGEN, max mana EQL_INV_POOL, combo EQL_INV_CLASSES), `levelup` / `levelup:15` the level-up card (SHD/SHM/ENC at 44 / DRU/BRD/WIZ at 15), `tradeskill` / `tradeskill:ladder` / `tradeskill:trivial` the tradeskill helper card (Brewing mid-step / the whole ladder / Blacksmithing gone trivial), `sct` a combat-text lane with a crit frozen mid-flight, `quests:epics` / `quests:epics:open` / `quests:epics:bst` the Epics pack mid-quest on a scratch progress file (the shadow knight's current part / the last two parts unfolded / a WAR/BST on the Beastlord epic), `quests:cabilis` / `quests:cabilis:mnk` the Trials of Cabilis pack (a shadow knight two tests in / a monk's card), `raids` / `raids:classic` the Raid kills window on a scratch first-run list with a few Kunark kills (the Kunark tab with one chip just copied / the Classic tab), `General:alias` / `General:alias:open` the General page's Character block on a scratch log folder (main + two aliases / "Add a name" unfolded), `aliasprompt` the new-name question, `session` / `session:armed` / `session:afk` the session stats panel on its demo evening (the running clock + RESET / after the first click, "RESET?" / paused by an A.F.K. line six minutes ago), `Data:reparse` the Data page with the reparse progress card mid-run |
 
 **CRITICAL: the exe is a GUI-subsystem app — PowerShell `&` does NOT wait for
 it.** Reading the result file immediately returns a STALE pass from a previous
@@ -434,7 +434,7 @@ corner-anchor (`window-<key>.json`). `TriggerManagerWindow` is the Manager
 Storage: `%APPDATA%\EQL_Assistant\` — `config.json` (no triggers),
 `loadouts\<slug>.json`, `respawns.json`, `raid-targets.json`,
 `raid-kills.json`, `loot.json`, `fights.json` (★-kept), `seen-spells.json`,
-`spell-durations.json`, `reincarnation.json`, `window-*.json`, `merged-logs\` (timestamped copies
+`spell-durations.json`, `reincarnation.json`, `aliases.json`, `window-*.json`, `merged-logs\` (timestamped copies
 of merged-in log files — Reset & rebuild replays the followed log + all of
 these, so merged cross-machine history survives a reset).
 
@@ -608,10 +608,11 @@ these, so merged cross-machine history survives a reset).
   Drusella Sathir, Trakanon — the owner's overview) and "Chardok" (Prince
   Selrach Di`zok, Overking Bathezid, Queen Velazul Di`zok — eqlwiki's page
   names). NONE confirmed by a death line yet; a different spelling goes in
-  `TargetRenames`. Veeshan's Peak is OUT until the names are known: eqlwiki's
-  zone page says six bosses (Commander Grimsnarl, Venril`s Left Hand, Venril
-  Sathir, Phara Dar, Hoshkar, Nexona), its raid list the old six (Silverwing,
-  Xygoz, Phara Dar, Druushk, Nexona, Hoshkar). Every pack target needs a
+  `TargetRenames`. VEESHAN'S PEAK (26 Dec) is its own pack, "veeshans-peak",
+  tier "Veeshan's Peak": Commander Grimsnarl, Venril`s Left Hand, Venril
+  Sathir, Drolvarg Scoundrel, Phara Dar, Hoshkar, Nexona — the owner's drop
+  listing (eqlwiki's zone page had six of them; its raid list's Silverwing,
+  Xygoz and Druushk are not in the zone). Every pack target needs a
   badge in `RaidGlyphs.ByTarget` (the meter suite checks; `crown` drawn for
   the royals). The raid checks live in the METER suite. ERAS AND WAYS IN
   (15 Dec, mock agreed): the Raid kills window has a Classic and a Kunark
@@ -622,9 +623,8 @@ these, so merged cross-machine history survives a reset).
   strip above each run of targets that share it (the three Skyfire
   dragons): VOIDLING teal / NO VOIDLING amber, zone, note, and a `/way`
   chip — click = clipboard, "copied ✓" for 2.5 s. The overview's numbers
-  are /loc order (Y, X, Z — owner's word), `Stations.Way` swaps. The
-  Veeshan's Peak card (strip only, "click the wall", no chip) is drawn by
-  the window until a tier of that name exists (owner: "keep the VP card").
+  are /loc order (Y, X, Z — owner's word), `Stations.Way` swaps.
+  Veeshan's Peak's seven share one strip ("click the wall", no chip).
   A never-killed row hides its pill column so its name has the room.
   LOOT FOR LATE KILLS: drops are pinned when the loot line is first
   recorded, so a kill a reparse records afterwards (a target added later)
@@ -636,6 +636,21 @@ these, so merged cross-machine history survives a reset).
   485.11, -1853.40, 26.88; Trakanon's in Old Sebilis at Juggs, -1334, 110,
   -176; Chardok has none, click a door at the castle, -520, 824, -136;
   Veeshan's Peak has none, click the wall.
+- **One character, several names** (26 Dec — the game added aliases: each name writes its own
+  `eqlog_<name>_<server>.txt` and its own /outputfile dumps, /who shows the alias as a real character).
+  `CharacterProfile` (`aliases.json`, the static `Current`): a MAIN name, its aliases, the names the owner
+  said are another character — one server. THREE RULES: the LIVE self name stays the followed log's own
+  (the lines say the alias: pet possessive, /who row, "slain by"); everything REMEMBERED per character goes
+  through `Main(name)` (`MainWindow.ProfileOfLog` / `ProfileKey`: BiS prefs, tools prefs, reincarnation,
+  last stance / classes, known pets — views get the main name and never know); the DUMP finders
+  (`InventoryStore.FindDumpFile`, `FactionDumps.FindNewest`) take the newest dump of any of `Names(name)`.
+  Reparse, Reset & rebuild, the Sky audit and the yield rebuild replay `OtherLogs(followed)` too, each file
+  with its own name as `_stats.SelfName`. The main name is set ONCE, by the first followed log: the name
+  with the biggest log on that server (the app may first start on an alias). A followed log under a name
+  nobody has ruled on gets one question (`AliasPromptWindow`: alias / another character — remembered — /
+  later = next start). Manager → General → Character (`AliasBlock`, mock agreed): gold main chip, alias
+  chips with ✕, "Add a name" unfolds INLINE (a box + the log folder's names on the same server; other
+  servers listed dim) — it applies at once, not on Save. The checks are in the ENGINE suite.
 - Kept fights live in ONE shared list (`ConfigService.SavedFights`) — the
   history window and raid auto-keep write through the same instance.
 - Every retroactive consumer (loot, kills, durations, sky) DEDUPES, so

@@ -121,9 +121,11 @@ public static class FactionDumps
             .OrderByDescending(c => c.Mtime)
             .ToList();
         if (candidates.Count == 0) return null;
-        string prefix = charName.Length > 0 && server.Length > 0 ? $"{charName}_{server}-" : charName.Length > 0 ? charName + "_" : "";
-        var mine = prefix.Length > 0
-            ? candidates.FirstOrDefault(c => Path.GetFileName(c.Path).StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        // Every name of the character (aliases dump under their own name): the newest of them all.
+        var prefixes = CharacterProfile.Current.Names(charName)
+            .Select(n => server.Length > 0 ? $"{n}_{server}-" : n + "_").ToList();
+        var mine = prefixes.Count > 0
+            ? candidates.FirstOrDefault(c => prefixes.Any(p => Path.GetFileName(c.Path).StartsWith(p, StringComparison.OrdinalIgnoreCase)))
             : default;
         return mine.Path ?? candidates[0].Path;
     }

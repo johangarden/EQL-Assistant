@@ -59,6 +59,8 @@ public partial class TriggerManagerWindow : Window
     public Func<string>? WhoSnapshot { get; set; }
     /// <summary>The followed log — the Invocations tab reads its stretch from it.</summary>
     public Func<string?>? LogPath { get; set; }
+    /// <summary>The General page's Character block (one character, several names).</summary>
+    public AliasBlock Aliases { get; }
     private readonly Dictionary<string, TextBox> _tsBoxes = new(StringComparer.OrdinalIgnoreCase);
 
     private async void AuditSky_Click(object sender, RoutedEventArgs e)
@@ -466,6 +468,10 @@ public partial class TriggerManagerWindow : Window
         _bus.LineReceived += OnLine;
 
         UpdateCharInfo();
+
+        // General → Character: the alias chips. They apply at once — not part of Save.
+        Aliases = new AliasBlock(() => LogPath?.Invoke());
+        CharacterHost.Children.Add(Aliases);
 
         PopulateSoundPresets();
         RefreshMergedLogs();

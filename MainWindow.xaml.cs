@@ -137,6 +137,9 @@ public partial class MainWindow : Window
         _loot.Added += e => _raids.AttributeLoot(e);   // pin drops to raid kills
         _raids.BackfillLoot(_loot.Entries);            // one-time: history -> past kills
         _skyQuests = new SkyQuests(_configService, _loot);
+        // One character, several names (26 Dec): the owner's alias list, before anything looks for a dump.
+        CharacterProfile.Current = new CharacterProfile(Path.Combine(_configService.ConfigDirectory, "aliases.json"));
+        CharacterProfile.Current.Changed += OnProfileChanged;
         _questLines = new QuestLines(_configService, _loot);
         _resists = new ResistBook(_configService, _combat);
         _stats = new Statistics(Path.Combine(_configService.ConfigDirectory, "stats.json"));
@@ -227,8 +230,8 @@ public partial class MainWindow : Window
         // the recorder freezes them at fight start / rides them as events.
         _conditions.StateChanged += (kind, started, when) => _combat.NoteCondition(kind, started, when);
         _combat.LoadoutLookup = () => _config.ActiveLoadout;
-        _combat.StanceChanged += s => _configService.SaveLastStance(_combat.SelfName, s);
-        _combat.ClassesChanged += (c, l) => _configService.SaveLastClasses(_combat.SelfName, c, l);
+        _combat.StanceChanged += s => _configService.SaveLastStance(ProfileKey(), s);
+        _combat.ClassesChanged += (c, l) => _configService.SaveLastClasses(ProfileKey(), c, l);
         _combat.LeveledUp += lvl =>
         {
             if (_suppressSct) return; // catch-up/reparse replays old dings
@@ -543,12 +546,19 @@ public partial class MainWindow : Window
     /// consumer dedupes (loot exact, kills 10-min window, duration samples by
     /// timestamp), so running this twice never double-counts.
     /// </summary>
-    private Task<string> ReparseFullLogAsync(IProgress<ReparseProgress>? progress)
+    private async Task<string> ReparseFullLogAsync(IProgress<ReparseProgress>? progress)
     {
         string? path = _watcher?.CurrentPath;
         if (path is null || !File.Exists(path))
-            return Task.FromResult("Reparse: no log file is being followed yet.");
-        return ReparseFileAsync(path, progress);
+            return "Reparse: no log file is being followed yet.";
+        // One character, several names: every alias writes its own log — replay them all.
+        var others = CharacterProfile.Current.OtherLogs(path);
+        string result = await ReparseFileAsync(path, progress, 1, 1 + others.Count);
+        int index = 2;
+        foreach (var f in others) await ReparseFileAsync(f, progress, index++, 1 + others.Count);
+        if (others.Count > 0)
+            result += $" Also replayed the log of {others.Count} other name(s) of this character.";
+        return result;
     }
 
     /// <summary>Reparse ANY log file (e.g. one carried over from another PC) —
@@ -571,6 +581,10 @@ public partial class MainWindow : Window
         string name = Path.GetFileName(path);
         _suppressSct = true;
         _reparsing = true;
+        // An alias's log says the alias: "slain by Grubnok" is YOUR kill while that file is read.
+        string statsSelf = _stats.SelfName;
+        string fileChar = ExtractCharacterName(path);
+        if (fileChar.Length > 0 && CharacterProfile.Current.SameCharacter(fileChar, _detectedName)) _stats.SelfName = fileChar;
         try
         {
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read,
@@ -612,6 +626,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            _stats.SelfName = statsSelf;
             _suppressSct = false;
             _raids.KillRecorded -= onKill;
             _durations.SampleLearned -= onSample;
@@ -621,7 +636,7 @@ public partial class MainWindow : Window
         _raids.BackfillLoot(_loot.Entries);
 
         _spellLib.SaveSeenIfDirty();
-        foreach (var p in petsSeen) _configService.AddKnownPet(_combat.SelfName, p);
+        foreach (var p in petsSeen) _configService.AddKnownPet(ProfileKey(), p);
         int lootNew = Math.Max(0, _loot.Entries.Count - lootBefore);
         string summary = $"Reparsed {lines:N0} lines from {Path.GetFileName(path)}: " +
             $"{lootNew} new loot, {killsBefore} new raid kills, {durBefore} new duration samples" +
@@ -663,6 +678,7 @@ public partial class MainWindow : Window
         {
             var files = new List<string>();
             if (rebuild) files.AddRange(_configService.ListMergedLogs());
+            if (rebuild) files.AddRange(CharacterProfile.Current.OtherLogs(path)); // the character's other names
             files.Add(path);
             var seed = rebuild ? new SpellYield(null, null) : _yield.Clone();
             seed.SelfName = _combat.SelfName;
@@ -691,7 +707,7 @@ public partial class MainWindow : Window
     {
         var paths = new List<string>();
         string? cur = _watcher?.CurrentPath;
-        if (cur is not null && File.Exists(cur)) paths.Add(cur);
+        if (cur is not null && File.Exists(cur)) { paths.Add(cur); paths.AddRange(CharacterProfile.Current.OtherLogs(cur)); }
         paths.AddRange(_configService.ListMergedLogs());
         if (paths.Count == 0) return "Audit: no log file is being followed yet.";
         try
@@ -741,16 +757,17 @@ public partial class MainWindow : Window
         _spellLib.ResetSeen();
         _durations.ResetAll();
 
-        var merged = _configService.ListMergedLogs();
-        int count = 1 + merged.Count; // the progress card says "file 2 of 3"
         string? path = _watcher?.CurrentPath;
+        var merged = (path is null ? new List<string>() : CharacterProfile.Current.OtherLogs(path)); // the character's other names first
+        merged.AddRange(_configService.ListMergedLogs());
+        int count = 1 + merged.Count; // the progress card says "file 2 of 3"
         string result = "Data files reset. " + (path is null || !File.Exists(path)
             ? "Reparse: no log file is being followed yet."
             : await ReparseFileAsync(path, progress, 1, count));
         int index = 2;
         foreach (var f in merged) await ReparseFileAsync(f, progress, index++, count); // each logs its own summary
         if (merged.Count > 0)
-            result += $" Also replayed {merged.Count} stored merged log file(s).";
+            result += $" Also replayed {merged.Count} more log file(s) — other names and stored merges.";
         await RefreshYieldAsync(rebuild: true); // the Efficiency tab's own numbers, every file oldest first
         return result;
     }
@@ -1254,13 +1271,13 @@ public partial class MainWindow : Window
                 Character = () =>
                 {
                     string lp = _watcher?.CurrentPath ?? "";
-                    var (n, sv) = InventoryStore.ParseLogName(lp);
+                    var (n, sv) = ProfileOfLog(lp);
                     return (InventoryStore.EqRootOf(lp), n, sv);
                 },
                 Config = _configService,
                 CharKey = () =>
                 {
-                    var (n, sv) = InventoryStore.ParseLogName(_watcher?.CurrentPath ?? "");
+                    var (n, sv) = ProfileOfLog(_watcher?.CurrentPath ?? "");
                     return $"{n}_{sv}".ToLowerInvariant();
                 },
             });
@@ -1317,7 +1334,7 @@ public partial class MainWindow : Window
         {
             string logPath = _watcher?.CurrentPath ?? "";
             if (logPath.Length == 0) return null;
-            var (name, server) = InventoryStore.ParseLogName(logPath);
+            var (name, server) = ProfileOfLog(logPath);
             string? path = InventoryStore.FindDumpFile(InventoryStore.EqRootOf(logPath), name, server);
             if (path is null || !File.Exists(path)) return null;
             stamp = File.GetLastWriteTime(path);
@@ -1387,7 +1404,7 @@ public partial class MainWindow : Window
     {
         string logPath = _watcher?.CurrentPath ?? "";
         if (logPath.Length == 0) return (null, null);
-        var (name, server) = InventoryStore.ParseLogName(logPath);
+        var (name, server) = ProfileOfLog(logPath);
         string root = InventoryStore.EqRootOf(logPath);
         return (FactionDumps.FindFactionsFile(root, name, server), FactionDumps.FindAchievementsFile(root, name, server));
     }
@@ -1630,6 +1647,7 @@ public partial class MainWindow : Window
             {
                 _detectedName = ExtractCharacterName(path);
                 ApplySelfName();
+                AskAboutName(path);
                 _ = RefreshYieldAsync(rebuild: false, followed: path);
             }));
         _watcher.Start();
@@ -1684,6 +1702,71 @@ public partial class MainWindow : Window
 
     private string _detectedName = "";
 
+    // ---- one character, several names (26 Dec) ----------------------------------
+
+    /// <summary>The followed log's character as the dumps and the per-character settings know it:
+    /// an alias reads as the MAIN name (the dump finders then take the newest dump of any name).</summary>
+    private static (string Name, string Server) ProfileOfLog(string logPath)
+    {
+        var (name, server) = InventoryStore.ParseLogName(logPath);
+        return (CharacterProfile.Current.Main(name), server);
+    }
+
+    /// <summary>The key of everything remembered per character: the main name of whoever is playing.</summary>
+    private string ProfileKey() => CharacterProfile.Current.Main(_combat.SelfName);
+
+    private readonly HashSet<string> _aliasAskLater = new(StringComparer.OrdinalIgnoreCase);
+    private Views.AliasPromptWindow? _aliasPrompt;
+
+    /// <summary>The first log ever followed names the main character; a log under a name nobody has
+    /// ruled on (same server) gets ONE question — alias or another character.</summary>
+    private void AskAboutName(string path)
+    {
+        var profile = CharacterProfile.Current;
+        profile.EnsureMain(path);
+        var (name, server) = InventoryStore.ParseLogName(path);
+        if (!profile.ShouldAsk(name, server) || _aliasAskLater.Contains(name) || _aliasPrompt is not null) return;
+        _aliasPrompt = new Views.AliasPromptWindow(name, profile.MainName, Path.GetFileName(path), answer =>
+        {
+            _aliasPrompt = null;
+            switch (answer)
+            {
+                case Views.AliasPromptWindow.Answer.Alias:
+                    if (CharacterProfile.Current.Add(name))
+                        _vm.Flash($"{name} is read as {CharacterProfile.Current.MainName} from now on — Manager → Data → Reparse brings in its history.");
+                    break;
+                case Views.AliasPromptWindow.Answer.Other:
+                    CharacterProfile.Current.Decline(name);
+                    break;
+                default:
+                    _aliasAskLater.Add(name); // this run only: the next start asks again
+                    break;
+            }
+        });
+        var area = SystemParameters.WorkArea;
+        _aliasPrompt.WindowStartupLocation = WindowStartupLocation.Manual;
+        _aliasPrompt.Left = area.Left + (area.Width - _aliasPrompt.Width) / 2;
+        _aliasPrompt.Top = area.Top + 120;
+        _aliasPrompt.Show();
+        Log.Info($"Aliases: asked whether {name} is {profile.MainName}.");
+    }
+
+    /// <summary>The alias list changed: what is remembered per character is the main name's, and the
+    /// dumps may now be another name's.</summary>
+    private void OnProfileChanged()
+    {
+        _dumpCache = null;
+        string key = ProfileKey();
+        if (key.Length > 0)
+        {
+            if (_combat.CurrentStance.Length == 0) _combat.CurrentStance = _configService.LoadLastStances().GetValueOrDefault(key, "");
+            if (_combat.CurrentClasses.Length == 0) (_combat.CurrentClasses, _combat.CurrentLevel) = _configService.LoadLastClasses(key);
+            _combat.SeedKnownPets(_configService.LoadKnownPets(key));
+        }
+        try { _races.RefreshDumps(force: true); } catch { /* no dumps yet */ }
+        Log.Info($"Aliases: {CharacterProfile.Current.MainName} is also {string.Join(", ", CharacterProfile.Current.Aliases.DefaultIfEmpty("nobody else"))}.");
+    }
+
     /// <summary>"eqlog_Thorrak_paineel.txt" → "Thorrak".</summary>
     private static string ExtractCharacterName(string path)
     {
@@ -1705,9 +1788,12 @@ public partial class MainWindow : Window
         _session.SelfName = name; // the /who level row must be YOUR row
         // The log only prints stances on CHANGE — seed this character's last
         // remembered one so the first fight of the session isn't "unknown".
-        _combat.CurrentStance = _configService.LoadLastStances().GetValueOrDefault(name, "");
-        (_combat.CurrentClasses, _combat.CurrentLevel) = _configService.LoadLastClasses(name);
-        _combat.SeedKnownPets(_configService.LoadKnownPets(name));
+        // The LIVE name is the followed log's own (the lines say the alias); what is REMEMBERED per
+        // character lives under the main name.
+        string key = CharacterProfile.Current.Main(name);
+        _combat.CurrentStance = _configService.LoadLastStances().GetValueOrDefault(key, "");
+        (_combat.CurrentClasses, _combat.CurrentLevel) = _configService.LoadLastClasses(key);
+        _combat.SeedKnownPets(_configService.LoadKnownPets(key));
         Log.Info($"Combat parser character name: '{name}'" +
                  (string.IsNullOrWhiteSpace(_config.CharacterName) ? " (auto-detected from log filename)" : ""));
     }
@@ -2625,7 +2711,7 @@ public partial class MainWindow : Window
             // Exaltations · Armor sets) over the same dump the Character
             // window reads.
             string logPath = _watcher?.CurrentPath ?? "";
-            var (name, server) = InventoryStore.ParseLogName(logPath);
+            var (name, server) = ProfileOfLog(logPath);
             _lootWindow = new Views.LootWindow(_loot,
                 InventoryStore.EqRootOf(logPath), name, server, _session);
             _lootWindow.Closed += (_, _) => _lootWindow = null;
@@ -2644,7 +2730,7 @@ public partial class MainWindow : Window
         if (_inventoryWindow is null)
         {
             string logPath = _watcher?.CurrentPath ?? "";
-            var (name, server) = InventoryStore.ParseLogName(logPath);
+            var (name, server) = ProfileOfLog(logPath);
             _inventoryWindow = new Views.InventoryWindow(
                 InventoryStore.EqRootOf(logPath), name, server, _session, _charms, _races);
             _inventoryWindow.Closed += (_, _) => _inventoryWindow = null;
@@ -2749,7 +2835,7 @@ public partial class MainWindow : Window
     private int KnownLevel()
     {
         if (_combat.CurrentLevel > 0) return _combat.CurrentLevel;
-        var saved = _configService.LoadLastClasses(_combat.SelfName);
+        var saved = _configService.LoadLastClasses(ProfileKey());
         return saved.Level;
     }
 
@@ -2778,7 +2864,7 @@ public partial class MainWindow : Window
                 // window follows.
                 string logPath = _watcher?.CurrentPath ?? "";
                 if (logPath.Length == 0) return null;
-                var (name, server) = InventoryStore.ParseLogName(logPath);
+                var (name, server) = ProfileOfLog(logPath);
                 return InventoryStore.FindDumpFile(
                     InventoryStore.EqRootOf(logPath), name, server);
             }, KnownClassesText, _questLines);

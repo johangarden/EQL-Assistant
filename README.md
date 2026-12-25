@@ -150,7 +150,8 @@ everything else is **GLOBAL**.
   character log), overlay basics.
 - **Data** — everything the app knows is derived from your log: **Reparse
   entire log file** (additive backfill after updates add new log-based
-  features), **Merge in another log file…** (replay a log from a second PC —
+  features — and it replays the logs of every alias you listed under General → Character:
+  one character playing under several names is read as one), **Merge in another log file…** (replay a log from a second PC —
   the file is **copied into the config folder with a timestamp**, listed
   under *Additional log files*, so the merged history survives even if the
   original is deleted), and **Reset data files & rebuild** (wipe the derived
@@ -368,7 +369,7 @@ further.
 Both open from the Fight History window (and raid kills from the tray):
 
 - **Raid kills** — a tiered target list (Open World, Fear, Hate, Sky, and
-  Kunark's dragons, Drusella Sathir and the Chardok royals — edit
+  Kunark's dragons, Drusella Sathir, the Chardok royals and Veeshan's Peak — edit
   `raid-targets.json` to taste) on a Classic and a Kunark tab. The Kunark tab
   shows the way in above the bosses it leads to: the Voidling's zone (or the
   door to click) and a `/way` chip that copies itself for pasting in game.

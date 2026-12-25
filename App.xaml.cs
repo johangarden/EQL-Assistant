@@ -3787,7 +3787,95 @@ public partial class App : Application
                 qlh.ProcessLine("[Sun Sep 13 22:51:00 2026] You successfully destroyed 3 Bone Chips.");
                 Check("quest droppers: the drop and the destroy of a wanted item shout once each, junk stays quiet",
                     shouts.SequenceEqual(new[] { "loot:Glowing Sword Hilt:zimels-blades:8", "gone:Glowing Sword Hilt:zimels-blades" }));
+                // A finished quest is quiet (26 Dec): the rogue's epic has optional loot steps nothing ever
+                // marks — their drops shouted on after the epic was done.
+                {
+                    var rog = qlh.Quests.First(q => q.Key == "epic-rog");
+                    shouts.Clear();
+                    qlh.ProcessLine("[Sun Sep 13 23:00:00 2026] --You have looted a Robe of the Kedge from Phinigel Autropos's corpse.--");
+                    bool before = shouts.Count == 1 && shouts[0].StartsWith("loot:Robe of the Kedge:epic-rog:", StringComparison.Ordinal);
+                    qlh.Tick(rog, rog.Steps.Last(x => !x.Optional));
+                    shouts.Clear();
+                    qlh.ProcessLine("[Sun Sep 13 23:10:00 2026] --You have looted a Robe of the Kedge from Phinigel Autropos's corpse.--");
+                    qlh.ProcessLine("[Sun Sep 13 23:11:00 2026] You successfully destroyed 1 Robe of the Kedge.");
+                    Check("quest droppers: a finished quest's items stay quiet — its optional steps no longer shout on a drop or a destroy",
+                        before && qlh.IsComplete(rog) && shouts.Count == 0 && qlh.StepWanting("Robe of the Kedge") is null);
+                }
                 try { File.Delete(qlHelperPath); } catch { /* temp */ }
+
+                // One character, several names (26 Dec): the game's aliases write their own log and
+                // their own dumps. The owner's list makes them one profile.
+                {
+                    string alDir = Path.Combine(Path.GetTempPath(), "eql_selftest_aliases");
+                    try { if (Directory.Exists(alDir)) Directory.Delete(alDir, true); } catch { /* fresh */ }
+                    string alLogs = Path.Combine(alDir, "Logs");
+                    Directory.CreateDirectory(alLogs);
+                    void AFile(string dir, string file, int bytes, int daysAgo) { string p = Path.Combine(dir, file); File.WriteAllText(p, new string('x', bytes)); File.SetLastWriteTime(p, DateTime.Now.AddDays(-daysAgo)); }
+                    AFile(alLogs, "eqlog_Thorrak_paineel.txt", 9000, 3);
+                    AFile(alLogs, "eqlog_Grubnok_paineel.txt", 500, 0);
+                    AFile(alLogs, "eqlog_Morvik_paineel.txt", 700, 7);
+                    AFile(alLogs, "eqlog_Thorrak_test.txt", 20000, 30);
+                    AFile(alLogs, "eqlog_Thorrak_paineel-20260812-203015.txt", 50000, 100); // a merged copy's name: no character
+                    string grubLog = Path.Combine(alLogs, "eqlog_Grubnok_paineel.txt"), thorLog = Path.Combine(alLogs, "eqlog_Thorrak_paineel.txt");
+                    string alFile = Path.Combine(alDir, "aliases.json");
+                    var prof = new CharacterProfile(alFile);
+                    bool emptyIsItself = prof.Main("Grubnok") == "Grubnok" && prof.Names("Grubnok").SequenceEqual(new[] { "Grubnok" }) && !prof.ShouldAsk("Grubnok", "paineel");
+                    bool named = prof.EnsureMain(grubLog) && !prof.EnsureMain(thorLog);
+                    Check("aliases: the first followed log names the main character — the name with the biggest log on that server, even when an alias is being played",
+                        emptyIsItself && named && prof.MainName == "Thorrak" && prof.Server == "paineel"
+                        && CharacterProfile.Candidates(alLogs).Select(c => c.Name + "@" + c.Server).OrderBy(x => x).SequenceEqual(new[] { "Grubnok@paineel", "Morvik@paineel", "Thorrak@paineel", "Thorrak@test" }));
+                    int changes = 0;
+                    prof.Changed += () => changes++;
+                    bool ask = prof.ShouldAsk("Grubnok", "paineel") && !prof.ShouldAsk("Grubnok", "test") && !prof.ShouldAsk("Thorrak", "paineel");
+                    bool added = prof.Add("Grubnok") && !prof.Add("grubnok") && !prof.Add("Thorrak") && !prof.Add("Two Words") && !prof.Add("");
+                    Check("aliases: a listed name reads as the main one — settings key, every name, the other names' logs; an unlisted name stays itself",
+                        ask && added && changes == 1 && !prof.ShouldAsk("Grubnok", "paineel")
+                        && prof.Main("grubnok") == "Thorrak" && prof.Main("Kektik") == "Kektik" && prof.SameCharacter("Grubnok", "Thorrak") && !prof.SameCharacter("Kektik", "Thorrak")
+                        && prof.Names("Grubnok").SequenceEqual(new[] { "Thorrak", "Grubnok" }) && prof.Names("Kektik").SequenceEqual(new[] { "Kektik" })
+                        && prof.OtherLogs(grubLog).SequenceEqual(new[] { thorLog }) && prof.OtherLogs(thorLog).SequenceEqual(new[] { grubLog })
+                        && prof.OtherLogs(Path.Combine(alLogs, "eqlog_Kektik_paineel.txt")).Count == 0);
+                    prof.Decline("Morvik");
+                    var prof2 = new CharacterProfile(alFile);
+                    bool kept = prof2.MainName == "Thorrak" && prof2.Aliases.SequenceEqual(new[] { "Grubnok" }) && prof2.IsDeclined("morvik") && !prof2.ShouldAsk("Morvik", "paineel");
+                    bool back = prof2.Add("Morvik") && !prof2.IsDeclined("Morvik") && prof2.Remove("Morvik") && !prof2.Remove("Morvik") && prof2.ShouldAsk("Morvik", "paineel");
+                    Check("aliases: the list and a 'no, another character' survive a restart — the name is asked about once; listing it by hand lifts the no",
+                        kept && back);
+
+                    // The dumps: /outputfile writes under the name being played — the newest of any name wins.
+                    AFile(alDir, "Thorrak_paineel-Inventory.txt", 10, 5);
+                    AFile(alDir, "Grubnok_paineel-Inventory.txt", 10, 1);
+                    AFile(alDir, "Kektik_paineel-Inventory.txt", 10, 0);
+                    AFile(alDir, "Thorrak_paineel-SHD-Factions.txt", 10, 5);
+                    AFile(alDir, "Grubnok_paineel-PAL-Factions.txt", 10, 1);
+                    AFile(alDir, "Thorrak_paineel-Achievements.txt", 10, 2);
+                    AFile(alDir, "Grubnok_paineel-Achievements.txt", 10, 4);
+                    var before = CharacterProfile.Current;
+                    try
+                    {
+                        CharacterProfile.Current = prof;
+                        bool shared = Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Thorrak", "paineel")) == "Grubnok_paineel-Inventory.txt"
+                            && Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Grubnok", "paineel")) == "Grubnok_paineel-Inventory.txt"
+                            && Path.GetFileName(FactionDumps.FindFactionsFile(alDir, "Thorrak", "paineel")) == "Grubnok_paineel-PAL-Factions.txt"
+                            && Path.GetFileName(FactionDumps.FindAchievementsFile(alDir, "Grubnok", "paineel")) == "Thorrak_paineel-Achievements.txt";
+                        prof.Remove("Grubnok");
+                        bool apart = Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Thorrak", "paineel")) == "Thorrak_paineel-Inventory.txt"
+                            && Path.GetFileName(FactionDumps.FindFactionsFile(alDir, "Thorrak", "paineel")) == "Thorrak_paineel-SHD-Factions.txt";
+                        Check("aliases: the newest inventory, faction and achievements dump of ANY listed name is the character's — and only its own once the alias is taken off",
+                            shared && apart);
+
+                        prof.Add("Grubnok");
+                        var block = new Views.AliasBlock(() => grubLog);
+                        block.Rebuild();
+                        var chips = block.ChipsForTest.ToList();
+                        block.OpenAdd();
+                        var ask2 = new Views.AliasPromptWindow("Morvik", prof.MainName, "eqlog_Morvik_paineel.txt", _ => { });
+                        Check("aliases view: main and alias chips; 'Add a name' offers the folder's other names on the same server only; the question names both",
+                            chips.SequenceEqual(new[] { "Thorrak", "Grubnok" }) && block.OffersForTest.SequenceEqual(new[] { "Morvik" })
+                            && ask2.TitleForTest == "New name: Morvik" && ask2.BodyForTest == "The game is now writing eqlog_Morvik_paineel.txt. Is Morvik the same character as Thorrak?");
+                    }
+                    finally { CharacterProfile.Current = before; }
+                    try { Directory.Delete(alDir, true); } catch { /* temp */ }
+                }
 
                 // Tracking: ★ persists, completion un-tracks.
                 sq.SetCompleted(voice, false);
@@ -6115,18 +6203,22 @@ public partial class App : Application
                 File.WriteAllText(kTargets, "[ { \"name\": \"Open World\", \"targets\": [ \"Lord Nagafen\", \"Trakanon\" ] }, { \"name\": \"My own\", \"targets\": [ \"Some Custom Boss\" ] } ]");
                 var kun = new RaidKills(new ConfigService(), kKills, kTargets);
                 var kv = kun.GetView();
-                Check("raid packs: an existing list gains Kunark and Chardok after its own tiers — a name it already has is not listed twice",
-                    kv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Chardok" })
+                Check("raid packs: an existing list gains Kunark, Chardok and Veeshan's Peak after its own tiers — a name it already has is not listed twice",
+                    kv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Chardok", "Veeshan's Peak" })
+                    && kv[4].Targets.Select(x => x.Name).SequenceEqual(new[] { "Commander Grimsnarl", "Venril`s Left Hand", "Venril Sathir", "Drolvarg Scoundrel", "Phara Dar", "Hoshkar", "Nexona" })
                     && kv[0].Targets.Select(x => x.Name).SequenceEqual(new[] { "Lord Nagafen", "Trakanon" })
                     && kv[2].Targets.Select(x => x.Name).SequenceEqual(new[] { "Faydedar", "Gorenaire", "Talendor", "Severilous", "Drusella Sathir" })
                     && kv[3].Targets.Select(x => x.Name).SequenceEqual(new[] { "Prince Selrach Di`zok", "Overking Bathezid", "Queen Velazul Di`zok" })
-                    && kun.TotalTargets == 11 && File.Exists(Path.Combine(kDir, "raid-targets-packs.json")));
+                    && kun.TotalTargets == 18 && File.Exists(Path.Combine(kDir, "raid-targets-packs.json")));
                 var kAt = new DateTime(2026, 12, 15, 21, 0, 0);
                 kun.ProcessLine("[x] You have entered Skyfire Mountains - Solo 2 (Empowered).", kAt);
                 kun.ProcessLine("[x] Gorenaire has been slain by Thorrak`s warder!", kAt.AddMinutes(4));
                 kun.ProcessLine("[x] You have slain Queen Velazul Di'zok!", kAt.AddMinutes(30));
+                kun.ProcessLine("[x] Venril's Left Hand has been slain by Thorrak!", kAt.AddMinutes(50));
+                kun.ProcessLine("[x] You have slain Phara Dar!", kAt.AddMinutes(70));
                 Check("raid packs: a Kunark dragon records with its difficulty, and a Di`zok matches with either tick",
                     kun.KillsFor("Gorenaire") is [{ D: 2 }] && kun.KillsFor("Queen Velazul Di`zok").Count == 1
+                    && kun.KillsFor("Venril`s Left Hand").Count == 1 && kun.KillsFor("Phara Dar").Count == 1 && kun.IsTarget("Drolvarg Scoundrel")
                     && kun.IsTarget("Trakanon +2") && kun.IsTarget("Prince Selrach Di'zok") && !kun.IsTarget("a sarnak imperial guard"));
                 // The owner takes the royals out again: the next start leaves them out.
                 string edited = File.ReadAllText(kTargets);
@@ -6135,15 +6227,15 @@ public partial class App : Application
                 File.WriteAllText(kTargets, doc.ToJsonString());
                 var kun2 = new RaidKills(new ConfigService(), kKills, kTargets);
                 Check("raid packs: a tier removed after the pack stays removed — the pack is applied once",
-                    kun2.GetView().Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark" }) && kun2.KillsFor("Gorenaire").Count == 1);
+                    kun2.GetView().Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Veeshan's Peak" }) && kun2.KillsFor("Gorenaire").Count == 1);
                 // No file at all: the default list plus the pack.
                 string kFresh = Path.Combine(kDir, "fresh", "raid-targets.json");
                 Directory.CreateDirectory(Path.GetDirectoryName(kFresh)!);
                 var kun3 = new RaidKills(new ConfigService(), Path.Combine(kDir, "fresh", "raid-kills.json"), kFresh);
                 var fv = kun3.GetView();
                 Check("raid packs: a first run writes the classic tiers and Kunark after them, every target with a drawn badge",
-                    fv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "Plane of Fear", "Plane of Hate", "Plane of Sky", "Kunark", "Chardok" })
-                    && fv[4].Targets.Count == 6 && fv[5].Targets.Count == 3
+                    fv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "Plane of Fear", "Plane of Hate", "Plane of Sky", "Kunark", "Chardok", "Veeshan's Peak" })
+                    && fv[4].Targets.Count == 6 && fv[5].Targets.Count == 3 && fv[6].Targets.Count == 7
                     && fv.SelectMany(t => t.Targets).All(x => Views.RaidGlyphs.HasGlyph(x.Name))
                     && Views.RaidGlyphs.For("Overking Bathezid").Glyph is not null && Views.RaidGlyphs.GlyphKeys.Contains("crown"));
 
@@ -6171,11 +6263,12 @@ public partial class App : Application
                 }
 
                 // The ways in (15 Dec): the owner's overview in /loc order, drawn as a strip over the bosses it leads to.
-                Check("raid ways: /loc order becomes /way X Y Z; a classic target and Veeshan's Peak have no chip",
+                Check("raid ways: /loc order becomes /way X Y Z; a classic target has no way in and Veeshan's Peak no chip",
                     RaidKills.EntranceOf("Faydedar") is { Voidling: true, Zone: "Lake of Ill Omen", Note: "under the water", Way: "/way -342 -374 36" }
                     && RaidKills.EntranceOf("Drusella Sathir")!.Way == "/way -1853 485 27" && RaidKills.EntranceOf("Trakanon")!.Way == "/way 110 -1334 -176"
                     && RaidKills.EntranceOf("Queen Velazul Di'zok") is { Voidling: false, Way: "/way 824 -520 -136" }
                     && RaidKills.EntranceOf("Lady Vox") is null && RaidKills.VeeshansPeakEntrance.Way is null
+                    && RaidKills.EntranceOf("Venril's Left Hand") is { Voidling: false, Note: "click the wall", Way: null }
                     && RaidKills.EraOf("Chardok") == "kunark" && RaidKills.EraOf("Plane of Sky") == "classic" && RaidKills.EraOf("My own") == "classic");
                 var rwin = new Views.RaidKillsWindow(kun3) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };
                 rwin.Show();
@@ -6185,13 +6278,14 @@ public partial class App : Application
                     && rwin.SummaryForTest == "0 / 31 this week");
                 rwin.ShowEra("kunark");
                 var kc = rwin.TiersForTest;
-                Check("raid ways: the Kunark tab — one strip per way in (the three Skyfire dragons share theirs), the royals' door, and the Veeshan's Peak card with a wall to click",
-                    kc.Count == 3 && rwin.SummaryForTest == "0 / 9 this week"
+                Check("raid ways: the Kunark tab — one strip per way in (the three Skyfire dragons share theirs), the royals' door, and Veeshan's Peak's seven under one wall to click",
+                    kc.Count == 3 && rwin.SummaryForTest == "0 / 16 this week"
                     && kc[0].Rows.Select(r => r.Way?.Zone ?? "-").SequenceEqual(new[] { "Lake of Ill Omen", "Skyfire Mountains", "-", "-", "Karnor's Castle", "Old Sebilis" })
                     && kc[0].Rows[1].Way is { Tag: "VOIDLING", ChipText: "/way 2889 2714 -76" } && kc[0].Rows[5].Way!.Note == "at Juggs"
                     && kc[1].Rows.Select(r => r.Way?.Tag ?? "-").SequenceEqual(new[] { "NO VOIDLING", "-", "-" }) && kc[1].Rows[0].Way!.Note == "click a door at the castle"
-                    && kc[2] is { Rows.Count: 0, Way: { Tag: "NO VOIDLING", Zone: "Skyfire Mountains", Note: "click the wall", ChipVisibility: Visibility.Collapsed } }
-                    && kc[2].Title.StartsWith("Veeshan's Peak", StringComparison.Ordinal));
+                    && kc[2] is { Rows.Count: 7, Way: null } && kc[2].Rows.Skip(1).All(r => r.Way is null)
+                    && kc[2].Rows[0].Way is { Tag: "NO VOIDLING", Zone: "Skyfire Mountains", Note: "click the wall", ChipVisibility: Visibility.Collapsed }
+                    && kc[2].Rows[3].Name == "Drolvarg Scoundrel" && kc[2].Title.StartsWith("Veeshan's Peak  (0/7)", StringComparison.Ordinal));
                 rwin.MarkCopiedForTest("/way 2889 2714 -76");
                 Check("raid ways: a clicked chip reads copied — that one only",
                     rwin.TiersForTest[0].Rows[1].Way!.ChipText.StartsWith("copied", StringComparison.Ordinal) && rwin.TiersForTest[0].Rows[0].Way!.ChipText == "/way -342 -374 36");
@@ -6202,7 +6296,7 @@ public partial class App : Application
                 string openedOn = rwin2.EraForTest;
                 rwin2.ShowEra(openedOn); // draw now — a second window's Loaded may not have run yet
                 Check("raid ways: once a Kunark target has died the window opens on Kunark",
-                    openedOn == "kunark" && rwin2.SummaryForTest.StartsWith("1 / 9", StringComparison.Ordinal));
+                    openedOn == "kunark" && rwin2.SummaryForTest.StartsWith("1 / 16", StringComparison.Ordinal));
                 rwin2.Close();
                 try { Directory.Delete(kDir, true); } catch { /* temp */ }
             }
@@ -7446,17 +7540,55 @@ public partial class App : Application
             inv.ShowTab(page.Substring("character:".Length));
             mgr = inv;
         }
+        else if (page.Equals("aliasprompt", StringComparison.OrdinalIgnoreCase))
+        {
+            // The one question a new name gets (26 Dec).
+            var ask = new Views.AliasPromptWindow("Grubnok", "Thorrak", "eqlog_Grubnok_paineel.txt", _ => { })
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000,
+            };
+            ask.Show();
+            mgr = ask;
+        }
         else
         {
             var cs = new ConfigService();
             var cfg = cs.LoadSettings();
+            // "General:alias" / "General:alias:open": the Character block on a scratch log folder —
+            // Thorrak with two aliases, Grubnok being followed; ":open" unfolds "Add a name".
+            bool aliasDemo = page.StartsWith("General:alias", StringComparison.OrdinalIgnoreCase);
+            string? demoLog = null;
+            if (aliasDemo)
+            {
+                string aDir = Path.Combine(Path.GetTempPath(), "eql_render_aliases", "Logs");
+                try { if (Directory.Exists(aDir)) Directory.Delete(aDir, true); } catch { /* fresh */ }
+                Directory.CreateDirectory(aDir);
+                void Fake(string file, int kb, DateTime at) { string p = Path.Combine(aDir, file); File.WriteAllText(p, new string(' ', kb * 1000)); File.SetLastWriteTime(p, at); }
+                Fake("eqlog_Thorrak_paineel.txt", 4200, DateTime.Now.AddDays(-2));
+                Fake("eqlog_Grubnok_paineel.txt", 900, DateTime.Now);
+                Fake("eqlog_Morvik_paineel.txt", 1200, new DateTime(2026, 12, 19, 22, 10, 0));
+                Fake("eqlog_Zundar_paineel.txt", 300, new DateTime(2026, 12, 11, 20, 0, 0));
+                Fake("eqlog_Thorrak_test.txt", 100, new DateTime(2026, 11, 2, 20, 0, 0));
+                demoLog = Path.Combine(aDir, "eqlog_Grubnok_paineel.txt");
+                var prof = new CharacterProfile(null);
+                prof.EnsureMain(demoLog);
+                prof.Add("Grubnok");
+                if (!page.EndsWith(":open", StringComparison.OrdinalIgnoreCase)) prof.Add("Morvik");
+                CharacterProfile.Current = prof;
+            }
             var m = new TriggerManagerWindow(cs, cfg, new LogBus(), new AlertService(),
                 new RaidKills(cs), new SpellLibrary(cs), new CombatParser(), _ => { })
             {
                 WindowStartupLocation = WindowStartupLocation.Manual,
                 Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+                LogPath = () => demoLog,
             };
             m.Show();
+            if (aliasDemo)
+            {
+                page = "General";
+                if (m.Aliases is { } ab) { ab.Rebuild(); if (CharacterProfile.Current.Aliases.Count == 1) ab.OpenAdd(); }
+            }
             // "Data:reparse" shows the Data page with the progress card mid-run.
             bool reparseDemo = page.Equals("Data:reparse", StringComparison.OrdinalIgnoreCase);
             m.SelectPage(reparseDemo ? "Data" : page);

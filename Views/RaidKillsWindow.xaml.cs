@@ -212,10 +212,6 @@ public partial class RaidKillsWindow : Window
                     way);
             }).ToList());
         }).ToList();
-        // Veeshan's Peak keeps its place until the boss names are known (owner, 15 Dec: "keep the VP card").
-        if (_era == "kunark" && !view.Any(t => t.Name.Equals(RaidKills.VeeshansPeakTier, StringComparison.OrdinalIgnoreCase)))
-            cards.Add(new TierRow($"{RaidKills.VeeshansPeakTier}  (names to come)", Visibility.Collapsed, new List<KillRow>(),
-                ToVm(RaidKills.VeeshansPeakEntrance)));
         TiersControl.ItemsSource = cards;
     }
 
