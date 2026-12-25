@@ -3803,6 +3803,80 @@ public partial class App : Application
                 }
                 try { File.Delete(qlHelperPath); } catch { /* temp */ }
 
+                // One character, several names (26 Dec): the game's aliases write their own log and
+                // their own dumps. The owner's list makes them one profile.
+                {
+                    string alDir = Path.Combine(Path.GetTempPath(), "eql_selftest_aliases");
+                    try { if (Directory.Exists(alDir)) Directory.Delete(alDir, true); } catch { /* fresh */ }
+                    string alLogs = Path.Combine(alDir, "Logs");
+                    Directory.CreateDirectory(alLogs);
+                    void AFile(string dir, string file, int bytes, int daysAgo) { string p = Path.Combine(dir, file); File.WriteAllText(p, new string('x', bytes)); File.SetLastWriteTime(p, DateTime.Now.AddDays(-daysAgo)); }
+                    AFile(alLogs, "eqlog_Thorrak_paineel.txt", 9000, 3);
+                    AFile(alLogs, "eqlog_Grubnok_paineel.txt", 500, 0);
+                    AFile(alLogs, "eqlog_Morvik_paineel.txt", 700, 7);
+                    AFile(alLogs, "eqlog_Thorrak_test.txt", 20000, 30);
+                    AFile(alLogs, "eqlog_Thorrak_paineel-20260812-203015.txt", 50000, 100); // a merged copy's name: no character
+                    string grubLog = Path.Combine(alLogs, "eqlog_Grubnok_paineel.txt"), thorLog = Path.Combine(alLogs, "eqlog_Thorrak_paineel.txt");
+                    string alFile = Path.Combine(alDir, "aliases.json");
+                    var prof = new CharacterProfile(alFile);
+                    bool emptyIsItself = prof.Main("Grubnok") == "Grubnok" && prof.Names("Grubnok").SequenceEqual(new[] { "Grubnok" }) && !prof.ShouldAsk("Grubnok", "paineel");
+                    bool named = prof.EnsureMain(grubLog) && !prof.EnsureMain(thorLog);
+                    Check("aliases: the first followed log names the main character — the name with the biggest log on that server, even when an alias is being played",
+                        emptyIsItself && named && prof.MainName == "Thorrak" && prof.Server == "paineel"
+                        && CharacterProfile.Candidates(alLogs).Select(c => c.Name + "@" + c.Server).OrderBy(x => x).SequenceEqual(new[] { "Grubnok@paineel", "Morvik@paineel", "Thorrak@paineel", "Thorrak@test" }));
+                    int changes = 0;
+                    prof.Changed += () => changes++;
+                    bool ask = prof.ShouldAsk("Grubnok", "paineel") && !prof.ShouldAsk("Grubnok", "test") && !prof.ShouldAsk("Thorrak", "paineel");
+                    bool added = prof.Add("Grubnok") && !prof.Add("grubnok") && !prof.Add("Thorrak") && !prof.Add("Two Words") && !prof.Add("");
+                    Check("aliases: a listed name reads as the main one — settings key, every name, the other names' logs; an unlisted name stays itself",
+                        ask && added && changes == 1 && !prof.ShouldAsk("Grubnok", "paineel")
+                        && prof.Main("grubnok") == "Thorrak" && prof.Main("Kektik") == "Kektik" && prof.SameCharacter("Grubnok", "Thorrak") && !prof.SameCharacter("Kektik", "Thorrak")
+                        && prof.Names("Grubnok").SequenceEqual(new[] { "Thorrak", "Grubnok" }) && prof.Names("Kektik").SequenceEqual(new[] { "Kektik" })
+                        && prof.OtherLogs(grubLog).SequenceEqual(new[] { thorLog }) && prof.OtherLogs(thorLog).SequenceEqual(new[] { grubLog })
+                        && prof.OtherLogs(Path.Combine(alLogs, "eqlog_Kektik_paineel.txt")).Count == 0);
+                    prof.Decline("Morvik");
+                    var prof2 = new CharacterProfile(alFile);
+                    bool kept = prof2.MainName == "Thorrak" && prof2.Aliases.SequenceEqual(new[] { "Grubnok" }) && prof2.IsDeclined("morvik") && !prof2.ShouldAsk("Morvik", "paineel");
+                    bool back = prof2.Add("Morvik") && !prof2.IsDeclined("Morvik") && prof2.Remove("Morvik") && !prof2.Remove("Morvik") && prof2.ShouldAsk("Morvik", "paineel");
+                    Check("aliases: the list and a 'no, another character' survive a restart — the name is asked about once; listing it by hand lifts the no",
+                        kept && back);
+
+                    // The dumps: /outputfile writes under the name being played — the newest of any name wins.
+                    AFile(alDir, "Thorrak_paineel-Inventory.txt", 10, 5);
+                    AFile(alDir, "Grubnok_paineel-Inventory.txt", 10, 1);
+                    AFile(alDir, "Kektik_paineel-Inventory.txt", 10, 0);
+                    AFile(alDir, "Thorrak_paineel-SHD-Factions.txt", 10, 5);
+                    AFile(alDir, "Grubnok_paineel-PAL-Factions.txt", 10, 1);
+                    AFile(alDir, "Thorrak_paineel-Achievements.txt", 10, 2);
+                    AFile(alDir, "Grubnok_paineel-Achievements.txt", 10, 4);
+                    var before = CharacterProfile.Current;
+                    try
+                    {
+                        CharacterProfile.Current = prof;
+                        bool shared = Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Thorrak", "paineel")) == "Grubnok_paineel-Inventory.txt"
+                            && Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Grubnok", "paineel")) == "Grubnok_paineel-Inventory.txt"
+                            && Path.GetFileName(FactionDumps.FindFactionsFile(alDir, "Thorrak", "paineel")) == "Grubnok_paineel-PAL-Factions.txt"
+                            && Path.GetFileName(FactionDumps.FindAchievementsFile(alDir, "Grubnok", "paineel")) == "Thorrak_paineel-Achievements.txt";
+                        prof.Remove("Grubnok");
+                        bool apart = Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Thorrak", "paineel")) == "Thorrak_paineel-Inventory.txt"
+                            && Path.GetFileName(FactionDumps.FindFactionsFile(alDir, "Thorrak", "paineel")) == "Thorrak_paineel-SHD-Factions.txt";
+                        Check("aliases: the newest inventory, faction and achievements dump of ANY listed name is the character's — and only its own once the alias is taken off",
+                            shared && apart);
+
+                        prof.Add("Grubnok");
+                        var block = new Views.AliasBlock(() => grubLog);
+                        block.Rebuild();
+                        var chips = block.ChipsForTest.ToList();
+                        block.OpenAdd();
+                        var ask2 = new Views.AliasPromptWindow("Morvik", prof.MainName, "eqlog_Morvik_paineel.txt", _ => { });
+                        Check("aliases view: main and alias chips; 'Add a name' offers the folder's other names on the same server only; the question names both",
+                            chips.SequenceEqual(new[] { "Thorrak", "Grubnok" }) && block.OffersForTest.SequenceEqual(new[] { "Morvik" })
+                            && ask2.TitleForTest == "New name: Morvik" && ask2.BodyForTest == "The game is now writing eqlog_Morvik_paineel.txt. Is Morvik the same character as Thorrak?");
+                    }
+                    finally { CharacterProfile.Current = before; }
+                    try { Directory.Delete(alDir, true); } catch { /* temp */ }
+                }
+
                 // Tracking: ★ persists, completion un-tracks.
                 sq.SetCompleted(voice, false);
                 sq.SetTracked(voice, true);
@@ -7466,17 +7540,55 @@ public partial class App : Application
             inv.ShowTab(page.Substring("character:".Length));
             mgr = inv;
         }
+        else if (page.Equals("aliasprompt", StringComparison.OrdinalIgnoreCase))
+        {
+            // The one question a new name gets (26 Dec).
+            var ask = new Views.AliasPromptWindow("Grubnok", "Thorrak", "eqlog_Grubnok_paineel.txt", _ => { })
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000,
+            };
+            ask.Show();
+            mgr = ask;
+        }
         else
         {
             var cs = new ConfigService();
             var cfg = cs.LoadSettings();
+            // "General:alias" / "General:alias:open": the Character block on a scratch log folder —
+            // Thorrak with two aliases, Grubnok being followed; ":open" unfolds "Add a name".
+            bool aliasDemo = page.StartsWith("General:alias", StringComparison.OrdinalIgnoreCase);
+            string? demoLog = null;
+            if (aliasDemo)
+            {
+                string aDir = Path.Combine(Path.GetTempPath(), "eql_render_aliases", "Logs");
+                try { if (Directory.Exists(aDir)) Directory.Delete(aDir, true); } catch { /* fresh */ }
+                Directory.CreateDirectory(aDir);
+                void Fake(string file, int kb, DateTime at) { string p = Path.Combine(aDir, file); File.WriteAllText(p, new string(' ', kb * 1000)); File.SetLastWriteTime(p, at); }
+                Fake("eqlog_Thorrak_paineel.txt", 4200, DateTime.Now.AddDays(-2));
+                Fake("eqlog_Grubnok_paineel.txt", 900, DateTime.Now);
+                Fake("eqlog_Morvik_paineel.txt", 1200, new DateTime(2026, 12, 19, 22, 10, 0));
+                Fake("eqlog_Zundar_paineel.txt", 300, new DateTime(2026, 12, 11, 20, 0, 0));
+                Fake("eqlog_Thorrak_test.txt", 100, new DateTime(2026, 11, 2, 20, 0, 0));
+                demoLog = Path.Combine(aDir, "eqlog_Grubnok_paineel.txt");
+                var prof = new CharacterProfile(null);
+                prof.EnsureMain(demoLog);
+                prof.Add("Grubnok");
+                if (!page.EndsWith(":open", StringComparison.OrdinalIgnoreCase)) prof.Add("Morvik");
+                CharacterProfile.Current = prof;
+            }
             var m = new TriggerManagerWindow(cs, cfg, new LogBus(), new AlertService(),
                 new RaidKills(cs), new SpellLibrary(cs), new CombatParser(), _ => { })
             {
                 WindowStartupLocation = WindowStartupLocation.Manual,
                 Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+                LogPath = () => demoLog,
             };
             m.Show();
+            if (aliasDemo)
+            {
+                page = "General";
+                if (m.Aliases is { } ab) { ab.Rebuild(); if (CharacterProfile.Current.Aliases.Count == 1) ab.OpenAdd(); }
+            }
             // "Data:reparse" shows the Data page with the progress card mid-run.
             bool reparseDemo = page.Equals("Data:reparse", StringComparison.OrdinalIgnoreCase);
             m.SelectPage(reparseDemo ? "Data" : page);

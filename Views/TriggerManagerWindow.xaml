@@ -492,6 +492,10 @@
                                        Text="App-wide basics: startup and the overlay as a whole. The log source, the cursor ring and every panel have their own page in the sidebar."/>
 
                             <Border Style="{StaticResource PageSep}"/>
+                            <!-- One character, several names: the alias chips (AliasBlock, built in code). -->
+                            <StackPanel x:Name="CharacterHost"/>
+
+                            <Border Style="{StaticResource PageSep}"/>
                             <TextBlock Text="Startup" Style="{StaticResource SectionTitle}"/>
                             <TextBlock Style="{StaticResource Hint}"
                                        Text="Launch with Windows so a forgotten start never costs you data. On every start the app automatically catches up today's log lines (loot, kills, fights, seen spells — alerts stay quiet for old lines); tray → 'Catch up from today's log' re-runs it any time."/>

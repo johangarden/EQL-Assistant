@@ -150,7 +150,8 @@ everything else is **GLOBAL**.
   character log), overlay basics.
 - **Data** — everything the app knows is derived from your log: **Reparse
   entire log file** (additive backfill after updates add new log-based
-  features), **Merge in another log file…** (replay a log from a second PC —
+  features — and it replays the logs of every alias you listed under General → Character:
+  one character playing under several names is read as one), **Merge in another log file…** (replay a log from a second PC —
   the file is **copied into the config folder with a timestamp**, listed
   under *Additional log files*, so the merged history survives even if the
   original is deleted), and **Reset data files & rebuild** (wipe the derived

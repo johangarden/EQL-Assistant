@@ -482,7 +482,9 @@ public static class InventoryStore
 
     /// <summary>The freshest matching dump in the EQ install root: the exact
     /// "&lt;Char&gt;_&lt;server&gt;-Inventory.txt" wins, then the classic
-    /// "&lt;Char&gt;-Inventory.txt", then any "*-Inventory.txt" newest first.</summary>
+    /// "&lt;Char&gt;-Inventory.txt", then any "*-Inventory.txt" newest first. A character with
+    /// aliases (<see cref="CharacterProfile"/>) dumps under whichever name is being played: the
+    /// NEWEST dump of any of its names wins — they are the same bags.</summary>
     public static string? FindDumpFile(string eqRoot, string charName, string server)
     {
         if (eqRoot.Length == 0 || !Directory.Exists(eqRoot)) return null;
@@ -493,10 +495,17 @@ public static class InventoryStore
             .ToList();
         if (candidates.Count == 0) return null;
 
-        foreach (string want in PreferredNames(charName, server))
+        var names = CharacterProfile.Current.Names(charName);
+        for (int tier = 0; tier < 2; tier++)
         {
-            var hit = candidates.FirstOrDefault(c =>
-                Path.GetFileName(c.Path).Equals(want, StringComparison.OrdinalIgnoreCase));
+            var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string n in names)
+            {
+                var pref = PreferredNames(n, server).ToList(); // exact first, classic last
+                if (tier == 0 && pref.Count == 2) wanted.Add(pref[0]);
+                if (tier == 1 && pref.Count > 0) wanted.Add(pref[^1]);
+            }
+            var hit = candidates.FirstOrDefault(c => wanted.Contains(Path.GetFileName(c.Path)));
             if (hit.Path is not null) return hit.Path;
         }
         return candidates[0].Path;
