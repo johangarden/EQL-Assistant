@@ -6115,18 +6115,22 @@ public partial class App : Application
                 File.WriteAllText(kTargets, "[ { \"name\": \"Open World\", \"targets\": [ \"Lord Nagafen\", \"Trakanon\" ] }, { \"name\": \"My own\", \"targets\": [ \"Some Custom Boss\" ] } ]");
                 var kun = new RaidKills(new ConfigService(), kKills, kTargets);
                 var kv = kun.GetView();
-                Check("raid packs: an existing list gains Kunark and Chardok after its own tiers — a name it already has is not listed twice",
-                    kv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Chardok" })
+                Check("raid packs: an existing list gains Kunark, Chardok and Veeshan's Peak after its own tiers — a name it already has is not listed twice",
+                    kv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Chardok", "Veeshan's Peak" })
+                    && kv[4].Targets.Select(x => x.Name).SequenceEqual(new[] { "Commander Grimsnarl", "Venril`s Left Hand", "Venril Sathir", "Drolvarg Scoundrel", "Phara Dar", "Hoshkar", "Nexona" })
                     && kv[0].Targets.Select(x => x.Name).SequenceEqual(new[] { "Lord Nagafen", "Trakanon" })
                     && kv[2].Targets.Select(x => x.Name).SequenceEqual(new[] { "Faydedar", "Gorenaire", "Talendor", "Severilous", "Drusella Sathir" })
                     && kv[3].Targets.Select(x => x.Name).SequenceEqual(new[] { "Prince Selrach Di`zok", "Overking Bathezid", "Queen Velazul Di`zok" })
-                    && kun.TotalTargets == 11 && File.Exists(Path.Combine(kDir, "raid-targets-packs.json")));
+                    && kun.TotalTargets == 18 && File.Exists(Path.Combine(kDir, "raid-targets-packs.json")));
                 var kAt = new DateTime(2026, 12, 15, 21, 0, 0);
                 kun.ProcessLine("[x] You have entered Skyfire Mountains - Solo 2 (Empowered).", kAt);
                 kun.ProcessLine("[x] Gorenaire has been slain by Thorrak`s warder!", kAt.AddMinutes(4));
                 kun.ProcessLine("[x] You have slain Queen Velazul Di'zok!", kAt.AddMinutes(30));
+                kun.ProcessLine("[x] Venril's Left Hand has been slain by Thorrak!", kAt.AddMinutes(50));
+                kun.ProcessLine("[x] You have slain Phara Dar!", kAt.AddMinutes(70));
                 Check("raid packs: a Kunark dragon records with its difficulty, and a Di`zok matches with either tick",
                     kun.KillsFor("Gorenaire") is [{ D: 2 }] && kun.KillsFor("Queen Velazul Di`zok").Count == 1
+                    && kun.KillsFor("Venril`s Left Hand").Count == 1 && kun.KillsFor("Phara Dar").Count == 1 && kun.IsTarget("Drolvarg Scoundrel")
                     && kun.IsTarget("Trakanon +2") && kun.IsTarget("Prince Selrach Di'zok") && !kun.IsTarget("a sarnak imperial guard"));
                 // The owner takes the royals out again: the next start leaves them out.
                 string edited = File.ReadAllText(kTargets);
@@ -6135,15 +6139,15 @@ public partial class App : Application
                 File.WriteAllText(kTargets, doc.ToJsonString());
                 var kun2 = new RaidKills(new ConfigService(), kKills, kTargets);
                 Check("raid packs: a tier removed after the pack stays removed — the pack is applied once",
-                    kun2.GetView().Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark" }) && kun2.KillsFor("Gorenaire").Count == 1);
+                    kun2.GetView().Select(t => t.Name).SequenceEqual(new[] { "Open World", "My own", "Kunark", "Veeshan's Peak" }) && kun2.KillsFor("Gorenaire").Count == 1);
                 // No file at all: the default list plus the pack.
                 string kFresh = Path.Combine(kDir, "fresh", "raid-targets.json");
                 Directory.CreateDirectory(Path.GetDirectoryName(kFresh)!);
                 var kun3 = new RaidKills(new ConfigService(), Path.Combine(kDir, "fresh", "raid-kills.json"), kFresh);
                 var fv = kun3.GetView();
                 Check("raid packs: a first run writes the classic tiers and Kunark after them, every target with a drawn badge",
-                    fv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "Plane of Fear", "Plane of Hate", "Plane of Sky", "Kunark", "Chardok" })
-                    && fv[4].Targets.Count == 6 && fv[5].Targets.Count == 3
+                    fv.Select(t => t.Name).SequenceEqual(new[] { "Open World", "Plane of Fear", "Plane of Hate", "Plane of Sky", "Kunark", "Chardok", "Veeshan's Peak" })
+                    && fv[4].Targets.Count == 6 && fv[5].Targets.Count == 3 && fv[6].Targets.Count == 7
                     && fv.SelectMany(t => t.Targets).All(x => Views.RaidGlyphs.HasGlyph(x.Name))
                     && Views.RaidGlyphs.For("Overking Bathezid").Glyph is not null && Views.RaidGlyphs.GlyphKeys.Contains("crown"));
 
@@ -6171,11 +6175,12 @@ public partial class App : Application
                 }
 
                 // The ways in (15 Dec): the owner's overview in /loc order, drawn as a strip over the bosses it leads to.
-                Check("raid ways: /loc order becomes /way X Y Z; a classic target and Veeshan's Peak have no chip",
+                Check("raid ways: /loc order becomes /way X Y Z; a classic target has no way in and Veeshan's Peak no chip",
                     RaidKills.EntranceOf("Faydedar") is { Voidling: true, Zone: "Lake of Ill Omen", Note: "under the water", Way: "/way -342 -374 36" }
                     && RaidKills.EntranceOf("Drusella Sathir")!.Way == "/way -1853 485 27" && RaidKills.EntranceOf("Trakanon")!.Way == "/way 110 -1334 -176"
                     && RaidKills.EntranceOf("Queen Velazul Di'zok") is { Voidling: false, Way: "/way 824 -520 -136" }
                     && RaidKills.EntranceOf("Lady Vox") is null && RaidKills.VeeshansPeakEntrance.Way is null
+                    && RaidKills.EntranceOf("Venril's Left Hand") is { Voidling: false, Note: "click the wall", Way: null }
                     && RaidKills.EraOf("Chardok") == "kunark" && RaidKills.EraOf("Plane of Sky") == "classic" && RaidKills.EraOf("My own") == "classic");
                 var rwin = new Views.RaidKillsWindow(kun3) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };
                 rwin.Show();
@@ -6185,13 +6190,14 @@ public partial class App : Application
                     && rwin.SummaryForTest == "0 / 31 this week");
                 rwin.ShowEra("kunark");
                 var kc = rwin.TiersForTest;
-                Check("raid ways: the Kunark tab — one strip per way in (the three Skyfire dragons share theirs), the royals' door, and the Veeshan's Peak card with a wall to click",
-                    kc.Count == 3 && rwin.SummaryForTest == "0 / 9 this week"
+                Check("raid ways: the Kunark tab — one strip per way in (the three Skyfire dragons share theirs), the royals' door, and Veeshan's Peak's seven under one wall to click",
+                    kc.Count == 3 && rwin.SummaryForTest == "0 / 16 this week"
                     && kc[0].Rows.Select(r => r.Way?.Zone ?? "-").SequenceEqual(new[] { "Lake of Ill Omen", "Skyfire Mountains", "-", "-", "Karnor's Castle", "Old Sebilis" })
                     && kc[0].Rows[1].Way is { Tag: "VOIDLING", ChipText: "/way 2889 2714 -76" } && kc[0].Rows[5].Way!.Note == "at Juggs"
                     && kc[1].Rows.Select(r => r.Way?.Tag ?? "-").SequenceEqual(new[] { "NO VOIDLING", "-", "-" }) && kc[1].Rows[0].Way!.Note == "click a door at the castle"
-                    && kc[2] is { Rows.Count: 0, Way: { Tag: "NO VOIDLING", Zone: "Skyfire Mountains", Note: "click the wall", ChipVisibility: Visibility.Collapsed } }
-                    && kc[2].Title.StartsWith("Veeshan's Peak", StringComparison.Ordinal));
+                    && kc[2] is { Rows.Count: 7, Way: null } && kc[2].Rows.Skip(1).All(r => r.Way is null)
+                    && kc[2].Rows[0].Way is { Tag: "NO VOIDLING", Zone: "Skyfire Mountains", Note: "click the wall", ChipVisibility: Visibility.Collapsed }
+                    && kc[2].Rows[3].Name == "Drolvarg Scoundrel" && kc[2].Title.StartsWith("Veeshan's Peak  (0/7)", StringComparison.Ordinal));
                 rwin.MarkCopiedForTest("/way 2889 2714 -76");
                 Check("raid ways: a clicked chip reads copied — that one only",
                     rwin.TiersForTest[0].Rows[1].Way!.ChipText.StartsWith("copied", StringComparison.Ordinal) && rwin.TiersForTest[0].Rows[0].Way!.ChipText == "/way -342 -374 36");
@@ -6202,7 +6208,7 @@ public partial class App : Application
                 string openedOn = rwin2.EraForTest;
                 rwin2.ShowEra(openedOn); // draw now — a second window's Loaded may not have run yet
                 Check("raid ways: once a Kunark target has died the window opens on Kunark",
-                    openedOn == "kunark" && rwin2.SummaryForTest.StartsWith("1 / 9", StringComparison.Ordinal));
+                    openedOn == "kunark" && rwin2.SummaryForTest.StartsWith("1 / 16", StringComparison.Ordinal));
                 rwin2.Close();
                 try { Directory.Delete(kDir, true); } catch { /* temp */ }
             }

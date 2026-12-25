@@ -408,13 +408,20 @@ public sealed class RaidKills
     /// (Skyfire Mountains), Drusella Sathir (Karnor's Castle), Trakanon (Old Sebilis), and the Chardok
     /// royals, whom the overview does not name — theirs are eqlwiki's page names. None is confirmed by a
     /// death line yet; a kill that prints another spelling gets a <see cref="TargetRenames"/> entry.
-    /// Veeshan's Peak waits: eqlwiki lists two different sets of six.</summary>
+    /// Veeshan's Peak is its own pack (26 Dec): the seven names of the owner's drop listing — eqlwiki's
+    /// zone page had six of them, Drolvarg Scoundrel is new; the old raid list's Silverwing, Xygoz and
+    /// Druushk are not in the zone.</summary>
     private static readonly Pack[] Packs =
     {
         new("kunark", new[]
         {
             new Tier { Name = "Kunark", Targets = { "Faydedar", "Gorenaire", "Talendor", "Severilous", "Drusella Sathir", "Trakanon" } },
             new Tier { Name = "Chardok", Targets = { "Prince Selrach Di`zok", "Overking Bathezid", "Queen Velazul Di`zok" } },
+        }),
+        new("veeshans-peak", new[]
+        {
+            new Tier { Name = VeeshansPeakTier, Targets = { "Commander Grimsnarl", "Venril`s Left Hand", "Venril Sathir",
+                "Drolvarg Scoundrel", "Phara Dar", "Hoshkar", "Nexona" } },
         }),
     };
 
@@ -432,7 +439,7 @@ public sealed class RaidKills
 
     private static readonly Entrance SkyfireVoidling = new(true, "Skyfire Mountains", "", 2714, 2889, -76);
     private static readonly Entrance ChardokDoor = new(false, "Chardok", "click a door at the castle", -520, 824, -136);
-    /// <summary>Veeshan's Peak: no Voidling, no /loc — its card stands in the Kunark tab until the boss names are known.</summary>
+    /// <summary>Veeshan's Peak: no Voidling, no /loc — one strip over its seven bosses.</summary>
     public static readonly Entrance VeeshansPeakEntrance = new(false, "Skyfire Mountains", "click the wall");
     public const string VeeshansPeakTier = "Veeshan's Peak";
 
@@ -447,6 +454,13 @@ public sealed class RaidKills
         ["Prince Selrach Di`zok"] = ChardokDoor,
         ["Overking Bathezid"] = ChardokDoor,
         ["Queen Velazul Di`zok"] = ChardokDoor,
+        ["Commander Grimsnarl"] = VeeshansPeakEntrance,
+        ["Venril`s Left Hand"] = VeeshansPeakEntrance,
+        ["Venril Sathir"] = VeeshansPeakEntrance,
+        ["Drolvarg Scoundrel"] = VeeshansPeakEntrance,
+        ["Phara Dar"] = VeeshansPeakEntrance,
+        ["Hoshkar"] = VeeshansPeakEntrance,
+        ["Nexona"] = VeeshansPeakEntrance,
     };
 
     /// <summary>The way in to a target's raid — null when we know none (every classic target, anything the owner added).</summary>

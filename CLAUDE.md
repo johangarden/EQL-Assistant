@@ -608,10 +608,11 @@ these, so merged cross-machine history survives a reset).
   Drusella Sathir, Trakanon — the owner's overview) and "Chardok" (Prince
   Selrach Di`zok, Overking Bathezid, Queen Velazul Di`zok — eqlwiki's page
   names). NONE confirmed by a death line yet; a different spelling goes in
-  `TargetRenames`. Veeshan's Peak is OUT until the names are known: eqlwiki's
-  zone page says six bosses (Commander Grimsnarl, Venril`s Left Hand, Venril
-  Sathir, Phara Dar, Hoshkar, Nexona), its raid list the old six (Silverwing,
-  Xygoz, Phara Dar, Druushk, Nexona, Hoshkar). Every pack target needs a
+  `TargetRenames`. VEESHAN'S PEAK (26 Dec) is its own pack, "veeshans-peak",
+  tier "Veeshan's Peak": Commander Grimsnarl, Venril`s Left Hand, Venril
+  Sathir, Drolvarg Scoundrel, Phara Dar, Hoshkar, Nexona — the owner's drop
+  listing (eqlwiki's zone page had six of them; its raid list's Silverwing,
+  Xygoz and Druushk are not in the zone). Every pack target needs a
   badge in `RaidGlyphs.ByTarget` (the meter suite checks; `crown` drawn for
   the royals). The raid checks live in the METER suite. ERAS AND WAYS IN
   (15 Dec, mock agreed): the Raid kills window has a Classic and a Kunark
@@ -622,9 +623,8 @@ these, so merged cross-machine history survives a reset).
   strip above each run of targets that share it (the three Skyfire
   dragons): VOIDLING teal / NO VOIDLING amber, zone, note, and a `/way`
   chip — click = clipboard, "copied ✓" for 2.5 s. The overview's numbers
-  are /loc order (Y, X, Z — owner's word), `Stations.Way` swaps. The
-  Veeshan's Peak card (strip only, "click the wall", no chip) is drawn by
-  the window until a tier of that name exists (owner: "keep the VP card").
+  are /loc order (Y, X, Z — owner's word), `Stations.Way` swaps.
+  Veeshan's Peak's seven share one strip ("click the wall", no chip).
   A never-killed row hides its pill column so its name has the room.
   LOOT FOR LATE KILLS: drops are pinned when the loot line is first
   recorded, so a kill a reparse records afterwards (a target added later)

@@ -169,6 +169,15 @@ public static class RaidGlyphs
         ["Prince Selrach Di`zok"] = ("crown", "#FFB74D"),
         ["Overking Bathezid"] = ("crown", "#FFD54F"),
         ["Queen Velazul Di`zok"] = ("crown", "#F48FB1"),
+
+        // Veeshan's Peak (26 Dec)
+        ["Commander Grimsnarl"] = ("claw", "#A1887F"),     // drolvarg
+        ["Venril`s Left Hand"] = ("spirit", "#B39DDB"),
+        ["Venril Sathir"] = ("skull", "#9575CD"),          // the lich king
+        ["Drolvarg Scoundrel"] = ("claw", "#BCAAA4"),
+        ["Phara Dar"] = ("dragon", "#F48FB1"),             // magic
+        ["Hoshkar"] = ("dragon", "#AED581"),               // disease
+        ["Nexona"] = ("dragon", "#FF7043"),                // fire
     };
 
     // Monogram fallback palette (stable pick by name hash).

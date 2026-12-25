@@ -368,7 +368,7 @@ further.
 Both open from the Fight History window (and raid kills from the tray):
 
 - **Raid kills** — a tiered target list (Open World, Fear, Hate, Sky, and
-  Kunark's dragons, Drusella Sathir and the Chardok royals — edit
+  Kunark's dragons, Drusella Sathir, the Chardok royals and Veeshan's Peak — edit
   `raid-targets.json` to taste) on a Classic and a Kunark tab. The Kunark tab
   shows the way in above the bosses it leads to: the Voidling's zone (or the
   door to click) and a `/way` chip that copies itself for pasting in game.
