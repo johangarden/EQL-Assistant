@@ -3787,6 +3787,20 @@ public partial class App : Application
                 qlh.ProcessLine("[Sun Sep 13 22:51:00 2026] You successfully destroyed 3 Bone Chips.");
                 Check("quest droppers: the drop and the destroy of a wanted item shout once each, junk stays quiet",
                     shouts.SequenceEqual(new[] { "loot:Glowing Sword Hilt:zimels-blades:8", "gone:Glowing Sword Hilt:zimels-blades" }));
+                // A finished quest is quiet (26 Dec): the rogue's epic has optional loot steps nothing ever
+                // marks — their drops shouted on after the epic was done.
+                {
+                    var rog = qlh.Quests.First(q => q.Key == "epic-rog");
+                    shouts.Clear();
+                    qlh.ProcessLine("[Sun Sep 13 23:00:00 2026] --You have looted a Robe of the Kedge from Phinigel Autropos's corpse.--");
+                    bool before = shouts.Count == 1 && shouts[0].StartsWith("loot:Robe of the Kedge:epic-rog:", StringComparison.Ordinal);
+                    qlh.Tick(rog, rog.Steps.Last(x => !x.Optional));
+                    shouts.Clear();
+                    qlh.ProcessLine("[Sun Sep 13 23:10:00 2026] --You have looted a Robe of the Kedge from Phinigel Autropos's corpse.--");
+                    qlh.ProcessLine("[Sun Sep 13 23:11:00 2026] You successfully destroyed 1 Robe of the Kedge.");
+                    Check("quest droppers: a finished quest's items stay quiet — its optional steps no longer shout on a drop or a destroy",
+                        before && qlh.IsComplete(rog) && shouts.Count == 0 && qlh.StepWanting("Robe of the Kedge") is null);
+                }
                 try { File.Delete(qlHelperPath); } catch { /* temp */ }
 
                 // Tracking: ★ persists, completion un-tracks.

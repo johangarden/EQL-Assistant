@@ -213,11 +213,15 @@ public sealed class QuestLines
     /// <summary>You destroyed an item an unfinished step still wants.</summary>
     public event Action<Quest, Step, string>? ItemDestroyed;
 
-    /// <summary>The first unfinished step wanting this item as loot or hand-in.</summary>
+    /// <summary>The first unfinished step wanting this item as loot or hand-in. A FINISHED quest wants
+    /// nothing: its optional steps are never marked (nobody can know they were done), and their items
+    /// kept shouting "Keep it!" after the epic was in hand (owner, 26 Dec).</summary>
     public (Quest Quest, Step Step, int Index)? StepWanting(string item)
     {
         string key = Key(item);
         foreach (var q in _quests)
+        {
+            if (IsComplete(q)) continue;
             for (int i = 0; i < q.Steps.Count; i++)
             {
                 var s = q.Steps[i];
@@ -225,6 +229,7 @@ public sealed class QuestLines
                 if (s.Loot.Any(l => Key(l) == key) || s.Handin.Any(h => Key(h.Name) == key))
                     return (q, s, i);
             }
+        }
         return null;
     }
 
