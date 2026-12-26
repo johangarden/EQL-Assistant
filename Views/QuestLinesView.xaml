@@ -10,6 +10,8 @@
                 BorderThickness="1" CornerRadius="6" Padding="11,7,11,8" Margin="0,0,0,10">
             <TextBlock x:Name="NoticeText" Foreground="#FFB74D" FontSize="11.5" TextWrapping="Wrap"/>
         </Border>
+        <!-- The Plane of Sky's class badges on every pack (owner, 26 Dec): ring = progress, click = that class. -->
+        <WrapPanel x:Name="BadgeHost" DockPanel.Dock="Top" Margin="0,0,0,6"/>
         <DockPanel x:Name="PillRow" DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel x:Name="ShowRow" DockPanel.Dock="Right" Orientation="Horizontal"/>
             <StackPanel x:Name="Pills" Orientation="Horizontal"/>

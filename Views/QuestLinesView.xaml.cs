@@ -71,6 +71,7 @@ public partial class QuestLinesView : UserControl
             _pack = value;
             _selected = null;
             _lens = QuestLines.IsClassPack(value) ? "mine" : "all";
+            _class = "";
             _othersOpen = false;
             _partFlips.Clear();
         }
@@ -96,6 +97,111 @@ public partial class QuestLinesView : UserControl
     public string? SelectedKey => _selected;
     public void Select(string key) { _selected = key; Refresh(); }
 
+    // ---------------------------------------------------------------- class badges
+    // The Plane of Sky's overview header on every quest pack (owner, 26 Dec: "i want the overview header"):
+    // ALL · the finished classes · the rest, most complete first. A class pack (epics, Cabilis) has one
+    // quest per class, so its ring fills with that quest's STEPS; Notable quests counts quest LINES. Only
+    // classes the pack has a quest for get a badge. A click shows that class alone; ALL shows everything
+    // and takes the place of the old "All" pill.
+    private string _class = "";     // the picked badge; "" = none (the lens decides)
+    private static readonly Brush BadgeTrack = Freeze("#2A3347"), BadgeLabel = Freeze("#7F93AD"), BadgeDone = Freeze("#81C784"), BadgeDoneInk = Freeze("#0B1A10");
+
+    /// <summary>Selftest: "ALL 1/16", "SHD DONE", "SHM 11/27 mine", … in the order drawn; a picked one ends " *".</summary>
+    internal List<string> BadgeLinesForTest { get; } = new();
+    internal void ClickBadgeForTest(string abbr) => PickBadge(abbr);
+
+    private void PickBadge(string abbr)
+    {
+        _class = abbr;
+        _lens = "all";
+        _othersOpen = false;
+        if (abbr.Length > 0 && _lines is not null && QuestLines.IsClassPack(_pack)
+            && PackQuests().FirstOrDefault(q => q.Classes.Contains(abbr, StringComparer.OrdinalIgnoreCase)) is { } own)
+            _selected = own.Key;
+        Refresh();
+    }
+
+    private bool OfClass(QuestLines.Quest q, string abbr) =>
+        q.Classes.Contains(abbr, StringComparer.OrdinalIgnoreCase) || (q.Classes.Count == 0 && !QuestLines.IsClassPack(_pack));
+
+    private void BuildBadges(IReadOnlyList<QuestLines.Quest> all, HashSet<string> mine)
+    {
+        BadgeHost.Children.Clear();
+        BadgeLinesForTest.Clear();
+        bool steps = QuestLines.IsClassPack(_pack);
+        (int Done, int Total) Tally(string abbr)
+        {
+            var qs = all.Where(q => q.Classes.Contains(abbr, StringComparer.OrdinalIgnoreCase)).ToList();
+            return steps ? (qs.Sum(_lines!.DoneCount), qs.Sum(_lines.RequiredCount)) : (qs.Count(_lines!.IsComplete), qs.Count);
+        }
+        var have = SkyWindow.ClassBadges.Where(b => Tally(b.Abbr).Total > 0).ToList();
+        BadgeHost.Visibility = have.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (have.Count == 0) return;
+        if (_class.Length > 0 && have.All(b => !b.Abbr.Equals(_class, StringComparison.OrdinalIgnoreCase))) _class = "";
+
+        void Add(string name, string abbr, string hex, int done, int total, bool sep, string cap)
+        {
+            var tint = (Color)ColorConverter.ConvertFromString(hex);
+            var tintB = new SolidColorBrush(tint); tintB.Freeze();
+            bool complete = total > 0 && done == total, all_ = abbr.Length == 0;
+            bool selected = all_ ? _class.Length == 0 && _lens == "all" : _class.Equals(abbr, StringComparison.OrdinalIgnoreCase);
+            bool me = !all_ && mine.Contains(abbr);
+            Brush Soft(byte a) { var b = new SolidColorBrush(Color.FromArgb(a, tint.R, tint.G, tint.B)); b.Freeze(); return b; }
+            var ink = complete ? BadgeDoneInk : selected ? Brushes.White : Soft(0xD8);
+
+            var ring = new Grid { Width = 38, Height = 38, HorizontalAlignment = HorizontalAlignment.Center };
+            ring.Children.Add(new Ellipse { Stroke = BadgeTrack, StrokeThickness = 3 });
+            if (complete) ring.Children.Add(new Ellipse { Fill = tintB, Margin = new Thickness(1.5) });
+            if (SkyWindow.BuildArc(done, total) is { } arc)
+                ring.Children.Add(new Path { Data = arc, Stroke = tintB, StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
+            if (!all_ && ClassGlyphs.For(name) is { } glyph)
+                ring.Children.Add(new Path { Data = glyph, Fill = ink, Width = 20, Height = 20, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+            else
+                ring.Children.Add(new TextBlock { Text = all_ ? "ALL" : abbr, Foreground = ink, FontSize = 10.5, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+            if (complete)
+                ring.Children.Add(new Border
+                {
+                    Width = 15, Height = 15, CornerRadius = new CornerRadius(7.5), Background = BadgeDone, BorderBrush = WinBg, BorderThickness = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -3, -4, 0),
+                    Child = new TextBlock { Text = "✓", Foreground = BadgeDoneInk, FontSize = 8, FontWeight = FontWeights.ExtraBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -1, 0, 0) },
+                });
+
+            string count = complete ? "DONE" : $"{done}/{total}";
+            var col = new StackPanel { Width = 46 };
+            col.Children.Add(new TextBlock { Text = all_ ? "" : abbr, Foreground = complete ? BadgeDone : BadgeLabel, FontSize = 9.5, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 2) });
+            col.Children.Add(ring);
+            col.Children.Add(new TextBlock { Text = count, Foreground = complete ? BadgeDone : BadgeLabel, FontSize = 9.5, FontWeight = complete ? FontWeights.Bold : FontWeights.Normal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) });
+            col.Children.Add(new Ellipse { Width = 5, Height = 5, Fill = Cyan, Margin = new Thickness(0, 2, 0, 0), Visibility = me ? Visibility.Visible : Visibility.Hidden, ToolTip = "One of your classes (from /who)" });
+
+            string what = steps ? "steps" : "quest lines";
+            var badge = new Border
+            {
+                CornerRadius = new CornerRadius(8), Padding = new Thickness(5, 4, 5, 4), Margin = new Thickness(0, 0, 3, 3), Cursor = Cursors.Hand, Child = col,
+                Background = selected ? Soft(0x50) : Brushes.Transparent,
+                ToolTip = all_ ? $"Everything — {done} of {total} {(steps ? "quests" : "quest lines")} complete" : $"{name} — {done} of {total} {what} done · click to show this class alone",
+            };
+            string pick = abbr;
+            badge.MouseLeftButtonUp += (_, _) => PickBadge(pick);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            if (sep) row.Children.Add(new Border { Width = 1, Background = Line, Margin = new Thickness(2, 12, 5, 12) });
+            row.Children.Add(badge);
+            if (cap.Length > 0)
+                row.Children.Add(new TextBlock { Text = cap, Foreground = BadgeDone, FontSize = 9, Opacity = 0.85, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 2, 0), LayoutTransform = new RotateTransform(-90) });
+            BadgeHost.Children.Add(row);
+            BadgeLinesForTest.Add($"{(all_ ? "ALL" : abbr)} {count}{(me ? " mine" : "")}{(selected ? " *" : "")}");
+        }
+
+        Add("", "", "#FFC12E", all.Count(_lines!.IsComplete), all.Count, false, "");
+        var ranked = SkyWindow.RankClasses(have, b => Tally(b.Abbr));
+        int doneClasses = ranked.Count(b => Tally(b.Abbr) is var t && t.Done == t.Total);
+        for (int k = 0; k < ranked.Count; k++)
+        {
+            var (name, abbr, hex) = ranked[k];
+            var (d, n) = Tally(abbr);
+            Add(name, abbr, hex, d, n, k == 0 || (doneClasses > 0 && k == doneClasses), doneClasses > 0 && k == doneClasses - 1 ? $"{doneClasses} done" : "");
+        }
+    }
+
     // ---------------------------------------------------------------- pills
 
     private void BuildPills()
@@ -103,7 +209,6 @@ public partial class QuestLinesView : UserControl
         Pills.Children.Clear();
         foreach (var (id, label, tip) in new[]
         {
-            ("all", QuestLines.IsClassPack(_pack) && _lines is not null ? $"All {PackQuests().Count}" : "All", "Every quest line in the pack"),
             ("mine", "Fits my combo", "Lines a class in your /who combo can do (any-class lines always fit)"),
             ("tracked", "★ Tracked", "Lines you starred"),
         })
@@ -111,7 +216,7 @@ public partial class QuestLinesView : UserControl
             var pill = Chip(label, id);
             pill.ToolTip = tip;
             pill.Padding = new Thickness(10, 2, 10, 3);
-            pill.MouseLeftButtonDown += (_, _) => { _lens = id; Refresh(); };
+            pill.MouseLeftButtonDown += (_, _) => { _lens = _lens == id ? "all" : id; _class = ""; Refresh(); }; // a second click = back to ALL
             Pills.Children.Add(pill);
         }
         ShowRow.Children.Clear();
@@ -160,7 +265,8 @@ public partial class QuestLinesView : UserControl
         string notice = _lines.NoticeOf(_pack);
         NoticeText.Text = notice;
         NoticeBox.Visibility = notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        var quests = all.Where(q => _lens switch
+        BuildBadges(all, mine);
+        var quests = all.Where(q => _class.Length > 0 ? OfClass(q, _class) : _lens switch
         {
             "mine" => Fits(q, mine),
             "tracked" => _lines.IsTracked(q),
@@ -780,7 +886,7 @@ public partial class QuestLinesView : UserControl
     internal IEnumerable<string> ListTextsForTest => ListHost.Children.OfType<FrameworkElement>().SelectMany(TextsOf);
     internal IEnumerable<string> DetailTextsForTest => DetailHost.Children.OfType<FrameworkElement>().SelectMany(TextsOf);
     internal string NoticeForTest => NoticeBox.Visibility == Visibility.Visible ? NoticeText.Text : "";
-    internal void SetLensForTest(string lens) { _lens = lens; Refresh(); }
+    internal void SetLensForTest(string lens) { _lens = lens; _class = ""; Refresh(); }
     internal void FlipPartForTest(string questKey, string part) { if (!_partFlips.Add(questKey + "|" + part)) _partFlips.Remove(questKey + "|" + part); Refresh(); }
     private static IEnumerable<string> TextsOf(DependencyObject root)
     {

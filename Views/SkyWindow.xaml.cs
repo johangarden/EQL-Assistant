@@ -102,7 +102,7 @@ public partial class SkyWindow : Window
 
     // The 16 Sky test classes, each with a fixed badge tint (decoration — the
     // abbreviation is the identifier; tooltips carry the full name).
-    private static readonly (string Name, string Abbr, string Hex)[] ClassBadges =
+    internal static readonly (string Name, string Abbr, string Hex)[] ClassBadges =
     {
         ("Warrior", "WAR", "#C97C5D"), ("Cleric", "CLR", "#EFE3B0"),
         ("Paladin", "PAL", "#EFA9C4"), ("Ranger", "RNG", "#6FBF73"),
@@ -289,7 +289,7 @@ public partial class SkyWindow : Window
 
     /// <summary>A completion arc: from 12 o'clock, clockwise, done/total of the
     /// ring (radius 17 in the badge's 38px box). Full = the whole circle.</summary>
-    private static Geometry? BuildArc(int done, int total)
+    internal static Geometry? BuildArc(int done, int total)
     {
         if (done <= 0 || total <= 0) return null;
         const double cx = 19, cy = 19, r = 17;

@@ -3343,6 +3343,38 @@ public partial class App : Application
                     Check("epics view: a click opens a folded part (the combine card and its MAKES chip); the All lens shows the third epic as a card",
                         epicView.DetailTextsForTest.Contains("Combine the Heart of Kyrenna in the Soulcase") && epicView.DetailTextsForTest.Contains("MAKES")
                         && allTexts.Contains("Enchanter Epic") && !allTexts.Any(t => t.Contains("other class", StringComparison.Ordinal)));
+                    // The Plane of Sky's badge header on every pack (owner, 26 Dec).
+                    {
+                        var all16 = epicView.BadgeLinesForTest.ToList();
+                        epicView.ClickBadgeForTest("ENC");
+                        var encList = epicView.ListTextsForTest.ToList();
+                        var encBadges = epicView.BadgeLinesForTest.ToList();
+                        string encKey = epicView.SelectedKey ?? "";
+                        epicView.ClickBadgeForTest("");
+                        var backList = epicView.ListTextsForTest.ToList();
+                        epicView.SetLensForTest("mine");
+                        var mineBadges = epicView.BadgeLinesForTest.ToList();
+                        skyE.ShowPack("cabilis");
+                        var cabBadges = epicView.BadgeLinesForTest.ToList();
+                        skyE.ShowPack("lines");
+                        var lineBadges = epicView.BadgeLinesForTest.ToList();
+                        epicView.ClickBadgeForTest("PAL");
+                        var palList = epicView.ListTextsForTest.ToList();
+                        epicView.ClickBadgeForTest("");
+                        skyE.ShowPack("epics");
+                        Check($"quest badges: every pack opens with the class badges — epics 16 counted in steps ({string.Join(" · ", all16.Take(3))}), Cabilis its six, Notable quests the classes with a line ({string.Join(" · ", lineBadges)}); a click shows that class alone and selects its epic, ALL brings everything back, a lens pill lets the badge go",
+                            all16.Count == 17 && all16[0].StartsWith("ALL ", StringComparison.Ordinal) && all16[0].EndsWith("/16 *", StringComparison.Ordinal)
+                            && all16.Count(l => l.Contains(" mine", StringComparison.Ordinal)) >= 2
+                            && all16.Skip(1).All(l => l.Contains('/') || l.Contains("DONE", StringComparison.Ordinal))
+                            && encList.Contains("Enchanter Epic") && !encList.Contains("Shaman Epic") && !encList.Contains("Shadow Knight Epic") && encKey == "epic-enc"
+                            && encBadges.Count(l => l.EndsWith(" *", StringComparison.Ordinal)) == 1 && encBadges.Single(l => l.EndsWith(" *", StringComparison.Ordinal)).StartsWith("ENC ", StringComparison.Ordinal)
+                            && backList.Contains("Shaman Epic") && backList.Contains("Enchanter Epic")
+                            && mineBadges.All(l => !l.EndsWith(" *", StringComparison.Ordinal))
+                            && cabBadges.Count == 7 && cabBadges[0].StartsWith("ALL 0/6", StringComparison.Ordinal) && cabBadges.Skip(1).Select(l => l.Split(' ')[0]).OrderBy(x => x).SequenceEqual(new[] { "BST", "MNK", "NEC", "SHD", "SHM", "WAR" })
+                            && lineBadges.Count == 3 && lineBadges[0].StartsWith("ALL ", StringComparison.Ordinal) && lineBadges[0].Contains("/3", StringComparison.Ordinal)
+                            && lineBadges.Skip(1).Select(l => l.Split(' ')[0]).OrderBy(x => x).SequenceEqual(new[] { "PAL", "SHD" }) && lineBadges.Any(l => l.StartsWith("PAL ", StringComparison.Ordinal) && l.Contains("/2", StringComparison.Ordinal))
+                            && palList.Count > 0 && !palList.Contains("Shadow Knight Epic"));
+                    }
                     skyE.ShowPack("lines");
                     Check("epics view: the Notable quests tab still shows its three lines and no notice",
                         epicView.Pack == "" && epicView.NoticeForTest == "" && epicView.ListTextsForTest.Contains("Zimel's Blades") && !epicView.ListTextsForTest.Contains("Shadow Knight Epic"));
