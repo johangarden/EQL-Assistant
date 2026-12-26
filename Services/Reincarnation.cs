@@ -61,6 +61,13 @@ public sealed class Reincarnation
         public DateTime At { get; set; }
     }
 
+    /// <summary>One loadout row: its race and three class slots ("" = left to the plan).</summary>
+    public sealed class Loadout
+    {
+        public string Race { get; set; } = "";
+        public List<string> Slots { get; set; } = new();
+    }
+
     /// <summary>One character's plan inputs: what is done, what came before tracking, what matters.</summary>
     public sealed class State
     {
@@ -72,6 +79,9 @@ public sealed class Reincarnation
         /// "gear management and skill / spell knowledge is better doing 3 runs of the same trio in a row"),
         /// "wide" = every row once, then around again.</summary>
         public string Walk { get; set; } = "deep";
+        /// <summary>The sixteen loadout rows, most important first (27 Dec: "rows for the races as well") — a
+        /// race and three class slots each, "" = the plan picks. The two orders above follow them.</summary>
+        public List<Loadout> Loadouts { get; set; } = new();
         public List<DoneRun> Done { get; set; } = new();
         /// <summary>Finished reincarnations from before the tracking began, by class or race code.</summary>
         public Dictionary<string, int> Base { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -375,6 +385,7 @@ public sealed class Reincarnation
         s.ClassOrder = Whole(s.ClassOrder, Classes, whoClasses);
         s.RaceOrder = Whole(s.RaceOrder, Races, unlockedFirst);
         if (s.Walk is not ("deep" or "wide")) s.Walk = "deep";
+        EnsureLoadouts(s);
         return s;
     }
 
@@ -432,59 +443,123 @@ public sealed class Reincarnation
         order.InsertRange(0, lead);
     }
 
-    // ---- the loadout rows (26 Dec, mock agreed) ---------------------------------------------
-    // The two priority lists ARE the rows: row r is classes 3r … 3r+2 of the class order plus race r of
-    // the race order. Sixteen classes fill five rows and leave one for the sixth; the last ten rows are a
-    // race alone. Nothing new is stored — a chip swap or a row move edits the two lists.
+    // ---- the loadout rows (26 Dec; sixteen of them since 27 Dec, mock agreed) ----------------
+    // One row per race, most important first: the race and three class slots. A slot is the owner's
+    // (a class) or open ("" — the plan fills it with the class that will have been used least). A class
+    // may stand in several rows — three rows give it its nine runs. A file from before the rows gets
+    // them from its two orders: five trios, the sixteenth class, ten rows left open.
 
-    /// <summary>Rows that carry classes of their own: five trios and the sixteenth class.</summary>
-    public const int ClassRows = 6;
-
-    public sealed record LoadoutRow(int Index, IReadOnlyList<string> Classes, string Race);
+    public sealed record LoadoutRow(int Index, IReadOnlyList<string> Slots, string Race);
 
     private static List<string> WholeOrder(List<string>? have, string[] all) =>
         (have ?? new()).Where(x => all.Contains(x, StringComparer.OrdinalIgnoreCase)).Select(x => x.ToUpperInvariant())
             .Concat(all).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
+    /// <summary>Make the rows whole (sixteen, every race once, three slots, no class twice in a row) —
+    /// rebuilt from the two orders when they are not — and let the orders follow them.</summary>
+    internal static void EnsureLoadouts(State s)
+    {
+        var have = s.Loadouts ?? new();
+        bool ok = have.Count == Races.Length && have.All(l => l is not null)
+            && have.Select(l => (l.Race ?? "").ToUpperInvariant()).Distinct().Count() == Races.Length
+            && have.All(l => Races.Contains((l.Race ?? "").ToUpperInvariant()));
+        if (!ok)
+        {
+            var classes = WholeOrder(s.ClassOrder, Classes);
+            have = WholeOrder(s.RaceOrder, Races).Select((race, r) => new Loadout { Race = race, Slots = classes.Skip(3 * r).Take(3).ToList() }).ToList();
+        }
+        foreach (var l in have)
+        {
+            l.Race = l.Race.ToUpperInvariant();
+            var slots = new List<string>();
+            for (int k = 0; k < 3; k++)
+            {
+                string c = k < (l.Slots?.Count ?? 0) ? (l.Slots![k] ?? "").ToUpperInvariant() : "";
+                slots.Add(Classes.Contains(c) && !slots.Contains(c) ? c : "");
+            }
+            l.Slots = slots;
+        }
+        s.Loadouts = have;
+        // the orders follow: the races as the rows have them; the classes as they first stand in a row, then the rest
+        s.RaceOrder = have.Select(l => l.Race).ToList();
+        s.ClassOrder = have.SelectMany(l => l.Slots).Where(c => c.Length > 0).Concat(WholeOrder(s.ClassOrder, Classes)).Distinct().ToList();
+    }
+
     /// <summary>The sixteen rows, most important first.</summary>
     public static IReadOnlyList<LoadoutRow> Rows(State s)
     {
-        var classes = WholeOrder(s.ClassOrder, Classes);
-        var races = WholeOrder(s.RaceOrder, Races);
-        return races.Select((race, r) => new LoadoutRow(r, classes.Skip(3 * r).Take(3).ToList(), race)).ToList();
+        EnsureLoadouts(s);
+        return s.Loadouts.Select((l, i) => new LoadoutRow(i, l.Slots.ToList(), l.Race)).ToList();
     }
 
-    /// <summary>Two chips trade places (a drop of one on the other).</summary>
-    public static bool Swap(List<string> order, string a, string b)
+    /// <summary>Two rows trade races; their classes stay where they are.</summary>
+    public static bool SwapRaces(State s, string a, string b)
     {
-        int i = order.FindIndex(x => x.Equals(a, StringComparison.OrdinalIgnoreCase)), j = order.FindIndex(x => x.Equals(b, StringComparison.OrdinalIgnoreCase));
-        if (i < 0 || j < 0 || i == j) return false;
-        (order[i], order[j]) = (order[j], order[i]);
+        EnsureLoadouts(s);
+        var x = s.Loadouts.FirstOrDefault(l => l.Race.Equals(a, StringComparison.OrdinalIgnoreCase));
+        var y = s.Loadouts.FirstOrDefault(l => l.Race.Equals(b, StringComparison.OrdinalIgnoreCase));
+        if (x is null || y is null || ReferenceEquals(x, y)) return false;
+        (x.Race, y.Race) = (y.Race, x.Race);
+        EnsureLoadouts(s);
         return true;
     }
 
-    /// <summary>A whole row — its trio and its race — moves to another place among the five full rows
-    /// (the sixth holds one class and stays last, or the trios would break apart).</summary>
+    /// <summary>A whole row — its classes and its race — takes another row's place.</summary>
     public static bool MoveRow(State s, int from, int to)
     {
-        int full = s.ClassOrder.Count / 3;
-        if (from == to || from < 0 || to < 0 || from >= full || to >= full || s.RaceOrder.Count <= Math.Max(from, to)) return false;
-        var blocks = Enumerable.Range(0, full).Select(i => s.ClassOrder.Skip(3 * i).Take(3).ToList()).ToList();
-        var rest = s.ClassOrder.Skip(3 * full).ToList();
-        var block = blocks[from];
-        blocks.RemoveAt(from);
-        blocks.Insert(to, block);
-        s.ClassOrder.Clear();
-        s.ClassOrder.AddRange(blocks.SelectMany(x => x).Concat(rest));
-        Move(s.RaceOrder, s.RaceOrder[from], to);
+        EnsureLoadouts(s);
+        if (from == to || from < 0 || to < 0 || from >= s.Loadouts.Count || to >= s.Loadouts.Count) return false;
+        var row = s.Loadouts[from];
+        s.Loadouts.RemoveAt(from);
+        s.Loadouts.Insert(to, row);
+        EnsureLoadouts(s);
+        return true;
+    }
+
+    /// <summary>A slot gets a class, or goes back to the plan (""). A class the row already holds
+    /// trades places with the slot instead — a row never has a class twice.</summary>
+    public static bool SetSlot(State s, int row, int slot, string cls)
+    {
+        EnsureLoadouts(s);
+        if (row < 0 || row >= s.Loadouts.Count || slot is < 0 or > 2) return false;
+        cls = (cls ?? "").ToUpperInvariant();
+        if (cls.Length > 0 && !Classes.Contains(cls)) return false;
+        var slots = s.Loadouts[row].Slots;
+        if (slots[slot] == cls) return false;
+        int other = cls.Length > 0 ? slots.IndexOf(cls) : -1;
+        if (other >= 0) slots[other] = slots[slot];
+        slots[slot] = cls;
+        EnsureLoadouts(s);
+        return true;
+    }
+
+    /// <summary>A class chip dropped on a slot: on an open slot it is COPIED there (it stays in its own
+    /// row too), on a filled one the two trade places, within a row they trade places. Refused when a
+    /// row would hold a class twice.</summary>
+    public static bool DropClass(State s, int fromRow, int fromSlot, int toRow, int toSlot)
+    {
+        EnsureLoadouts(s);
+        bool In(int r, int k) => r >= 0 && r < s.Loadouts.Count && k is >= 0 and <= 2;
+        if (!In(fromRow, fromSlot) || !In(toRow, toSlot) || (fromRow == toRow && fromSlot == toSlot)) return false;
+        var a = s.Loadouts[fromRow].Slots; var b = s.Loadouts[toRow].Slots;
+        string src = a[fromSlot], dst = b[toSlot];
+        if (src.Length == 0) return false;
+        if (fromRow == toRow) { (a[fromSlot], a[toSlot]) = (dst, src); }
+        else
+        {
+            if (b.Contains(src)) return false;
+            if (dst.Length == 0) b[toSlot] = src;
+            else { if (a.Contains(dst)) return false; a[fromSlot] = dst; b[toSlot] = src; }
+        }
+        EnsureLoadouts(s);
         return true;
     }
 
     /// <summary>The whole road: the ticked runs as they were, then the ROWS walked in the owner's order —
     /// deep (a row until its race has three ranks, the same trio every time) or wide (every row once, three
-    /// times around). A slot the row leaves open — the sixth row's two, a race-only row's three — takes
-    /// the class that will have been used least (its uses so far plus what its own row still owes it), the
-    /// owner's order breaking ties; deep keeps that pick for the row's three runs. The order cannot lower the bill (144 class
+    /// times around). A slot the row leaves open takes the class that will have been used least (its uses
+    /// so far plus what the rows it stands in still owe it), the owner's order breaking ties; deep keeps
+    /// that pick for the row's three runs. A run's classes are in SLOT order. The order cannot lower the bill (144 class
     /// slots over 16 classes is nine each either way); it says what comes early. A locked race keeps its
     /// place and is flagged.</summary>
     public static Plan Build(State s, IReadOnlySet<string>? lockedRaces = null)
@@ -533,22 +608,27 @@ public sealed class Reincarnation
         int[] priority = WholeOrder(s.ClassOrder, Classes).Select(Ci).ToArray();
         int[] raceOrder = rows.Select(x => Ri(x.Race)).ToArray();
 
-        // What a class still has coming from its OWN row: an open slot goes to the class that will have been
-        // used least once the rows are through — or a row's classes, used early, would be taken again and again.
-        var rowOf = new int[nC];
-        foreach (var row in rows) foreach (string c in row.Classes) if (Ci(c) is >= 0 and var ci) rowOf[ci] = Ri(row.Race);
-        int Due(int c) => cc[c] + Math.Max(0, Ranks - rc[rowOf[c]]);
+        // What a class still has coming from the rows it stands in: an open slot goes to the class that will
+        // have been used least once the rows are through — or a row's classes, used early, would be taken again and again.
+        var rowsOf = new List<int>[nC];
+        for (int i = 0; i < nC; i++) rowsOf[i] = new List<int>();
+        foreach (var row in rows) foreach (string c in row.Slots) if (Ci(c) is >= 0 and var ci && Ri(row.Race) is >= 0 and var ri) rowsOf[ci].Add(ri);
+        int Due(int c) => cc[c] + rowsOf[c].Sum(r => Math.Max(0, Ranks - rc[r]));
 
         int[] TrioFor(LoadoutRow row, int r)
         {
-            // the row's own classes stay on it — it is the owner's loadout, whatever ranks they hold
-            var t = row.Classes.Select(Ci).Where(i => i >= 0).Distinct().ToList();
+            // the row's own classes stay in their slots — it is the owner's loadout, whatever ranks they hold
+            var t = new[] { -1, -1, -1 };
+            for (int k = 0; k < 3 && k < row.Slots.Count; k++) if (Ci(row.Slots[k]) is >= 0 and var ci && !t.Contains(ci)) t[k] = ci;
             // an open slot of a row already begun keeps the classes its ticked runs were played with (deep: one trio per row)
-            if (deep && t.Count < 3 && lastTrio.TryGetValue(r, out var was))
-                foreach (int c in was) if (t.Count < 3 && !t.Contains(c)) t.Add(c);
-            foreach (int c in priority.OrderBy(Due)) // stable: the owner's order breaks ties
-                if (t.Count < 3 && !t.Contains(c)) t.Add(c);
-            return t.ToArray();
+            var fill = deep && lastTrio.TryGetValue(r, out var was) ? was.Concat(priority.OrderBy(Due)) : priority.OrderBy(Due); // stable: the owner's order breaks ties
+            foreach (int c in fill.ToList())
+            {
+                int open = Array.IndexOf(t, -1);
+                if (open < 0) break;
+                if (!t.Contains(c)) t[open] = c;
+            }
+            return t;
         }
 
         if (deep)

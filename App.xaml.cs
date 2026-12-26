@@ -4388,7 +4388,7 @@ public partial class App : Application
         {
             var seed = new Reincarnation(reincPath);
             var st = seed.For("demo_paineel", new[] { "SHD", "SHM", "ENC" });
-            Reincarnation.Move(st.RaceOrder, "OGR", 0);
+            Reincarnation.SwapRaces(st, "OGR", st.RaceOrder[0]);
             for (int i = 0; i < 2; i++) st.Done.Add(new Reincarnation.DoneRun { Race = "OGR", Classes = new List<string> { "SHD", "SHM", "ENC" }, At = DateTime.Now.AddDays(i - 9) });
             seed.Save();
         }
@@ -4793,8 +4793,9 @@ public partial class App : Application
             bool Whole(Reincarnation.Plan p) => p.Runs.Count == 48 && Reincarnation.Races.All(r => p.Runs.Count(x => x.Race == r) == 3)
                 && Reincarnation.Classes.All(c => p.Runs.Count(x => x.Classes.Contains(c)) == 9);
             Check($"reincarnation: the rows are the two orders — five trios, the sixteenth class, ten races alone; walked deep the road is 48 runs, a row three times in a row (+0 +10 +20), every race three times, every class nine, peak +80% (avg {bal.Average:0.0}, the community sheet {sheet.Average:0.0})",
-                fresh.Walk == "deep" && frows.Count == 16 && frows[0].Classes.SequenceEqual(trio) && frows[0].Race == fresh.RaceOrder[0]
-                && frows.Take(5).All(r => r.Classes.Count == 3) && frows[5].Classes.SequenceEqual(new[] { fresh.ClassOrder[15] }) && frows.Skip(6).All(r => r.Classes.Count == 0)
+                fresh.Walk == "deep" && frows.Count == 16 && frows[0].Slots.SequenceEqual(trio) && frows[0].Race == fresh.RaceOrder[0]
+                && frows.All(r => r.Slots.Count == 3) && frows.Take(5).All(r => r.Slots.All(c => c.Length > 0)) && frows[5].Slots.SequenceEqual(new[] { fresh.ClassOrder[15], "", "" }) && frows.Skip(6).All(r => r.Slots.All(c => c.Length == 0))
+                && fresh.Loadouts.Count == 16 && fresh.Loadouts.Select(l => l.Race).SequenceEqual(fresh.RaceOrder)
                 && Whole(bal) && bal.Peak == 80 && sheet.Peak == 80 && bal.RankThreeAt.Count == 32 && bal.AllClassesAt == 18 && bal.TrioAt == 3
                 && bal.Runs.Take(3).All(r => r.Classes.SequenceEqual(trio) && r.Race == fresh.RaceOrder[0] && r.Row == 0)
                 && bal.Runs.Take(3).Select(r => r.Penalty).SequenceEqual(new[] { 0, 10, 20 }) && bal.Runs[3] is { Row: 1, Penalty: 0 }
@@ -4813,15 +4814,37 @@ public partial class App : Application
                 && Views.ReincarnationView.RunsOf(wide, 0, fresh.RaceOrder[0], fresh) == "runs 1 · 17 · 33" && Views.ReincarnationView.RunsOf(bal, 1, fresh.RaceOrder[1], fresh) == "runs 4–6");
             {
                 var sw = new Reincarnation(null).For("s", trio);
-                string c3 = sw.ClassOrder[3], r0 = sw.RaceOrder[0], r1 = sw.RaceOrder[1];
-                bool swapped = Reincarnation.Swap(sw.ClassOrder, "ENC", c3) && sw.ClassOrder[2] == c3 && sw.ClassOrder[3] == "ENC" && !Reincarnation.Swap(sw.ClassOrder, "ENC", "ENC") && !Reincarnation.Swap(sw.ClassOrder, "ENC", "XXX");
-                var second = sw.ClassOrder.Skip(3).Take(3).ToList();
-                string last = sw.ClassOrder[15];
-                bool moved = Reincarnation.MoveRow(sw, 1, 0) && sw.ClassOrder.Take(3).SequenceEqual(second) && sw.RaceOrder[0] == r1 && sw.RaceOrder[1] == r0
-                    && sw.ClassOrder.Count == 16 && sw.ClassOrder.Distinct().Count() == 16 && sw.ClassOrder[15] == last
-                    && !Reincarnation.MoveRow(sw, 5, 0) && !Reincarnation.MoveRow(sw, 0, 5) && !Reincarnation.MoveRow(sw, 2, 2);
-                Check("reincarnation: a chip dropped on a chip trades places with it; a row moves whole — its trio and its race — among the five full rows, the sixteenth class stays last",
-                    swapped && moved && Reincarnation.Build(sw).Runs.Take(3).All(r => r.Classes.SequenceEqual(second) && r.Race == r1));
+                string r0 = sw.RaceOrder[0], r1 = sw.RaceOrder[1], r9 = sw.RaceOrder[9];
+                var second = sw.Loadouts[1].Slots.ToList();
+                // a class chip on a filled slot of another row: the two trade places; within a row too
+                bool swapped = Reincarnation.DropClass(sw, 0, 2, 1, 0) && sw.Loadouts[0].Slots.SequenceEqual(new[] { "SHD", "SHM", second[0] }) && sw.Loadouts[1].Slots[0] == "ENC"
+                    && Reincarnation.DropClass(sw, 1, 0, 0, 2) && sw.Loadouts[0].Slots.SequenceEqual(trio) && sw.Loadouts[1].Slots.SequenceEqual(second)
+                    && Reincarnation.DropClass(sw, 0, 0, 0, 2) && sw.Loadouts[0].Slots.SequenceEqual(new[] { "ENC", "SHM", "SHD" }) && Reincarnation.DropClass(sw, 0, 2, 0, 0)
+                    && !Reincarnation.DropClass(sw, 0, 0, 0, 0) && !Reincarnation.DropClass(sw, 9, 0, 0, 0); // nothing to drag from an open slot
+                // … on an OPEN slot it is copied: the class stands in both rows; never twice in one row
+                bool copied = Reincarnation.DropClass(sw, 0, 0, 9, 1) && sw.Loadouts[9].Slots.SequenceEqual(new[] { "", "SHD", "" }) && sw.Loadouts[0].Slots.SequenceEqual(trio)
+                    && !Reincarnation.DropClass(sw, 0, 0, 9, 2) && !Reincarnation.DropClass(sw, 9, 1, 0, 1);
+                // a slot picked by hand, a class the row already holds trading places, and "auto" giving it back
+                bool picked = Reincarnation.SetSlot(sw, 9, 0, "war") && Reincarnation.SetSlot(sw, 9, 2, "SHD") && sw.Loadouts[9].Slots.SequenceEqual(new[] { "WAR", "", "SHD" })
+                    && !Reincarnation.SetSlot(sw, 9, 0, "WAR") && !Reincarnation.SetSlot(sw, 9, 0, "XXX") && !Reincarnation.SetSlot(sw, 16, 0, "WAR")
+                    && Reincarnation.SetSlot(sw, 9, 2, "") && sw.Loadouts[9].Slots.SequenceEqual(new[] { "WAR", "", "" });
+                var pinned = Reincarnation.Build(sw);
+                bool planned = pinned.Runs.Count == 48 && pinned.Runs.Where(r => r.Row == 9).All(r => r.Race == r9 && r.Classes[0] == "WAR" && r.Classes.Distinct().Count() == 3)
+                    && Reincarnation.Races.All(r => pinned.Runs.Count(x => x.Race == r) == 3) && Reincarnation.Classes.All(c => pinned.Runs.Count(x => x.Classes.Contains(c)) >= 3)
+                    && pinned.Runs.Count(x => x.Classes.Contains("WAR")) == 9; // the plan gives WAR one auto row fewer
+                // any row moves whole, the last too; two rows trade races and keep their classes
+                bool moved = Reincarnation.MoveRow(sw, 9, 0) && sw.Loadouts[0].Race == r9 && sw.Loadouts[0].Slots[0] == "WAR" && sw.Loadouts[1].Slots.SequenceEqual(trio) && sw.RaceOrder[0] == r9
+                    && Reincarnation.MoveRow(sw, 0, 15) && sw.Loadouts[15].Race == r9 && sw.Loadouts[0].Slots.SequenceEqual(trio) && !Reincarnation.MoveRow(sw, 2, 2) && !Reincarnation.MoveRow(sw, 16, 0)
+                    && Reincarnation.SwapRaces(sw, r0, r1) && sw.Loadouts[0].Race == r1 && sw.Loadouts[1].Race == r0 && sw.Loadouts[0].Slots.SequenceEqual(trio) && !Reincarnation.SwapRaces(sw, r0, r0)
+                    && sw.RaceOrder.Distinct().Count() == 16 && sw.ClassOrder.Count == 16 && sw.ClassOrder.Distinct().Count() == 16 && sw.ClassOrder.Take(3).SequenceEqual(trio);
+                // an older file (two orders, no rows) gets its rows from them; a broken row list is rebuilt
+                var old = new Reincarnation.State { ClassOrder = Reincarnation.Classes.Reverse().ToList(), RaceOrder = Reincarnation.Races.Reverse().ToList() };
+                var orows = Reincarnation.Rows(old);
+                sw.Loadouts.RemoveAt(3);
+                bool migrated = orows.Count == 16 && orows[0].Race == Reincarnation.Races[^1] && orows[0].Slots.SequenceEqual(Reincarnation.Classes.Reverse().Take(3))
+                    && orows[5].Slots[1] == "" && Reincarnation.Rows(sw).Count == 16 && sw.Loadouts.Select(l => l.Race).Distinct().Count() == 16;
+                Check("reincarnation: sixteen rows, one per race — a class chip on a filled slot trades places, on an open slot is copied there (never twice in a row); a slot is picked or handed back to the plan, whose runs keep the pick; any row moves whole, two rows trade races; an older file gets its rows from its two orders",
+                    swapped && copied && picked && planned && moved && migrated);
             }
             // Rulers of Kunark (the official FAQ + owner, 27 Nov): you reincarnate at 55, levels are per class and a
             // loadout stands at its LOWEST class — classes never reincarnated keep a head start, but only together.
@@ -4890,8 +4913,9 @@ public partial class App : Application
                 && rv.TileLines.Count == 5 && rv.TileLines[0].StartsWith("RUNS DONE: 2 / 48", StringComparison.Ordinal) && rv.TileLines[1].StartsWith("CLASS RANKS: 6 / 48", StringComparison.Ordinal)
                 && rv.TileLines[3].StartsWith("NEXT RUN: 1→55 at +20%", StringComparison.Ordinal) // the Ogre trio's third run: deep stays on the row
                 && rv.RowLinesForTest.Count == 16 && rv.RowLinesForTest[0] == "1 SHD SHM ENC + OGR · run 3" && rv.RowLinesForTest[1].EndsWith(" · runs 4–6", StringComparison.Ordinal)
-                && rv.RowLinesForTest[5].Contains(" any any + ", StringComparison.Ordinal) && rv.RowLinesForTest[5].EndsWith(" · runs 16–18", StringComparison.Ordinal)
-                && rv.RowLinesForTest.Skip(6).Select(l => l.Split(' ')[0]).SequenceEqual(Enumerable.Range(7, 10).Select(n => n.ToString()));
+                && rv.RowLinesForTest[5].Split(' ').Count(w => w.StartsWith('~')) == 2 && rv.RowLinesForTest[5].EndsWith(" · runs 16–18", StringComparison.Ordinal)
+                && rv.RowLinesForTest.Skip(6).All(l => l.Split(' ').Count(w => w.StartsWith('~')) == 3) && rv.RowLinesForTest[15].StartsWith("16 ~", StringComparison.Ordinal) && rv.RowLinesForTest[15].EndsWith(" · runs 46–48", StringComparison.Ordinal)
+                && rv.PickerForTest.Count == 0;
             var lockedRuns = p0.Runs.Where(r => r.Locked).ToList();
             bool waits = lockedRuns.Count > 0 && lockedRuns.All(r => r.Row >= 0);
             rv.ClickRunForTest(p0.Next!.Number);
@@ -4906,19 +4930,32 @@ public partial class App : Application
             bool pip = rv.TileLines[1].StartsWith("CLASS RANKS: 8 / 48", StringComparison.Ordinal);
             rv.ClickPipForTest("WAR", 2); // the same pip again takes it back
             pip &= rv.TileLines[1].StartsWith("CLASS RANKS: 7 / 48", StringComparison.Ordinal);
-            rv.DropForTest("WIZ", "SHD");   // a class chip on a class chip: they trade places
-            bool led = rv.PlanForTest!.Next!.Classes.SequenceEqual(new[] { "WIZ", "SHM", "ENC" }) && rv.RowLinesForTest[0].StartsWith("1 WIZ SHM ENC + OGR", StringComparison.Ordinal);
-            rv.DropForTest("WIZ", "OGR");   // a class is no race: nothing moves
-            led &= rv.RowLinesForTest[0].StartsWith("1 WIZ SHM ENC + OGR", StringComparison.Ordinal);
+            int wizRow = rv.RowLinesForTest.FindIndex(l => l.Split(' ').Contains("WIZ")), wizSlot = Array.IndexOf(rv.RowLinesForTest[wizRow].Split(' '), "WIZ") - 1;
+            rv.DropClassForTest(wizRow, wizSlot, 0, 0);   // a class chip on a class chip: they trade places
+            bool led = rv.PlanForTest!.Next!.Classes.SequenceEqual(new[] { "WIZ", "SHM", "ENC" }) && rv.RowLinesForTest[0].StartsWith("1 WIZ SHM ENC + OGR", StringComparison.Ordinal)
+                && rv.RowLinesForTest[wizRow].Split(' ')[wizSlot + 1] == "SHD";
             string secondRow = rv.RowLinesForTest[1][2..rv.RowLinesForTest[1].IndexOf(" · ", StringComparison.Ordinal)];
             rv.MoveRowForTest(1, 0);        // the grip: the whole loadout goes first
             led &= rv.RowLinesForTest[0].StartsWith("1 " + secondRow + " · runs 3–5", StringComparison.Ordinal) && rv.RowLinesForTest[1].StartsWith("2 WIZ SHM ENC + OGR · run 6", StringComparison.Ordinal);
-            string s7 = rv.RowLinesForTest[6][2..], s10 = rv.RowLinesForTest[9][3..], rowRace = rv.RowLinesForTest[2].Split(' ')[5];
-            rv.DropForTest(s10, s7);        // within the strip: the dragged race takes the place
-            led &= rv.RowLinesForTest[6] == "7 " + s10 && rv.RowLinesForTest[7] == "8 " + s7;
-            rv.DropForTest(s10, rowRace);   // strip race on a row's race: they trade places
-            led &= rv.RowLinesForTest[2].Split(' ')[5] == s10 && rv.RowLinesForTest[6] == "7 " + rowRace;
-            Check("reincarnation: the page lays out the 48 runs on the demo (two ticked), its left card the loadout rows with their runs; ticks and unticks a run, follows deep / wide, the pips, a chip swap, a row move and the race strip — a locked race stays in its row",
+            string Race(int i) => rv.RowLinesForTest[i].Split(' ')[5];
+            string race3 = Race(2), race10 = Race(9);
+            rv.SwapRaceForTest(race10, race3);   // a race chip on a race chip: the rows trade races
+            led &= Race(2) == race10 && Race(9) == race3;
+            // a click on a slot opens the class strip under the row; a pick makes the slot yours, "auto" hands it back
+            rv.OpenPickerForTest(8, 1);
+            var strip = rv.PickerForTest.ToList();
+            string row9Was = rv.RowLinesForTest[8];
+            rv.PickSlotForTest(8, 1, "MAG");
+            string row9Now = rv.RowLinesForTest[8];
+            bool pickedMag = strip.Count == 16 && strip.All(l => l.Contains("/3", StringComparison.Ordinal)) && strip.Count(l => l.EndsWith(" *", StringComparison.Ordinal)) == 0
+                && row9Was.Split(' ')[2].StartsWith('~') && row9Now.Split(' ')[2] == "MAG" && rv.PickerForTest.Count == 0
+                && rv.PlanForTest!.Runs.Where(r => r.Row == 8).All(r => r.Classes[1] == "MAG") && rv.PlanForTest.Runs.Count == 48;
+            rv.OpenPickerForTest(8, 1);
+            pickedMag &= rv.PickerForTest.Count(l => l.StartsWith("MAG ", StringComparison.Ordinal) && l.EndsWith(" *", StringComparison.Ordinal)) == 1;
+            rv.PickSlotForTest(8, 1, "");
+            pickedMag &= rv.RowLinesForTest[8].Split(' ')[2].StartsWith('~');
+            led &= pickedMag;
+            Check("reincarnation: the page lays out the 48 runs on the demo (two ticked), its left card the loadout rows with their runs; ticks and unticks a run, follows deep / wide, the pips, a chip swap, a row move, a race swap and a slot picked from the class strip — a locked race stays in its row",
                 page && waits && ticked && unticked && mineNext && pip && led);
             // What the ranks are worth (owner, 26 Nov: "mouse over information for each class and race"): eqlwiki's Special AAs.
             var gains = Reincarnation.Abilities;
@@ -5036,11 +5073,11 @@ public partial class App : Application
                 var narrowLit = rv.LitForTest;
                 rv.LeaveStatForTest(); rv.ShowRightForTest("progress");
                 Check($"reincarnation: a stat line lights its givers' pills — order chip, progress row and every run ({string.Join(" ", one.Select(kv => kv.Key + "×" + kv.Value))} · {string.Join(" ", three.Select(kv => kv.Key + "×" + kv.Value))} · {litAll.Count} classes · {rest} → {hot}); leaving puts them back",
-                    Runs("RNG") >= 3 && one.Count == 1 && one["RNG"] == Runs("RNG") + 2 && hot != rest && hot.EndsWith("#FFFFFFFF", StringComparison.Ordinal)
-                    && three.Count == 3 && new[] { "FRG", "IKS", "TRL" }.All(c => three.TryGetValue(c, out int n) && n == Runs(c) + 2)
-                    && litAll.Count == 16 && Reincarnation.Classes.All(c => litAll.TryGetValue(c, out int n) && n == Runs(c) + 2)
-                    && ability.Count == 1 && ability["SHD"] == Runs("SHD") + 2
-                    && litBack && narrowLit.Count == 1 && narrowLit["RNG"] == Runs("RNG") + 1 && rv.LitForTest.Count == 0);
+                    Runs("RNG") >= 3 && one.Count == 1 && one["RNG"] == Runs("RNG") + 1 + rv.LeftChipsForTest("RNG") && rv.LeftChipsForTest("RNG") >= 2 && hot != rest && hot.EndsWith("#FFFFFFFF", StringComparison.Ordinal)
+                    && three.Count == 3 && new[] { "FRG", "IKS", "TRL" }.All(c => three.TryGetValue(c, out int n) && n == Runs(c) + 1 + rv.LeftChipsForTest(c))
+                    && litAll.Count == 16 && Reincarnation.Classes.All(c => litAll.TryGetValue(c, out int n) && n == Runs(c) + 1 + rv.LeftChipsForTest(c))
+                    && ability.Count == 1 && ability["SHD"] == Runs("SHD") + 1 + rv.LeftChipsForTest("SHD")
+                    && litBack && narrowLit.Count == 1 && narrowLit["RNG"] == Runs("RNG") + rv.LeftChipsForTest("RNG") && rv.LitForTest.Count == 0);
             }
             var spill = Reincarnation.Classes.Concat(Reincarnation.Races).Where(c => !rv.GainsFitForTest(c)).ToList();
             Check($"reincarnation: no mouse-over runs off its card — long rank values (Iksar, Kerran, Froglok) wrap onto rows of their own{(spill.Count > 0 ? " — spilling: " + string.Join(", ", spill) : "")}",
@@ -7424,6 +7461,7 @@ public partial class App : Application
             string sub = page.Contains(':') ? page[(page.IndexOf(':') + 1)..] : "";
             if (sub.Equals("reinc:wide", StringComparison.OrdinalIgnoreCase)) { tw.Width = 1720; tw.ShowPage("reinc"); }          // four columns
             else if (sub.Equals("reinc:hover", StringComparison.OrdinalIgnoreCase)) { tw.Width = 1720; tw.ShowPage("reinc"); tw.ReincForTest?.SetWideForTest(true); tw.ReincForTest?.HoverStatForTest("Chance to hit"); } // a stat line lighting its giver
+            else if (sub.Equals("reinc:pick", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.PickSlotForTest(5, 1, "MAG"); tw.ReincForTest?.OpenPickerForTest(2, 1); } // a slot of row 6 pinned, the class strip open under row 3
             else if (sub.Equals("reinc:walkwide", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.SetWalkForTest("wide"); } // the rows walked wide
             else if (sub.Equals("reinc:now", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.ShowRightForTest("now"); } // the right card's other face
             else if (sub.Length > 0) tw.ShowPage(sub);

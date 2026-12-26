@@ -81,11 +81,18 @@ public sealed class ReincarnationView : DockPanel
     internal int RowCountForTest { get; private set; }
     internal void ClickRunForTest(int number) { if (PlanForTest?.Runs.FirstOrDefault(r => r.Number == number) is { } r) Toggle(r); }
     internal void SetWalkForTest(string walk) { if (_s is null) return; _s.Walk = walk; Changed(); }
-    internal void MoveForTest(string code, int toIndex) => MoveRank(code, toIndex);
-    internal void DropForTest(string dragged, string onto) => DropChip(dragged, onto);
+    internal void DropClassForTest(int fromRow, int fromSlot, int toRow, int toSlot) => DropClass(fromRow, fromSlot, toRow, toSlot);
+    internal void SwapRaceForTest(string dragged, string onto) => DropRace(dragged, onto);
     internal void MoveRowForTest(int from, int to) => DropRow(from, to);
-    /// <summary>The left card as it reads: "1 SHD SHM ENC + OGR · runs 1–3", … then "7 HDE" for the race strip.</summary>
+    internal void PickSlotForTest(int row, int slot, string cls) => PickSlot(row, slot, cls);
+    internal void OpenPickerForTest(int row, int slot) { _pick = (row, slot); Build(); }
+    /// <summary>The left card as it reads, sixteen rows: "1 SHD SHM ENC + OGR · runs 1–3" — a slot the plan fills wears a tilde, "~SHD".</summary>
     internal List<string> RowLinesForTest { get; } = new();
+    /// <summary>The open picker's chips: "WAR 2/3", "CLR 3/3 full", … — empty while it is shut.</summary>
+    internal List<string> PickerForTest { get; } = new();
+    /// <summary>How many chips of the left card show a class or race (the plan's picks too).</summary>
+    internal int LeftChipsForTest(string code) => _leftChips.Count(c => c.Equals(code, StringComparison.OrdinalIgnoreCase));
+    private readonly List<string> _leftChips = new();
     internal void ClickPipForTest(string code, int n) => Pip(code, n);
     /// <summary>"four" columns side by side, or "tabs" in the right card.</summary>
     internal string LayoutForTest => _wide ? "four" : "tabs";
@@ -291,36 +298,31 @@ public sealed class ReincarnationView : DockPanel
         Changed();
     }
 
-    private void MoveRank(string code, int toIndex)
+    private void DropClass(int fromRow, int fromSlot, int toRow, int toSlot)
     {
-        if (_s is null) return;
-        var order = Reincarnation.Classes.Contains(code, StringComparer.OrdinalIgnoreCase) ? _s.ClassOrder : _s.RaceOrder;
-        Reincarnation.Move(order, code, toIndex);
+        if (_s is null || !Reincarnation.DropClass(_s, fromRow, fromSlot, toRow, toSlot)) return;
+        _pick = null;
         Changed();
     }
 
-    /// <summary>A chip dropped on another: classes swap; races swap too, unless both stand in the strip
-    /// under the rows — there the dragged one takes the other's place.</summary>
-    private void DropChip(string dragged, string onto)
+    private void DropRace(string dragged, string onto)
     {
-        if (_s is null) return;
-        bool isClass = Reincarnation.Classes.Contains(dragged, StringComparer.OrdinalIgnoreCase);
-        if (isClass != Reincarnation.Classes.Contains(onto, StringComparer.OrdinalIgnoreCase)) return;
-        if (isClass) { if (!Reincarnation.Swap(_s.ClassOrder, dragged, onto)) return; }
-        else
-        {
-            int a = _s.RaceOrder.IndexOf(dragged), b = _s.RaceOrder.IndexOf(onto);
-            if (a < 0 || b < 0 || a == b) return;
-            if (a >= Reincarnation.ClassRows && b >= Reincarnation.ClassRows) Reincarnation.Move(_s.RaceOrder, dragged, b);
-            else Reincarnation.Swap(_s.RaceOrder, dragged, onto);
-        }
+        if (_s is null || !Reincarnation.SwapRaces(_s, dragged, onto)) return;
         Changed();
     }
 
     private void DropRow(int from, int to)
     {
         if (_s is null || !Reincarnation.MoveRow(_s, from, to)) return;
+        _pick = null;
         Changed();
+    }
+
+    private void PickSlot(int row, int slot, string cls)
+    {
+        if (_s is null) return;
+        _pick = null;
+        if (Reincarnation.SetSlot(_s, row, slot, cls)) Changed(); else Build();
     }
 
     private void Pip(string code, int n)
@@ -429,11 +431,13 @@ public sealed class ReincarnationView : DockPanel
     private static TextBlock Note(string text, Brush? fg = null) =>
         new() { Text = text, Foreground = fg ?? Hint, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
 
-    // ---- your loadouts (26 Dec, mock agreed): one row per loadout — three classes and a race — in the
-    // order you want them, walked deep or wide. "What matters to you", the priority trio, the two flat
-    // lists and "your levels now" are gone: the rows say it all (owner: "order them in a more visual way").
-    private static readonly Brush GreenBg = F("#15261B"), RowBg = F("#161C29"), TopRowBg = F("#211D12"), TopChipBg = F("#3A3116"), ClassBg = F("#232B40"), Ink = F("#C9D4E3");
+    // ---- your loadouts (26 Dec; sixteen rows since 27 Dec, mocks agreed): one row per race — three
+    // class slots and the race — in the order you want them, walked deep or wide. A solid chip is yours,
+    // a dashed one the plan's pick; a click on a slot opens the class strip under its row.
+    private static readonly Brush GreenBg = F("#15261B"), RowBg = F("#161C29"), TopRowBg = F("#211D12"), TopChipBg = F("#3A3116"), ClassBg = F("#232B40"), Ink = F("#C9D4E3"),
+        PickBg = F("#141A24"), OpenBg = F("#1F4E73"), GoldDimInk = F("#B79A4A");
     private const double RowChipW = 44;
+    private (int Row, int Slot)? _pick;
 
     private UIElement LeftCard()
     {
@@ -453,38 +457,47 @@ public sealed class ReincarnationView : DockPanel
             ? "Deep: each row three times in a row — same gear and spells for three runs, its classes and race reach rank 3 before the next row starts. Those runs cost +10%, +20%, +30%."
             : "Wide: every row once, then again, then a third time — everything reaches rank 1 first and each run stays cheap for longer, but you change gear and spells every run."));
 
-        sp.Children.Add(Head("YOUR LOADOUTS, MOST → LEAST", "drag a chip to swap · ⋮⋮ moves a row"));
+        sp.Children.Add(Head("YOUR LOADOUTS, MOST → LEAST", "click a slot to pick its class · drag a chip onto another · ⋮⋮ moves a row"));
         var rows = Reincarnation.Rows(s);
-        RowLinesForTest.Clear();
-        int fullRows = s.ClassOrder.Count / 3;
-        foreach (var row in rows.Take(Reincarnation.ClassRows))
+        RowLinesForTest.Clear(); PickerForTest.Clear(); _leftChips.Clear();
+        if (_pick is { } pk && (pk.Row >= rows.Count || pk.Slot > 2)) _pick = null;
+        // how many rows YOU put a class in (the plan's picks fill every class up to three, so counting those says nothing)
+        var inRows = Reincarnation.Classes.ToDictionary(c => c, c => rows.Count(r => r.Slots.Contains(c)), StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
         {
-            bool top = row.Index == 0, movable = row.Index < fullRows;
+            bool top = row.Index == 0;
+            var next = plan.Runs.FirstOrDefault(r => !r.Done && r.Row == row.Index);
             var line = new StackPanel { Orientation = Orientation.Horizontal };
-            var grip = new TextBlock { Text = "⋮⋮", Width = 13, FontSize = 12, Foreground = movable ? Faint : Line, VerticalAlignment = VerticalAlignment.Center, Cursor = movable ? Cursors.SizeNS : Cursors.Arrow, Background = Brushes.Transparent, ToolTip = movable ? "Drag onto another row: this loadout takes its place" : "The sixteenth class stays last — swap its chip instead" };
-            if (movable) Draggable(grip, "w:" + row.Index);
+            var grip = new TextBlock { Text = "⋮⋮", Width = 13, FontSize = 12, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.SizeNS, Background = Brushes.Transparent, ToolTip = "Drag onto another row: this loadout takes its place" };
+            Draggable(grip, "w:" + row.Index);
             line.Children.Add(grip);
-            line.Children.Add(new TextBlock { Text = (row.Index + 1).ToString(), Width = 13, FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = top ? Gold : Hint, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
-            for (int i = 0; i < 3; i++)
-                line.Children.Add(i < row.Classes.Count ? RowChip(row.Classes[i], isRace: false, top, row.Index) : AnySlot());
+            line.Children.Add(new TextBlock { Text = (row.Index + 1).ToString(), Width = 15, FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = top ? Gold : Hint, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
+            var words = new List<string>();
+            for (int k = 0; k < 3; k++)
+            {
+                bool mine = row.Slots[k].Length > 0;
+                string code = mine ? row.Slots[k] : next is not null && k < next.Classes.Count ? next.Classes[k] : "";
+                line.Children.Add(SlotChip(row.Index, k, code, mine, top));
+                words.Add(mine ? code : code.Length > 0 ? "~" + code : "any");
+            }
             line.Children.Add(new TextBlock { Text = "+", Foreground = Faint, FontSize = 12, Margin = new Thickness(1, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
-            line.Children.Add(RowChip(row.Race, isRace: true, top, row.Index));
+            line.Children.Add(RaceChip(row.Race, row.Index));
 
             string runs = RunsOf(plan, row.Index, row.Race, s);
-            var tail = new TextBlock { FontSize = 10.5, Foreground = top ? GoldDimInk : Hint, Margin = new Thickness(32, 3, 0, 0) };
+            var tail = new TextBlock { FontSize = 10.5, Margin = new Thickness(34, 3, 0, 0) };
             tail.Inlines.Add(new Run(runs) { FontWeight = FontWeights.SemiBold, Foreground = top ? Gold : Ink });
-            if (row.Classes.Count < 3) tail.Inlines.Add(new Run("  ·  16th class + the two used least"));
             var box = new StackPanel();
             box.Children.Add(line);
             box.Children.Add(tail);
+            bool picking = _pick is { } p && p.Row == row.Index;
             var frame = new Border
             {
                 Child = box, Padding = new Thickness(6, 5, 4, 5), Margin = new Thickness(0, 0, 0, 5), CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(1),
-                BorderBrush = top ? GoldEdge : Line, Background = top ? TopRowBg : RowBg, AllowDrop = true,
+                BorderBrush = picking ? Teal : top ? GoldEdge : Line, Background = top ? TopRowBg : RowBg, AllowDrop = true,
             };
             int at = row.Index;
             var restEdge = frame.BorderBrush;
-            bool RowDrag(DragEventArgs e) => movable && e.Data.GetData(DragFormat) is string src && src.StartsWith("w:", StringComparison.Ordinal) && src != "w:" + at;
+            bool RowDrag(DragEventArgs e) => e.Data.GetData(DragFormat) is string src && src.StartsWith("w:", StringComparison.Ordinal) && src != "w:" + at;
             frame.DragEnter += (_, e) => { if (RowDrag(e)) frame.BorderBrush = Teal; };
             frame.DragLeave += (_, _) => frame.BorderBrush = restEdge;
             frame.DragOver += (_, e) => { e.Effects = RowDrag(e) ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true; };
@@ -496,34 +509,22 @@ public sealed class ReincarnationView : DockPanel
                 Dispatcher.BeginInvoke(new Action(() => DropRow(from, at))); // rebuilt once the drag's own loop has let go
             };
             sp.Children.Add(frame);
-            RowLinesForTest.Add($"{row.Index + 1} {string.Join(" ", row.Classes)}{string.Concat(Enumerable.Repeat(" any", 3 - row.Classes.Count))} + {row.Race} · {runs}");
+            RowLinesForTest.Add($"{row.Index + 1} {string.Join(" ", words)} + {row.Race} · {runs}");
+            if (picking) sp.Children.Add(Picker(row, _pick!.Value.Slot, inRows));
         }
-
-        var strip = rows.Skip(Reincarnation.ClassRows).ToList();
-        if (strip.Count > 0)
-        {
-            sp.Children.Add(new Border { Height = 1, Background = Line, Margin = new Thickness(0, 6, 0, 9) });
-            sp.Children.Add(Head("RACES AFTER THOSE", deep ? "three runs each · drag to reorder, or onto a row" : "one run each per pass · drag to reorder, or onto a row"));
-            var wrap = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
-            foreach (var row in strip)
-            {
-                wrap.Children.Add(RowChip(row.Race, isRace: true, top: false, row.Index, numbered: true));
-                RowLinesForTest.Add($"{row.Index + 1} {row.Race}");
-            }
-            sp.Children.Add(wrap);
-            sp.Children.Add(Note("Every class has its three ranks once your rows are through. These races still need three runs each; their classes earn nothing more, so each takes the three used least — the cheapest."));
-        }
+        var legend = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = Hint, Margin = new Thickness(0, 4, 0, 8) };
+        legend.Inlines.Add(new Run("Solid") { Foreground = Ink, FontWeight = FontWeights.SemiBold });
+        legend.Inlines.Add(new Run(" = yours. "));
+        legend.Inlines.Add(new Run("Dashed") { Foreground = Ink, FontWeight = FontWeights.SemiBold });
+        legend.Inlines.Add(new Run(" = the plan's pick, the classes used least — it follows as you reorder. Three rows give a class its nine runs."));
         if (_locked.Count > 0)
         {
-            var red = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
-            red.Inlines.Add(new Run("Red") { Foreground = Red, FontWeight = FontWeights.SemiBold });
-            red.Inlines.Add(new Run(" = not unlocked yet (Race unlocks). It keeps its place — unlock it before its runs come up, or swap it down.") { Foreground = Hint });
-            sp.Children.Add(red);
+            legend.Inlines.Add(new Run(" Red") { Foreground = Red, FontWeight = FontWeights.SemiBold });
+            legend.Inlines.Add(new Run(" = race not unlocked yet (Race unlocks): it keeps its place — unlock it before its runs come up, or swap it down."));
         }
+        sp.Children.Add(legend);
         return CardOf(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = sp }, new Thickness(0, 0, 10, 0));
     }
-
-    private static readonly Brush GoldDimInk = F("#B79A4A");
 
     /// <summary>"runs 4–6" (deep), "runs 2 · 18 · 34" (wide), "run 3" — or what is left to say when none remain.</summary>
     internal static string RunsOf(Reincarnation.Plan plan, int row, string race, Reincarnation.State s)
@@ -534,12 +535,45 @@ public sealed class ReincarnationView : DockPanel
         return n[^1] - n[0] == n.Count - 1 ? $"runs {n[0]}–{n[^1]}" : "runs " + string.Join(" · ", n);
     }
 
-    private static Border AnySlot() => new()
+    /// <summary>The class strip under a row: sixteen classes with the rows each stands in, and "auto".</summary>
+    private UIElement Picker(Reincarnation.LoadoutRow row, int slot, Dictionary<string, int> inRows)
     {
-        Width = RowChipW, Margin = new Thickness(0, 0, 4, 0), CornerRadius = new CornerRadius(11), BorderThickness = new Thickness(1), BorderBrush = Edge, Padding = new Thickness(0, 2, 0, 3),
-        ToolTip = "An open slot: the plan fills it with the class used least so far — the cheapest.",
-        Child = new TextBlock { Text = "any", FontSize = 10.5, Foreground = Faint, TextAlignment = TextAlignment.Center },
-    };
+        string current = row.Slots[slot];
+        var sp = new StackPanel();
+        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var auto = new Border
+        {
+            Padding = new Thickness(8, 0, 8, 1), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1), BorderBrush = TealEdge, Background = current.Length == 0 ? TealBg : Brushes.Transparent, Cursor = Cursors.Hand,
+            ToolTip = "Give the slot back to the plan: it takes the class used least", Child = new TextBlock { Text = "auto", Foreground = Teal, FontSize = 11 },
+        };
+        int r = row.Index, k = slot;
+        auto.MouseLeftButtonUp += (_, e) => { e.Handled = true; PickSlot(r, k, ""); };
+        SetDock(auto, Dock.Right); head.Children.Add(auto);
+        head.Children.Add(new TextBlock { Text = $"Slot {slot + 1} of row {row.Index + 1} — pick a class", Foreground = Ink, FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
+        sp.Children.Add(head);
+        var wrap = new WrapPanel();
+        foreach (string code in Reincarnation.Classes)
+        {
+            string c = code;
+            int n = inRows.GetValueOrDefault(c);
+            bool cur = c.Equals(current, StringComparison.OrdinalIgnoreCase), full = n >= Reincarnation.Ranks && !cur;
+            var tb = new TextBlock { FontSize = 10.5, TextAlignment = TextAlignment.Center };
+            tb.Inlines.Add(new Run(c) { Foreground = cur ? Brushes.White : full ? Amber : Ink, FontWeight = FontWeights.SemiBold });
+            tb.Inlines.Add(new Run($" {n}/3") { Foreground = full ? Amber : Faint, FontSize = 9 });
+            var chip = new Border
+            {
+                Width = 54, Child = tb, Padding = new Thickness(0, 1, 0, 2), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1),
+                BorderBrush = cur ? Teal : full ? AmberEdge : Edge, Background = cur ? OpenBg : ChipBg, Cursor = Cursors.Hand,
+                ToolTip = cur ? $"{c} holds this slot" : full ? $"You have {c} in {n} rows already — a fourth row means runs past its ninth, each dearer than the last" : $"You have {c} in {n} of the 3 rows its nine runs take; the plan fills the rest",
+            };
+            chip.MouseLeftButtonUp += (_, e) => { e.Handled = true; PickSlot(r, k, c); };
+            wrap.Children.Add(chip);
+            PickerForTest.Add($"{c} {n}/3{(full ? " full" : "")}{(cur ? " *" : "")}");
+        }
+        sp.Children.Add(wrap);
+        sp.Children.Add(new TextBlock { Text = "n/3 = the rows you put that class in; the plan fills the rest. Three rows give a class its nine runs — a fourth costs more XP.", Foreground = Hint, FontSize = 10.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+        return new Border { Child = sp, Background = PickBg, BorderBrush = TealEdge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(8), Margin = new Thickness(0, -2, 0, 6) };
+    }
 
     /// <summary>Start a drag from an element once the mouse has moved four pixels with the button down.</summary>
     private void Draggable(FrameworkElement el, string payload)
@@ -557,29 +591,34 @@ public sealed class ReincarnationView : DockPanel
         };
     }
 
-    /// <summary>A class (round) or race (square, teal) chip of the rows: drag it onto another of its kind.</summary>
-    private Border RowChip(string code, bool isRace, bool top, int rowIndex, bool numbered = false)
+    /// <summary>One class slot of a row: solid when it is yours, dashed when the plan picked the class. A click
+    /// opens the class strip; a solid chip drags onto any other slot.</summary>
+    private Border SlotChip(int row, int slot, string code, bool mine, bool top)
     {
-        bool locked = isRace && _locked.Contains(code);
-        var tb = new TextBlock { FontSize = 10.5, TextAlignment = TextAlignment.Center };
-        if (numbered) tb.Inlines.Add(new Run($"{rowIndex + 1} ") { Foreground = Faint, FontSize = 9.5 });
-        tb.Inlines.Add(new Run(code) { Foreground = locked ? Red : isRace ? Teal : top ? Gold : Ink, FontWeight = FontWeights.SemiBold });
+        bool open = _pick is { } p && p.Row == row && p.Slot == slot;
+        var tb = new TextBlock { Text = code.Length > 0 ? code : "any", FontSize = 10.5, TextAlignment = TextAlignment.Center, FontWeight = mine ? FontWeights.SemiBold : FontWeights.Normal,
+            Foreground = open ? Brushes.White : !mine ? Hint : top ? Gold : Ink, Margin = new Thickness(0, 2, 0, 3) };
+        var inner = new Grid();
+        if (!mine && !open)
+            inner.Children.Add(new Rectangle { RadiusX = 11, RadiusY = 11, Stroke = Edge, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 2.5 }, SnapsToDevicePixels = true });
+        inner.Children.Add(tb);
         var chip = new Border
         {
-            Child = tb, Margin = new Thickness(0, 0, 4, numbered ? 4 : 0), CornerRadius = new CornerRadius(isRace ? 4 : 11), BorderThickness = new Thickness(1),
-            Padding = numbered ? new Thickness(6, 2, 7, 3) : new Thickness(0, 2, 0, 3),
-            Background = isRace ? (locked ? Brushes.Transparent : TealBg) : top ? TopChipBg : ClassBg,
-            BorderBrush = locked ? RedEdge : isRace ? TealEdge : top ? GoldEdge : Edge, Cursor = Cursors.SizeAll, AllowDrop = true,
+            Child = inner, Width = RowChipW, Margin = new Thickness(0, 0, 4, 0), CornerRadius = new CornerRadius(11), Cursor = Cursors.Hand, AllowDrop = true,
+            BorderThickness = new Thickness(mine || open ? 1 : 0), Padding = new Thickness(mine || open ? 0 : 1),
+            BorderBrush = open ? Teal : top && mine ? GoldEdge : Edge,
+            Background = open ? OpenBg : !mine ? Brushes.Transparent : top ? TopChipBg : ClassBg,
         };
-        if (!numbered) chip.Width = RowChipW;
-        string prefix = isRace ? "r:" : "c:";
-        Gains(chip, code, () => (numbered ? $"Race {rowIndex + 1} of {Reincarnation.Races.Length}" : $"Row {rowIndex + 1}") + " — drag onto another " + (isRace ? "race" : "class") + " to trade places.");
-        Draggable(chip, prefix + code);
-        bool Mine(DragEventArgs e) => e.Data.GetData(DragFormat) is string src && src.StartsWith(prefix, StringComparison.Ordinal) && src[2..] != code;
+        if (code.Length > 0)
+            Gains(chip, code, () => mine ? $"Row {row + 1} — yours. Click to change it, drag it onto another slot." : $"Row {row + 1} — the plan's pick. Click to choose the class yourself.");
+        else chip.ToolTip = "An open slot — click to choose its class.";
+        chip.MouseLeftButtonUp += (_, e) => { e.Handled = true; _pick = open ? null : (row, slot); Build(); };
+        if (mine) Draggable(chip, $"c:{row}:{slot}");
+        bool Mine(DragEventArgs e) => e.Data.GetData(DragFormat) is string src && src.StartsWith("c:", StringComparison.Ordinal) && src != $"c:{row}:{slot}";
         bool Kind(DragEventArgs e) => e.Data.GetData(DragFormat) is string src && (src.StartsWith("c:", StringComparison.Ordinal) || src.StartsWith("r:", StringComparison.Ordinal));
-        var restEdge = chip.BorderBrush;
-        chip.DragEnter += (_, e) => { if (Mine(e)) chip.BorderBrush = Text; };
-        chip.DragLeave += (_, _) => chip.BorderBrush = restEdge;
+        var restEdge = chip.BorderBrush; var restBg = chip.Background;
+        chip.DragEnter += (_, e) => { if (Mine(e)) { chip.BorderBrush = Text; chip.Background = OpenBg; } };
+        chip.DragLeave += (_, _) => { chip.BorderBrush = restEdge; chip.Background = restBg; };
         // a ROW on its way to another row passes over the chips untouched (its frame answers)
         chip.DragOver += (_, e) => { if (!Kind(e)) return; e.Effects = Mine(e) ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true; };
         chip.Drop += (_, e) =>
@@ -587,9 +626,42 @@ public sealed class ReincarnationView : DockPanel
             if (!Kind(e)) return;
             e.Handled = true;
             if (!Mine(e)) return;
-            string src = ((string)e.Data.GetData(DragFormat))[2..];
-            Dispatcher.BeginInvoke(new Action(() => DropChip(src, code))); // rebuilt once the drag's own loop has let go
+            var parts = ((string)e.Data.GetData(DragFormat)).Split(':');
+            int fr = int.Parse(parts[1]), fs = int.Parse(parts[2]);
+            Dispatcher.BeginInvoke(new Action(() => DropClass(fr, fs, row, slot))); // rebuilt once the drag's own loop has let go
         };
+        if (code.Length == 0) return chip;
+        _leftChips.Add(code);
+        return Pill(code, chip);
+    }
+
+    /// <summary>A row's race (square, teal; red while locked): drag it onto another row's race to trade places.</summary>
+    private Border RaceChip(string code, int rowIndex)
+    {
+        bool locked = _locked.Contains(code);
+        var chip = new Border
+        {
+            Child = new TextBlock { Text = code, FontSize = 10.5, TextAlignment = TextAlignment.Center, Foreground = locked ? Red : Teal, FontWeight = FontWeights.SemiBold },
+            Width = RowChipW, CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(0, 2, 0, 3),
+            Background = locked ? Brushes.Transparent : TealBg, BorderBrush = locked ? RedEdge : TealEdge, Cursor = Cursors.SizeAll, AllowDrop = true,
+        };
+        Gains(chip, code, () => $"Row {rowIndex + 1} — drag onto another race to trade places.");
+        Draggable(chip, "r:" + code);
+        bool Mine(DragEventArgs e) => e.Data.GetData(DragFormat) is string src && src.StartsWith("r:", StringComparison.Ordinal) && src[2..] != code;
+        bool Kind(DragEventArgs e) => e.Data.GetData(DragFormat) is string src && (src.StartsWith("c:", StringComparison.Ordinal) || src.StartsWith("r:", StringComparison.Ordinal));
+        var restEdge = chip.BorderBrush;
+        chip.DragEnter += (_, e) => { if (Mine(e)) chip.BorderBrush = Text; };
+        chip.DragLeave += (_, _) => chip.BorderBrush = restEdge;
+        chip.DragOver += (_, e) => { if (!Kind(e)) return; e.Effects = Mine(e) ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true; };
+        chip.Drop += (_, e) =>
+        {
+            if (!Kind(e)) return;
+            e.Handled = true;
+            if (!Mine(e)) return;
+            string src = ((string)e.Data.GetData(DragFormat))[2..];
+            Dispatcher.BeginInvoke(new Action(() => DropRace(src, code)));
+        };
+        _leftChips.Add(code);
         return Pill(code, chip);
     }
 
