@@ -26,8 +26,10 @@ namespace EQLOverlay.Services;
 ///
 /// Rulers of Kunark (the official FAQ, 27 Nov): you reincarnate at the level cap, 55. Levels are per class
 /// and a loadout stands at its lowest class, so a class not yet reincarnated keeps a head start
-/// (<see cref="State.Levels"/>) that only counts when all three of a run's classes have one — the plan
-/// takes those trios whole (a run's <see cref="PlanRun.From"/>), and three classes at the cap are ready.
+/// (<see cref="State.Levels"/>) that only counts when all three of a run's classes have one (a run's
+/// <see cref="PlanRun.From"/>). The page no longer asks for levels (26 Dec) — every run reads from level 1.
+/// THE ORDER IS THE OWNER'S (26 Dec): loadout rows of three classes and a race, walked deep or wide
+/// (<see cref="Rows"/>, <see cref="Build"/>) — the greedy priority planner and its three modes are gone.
 /// </summary>
 public sealed class Reincarnation
 {
@@ -64,7 +66,12 @@ public sealed class Reincarnation
     {
         public List<string> ClassOrder { get; set; } = new();
         public List<string> RaceOrder { get; set; } = new();
+        /// <summary>Retired (26 Dec: the rows say what comes early) — kept so an older file still reads.</summary>
         public string Mode { get; set; } = "balanced";
+        /// <summary>How the loadout rows are walked: "deep" = a row three times in a row (owner, 26 Dec:
+        /// "gear management and skill / spell knowledge is better doing 3 runs of the same trio in a row"),
+        /// "wide" = every row once, then around again.</summary>
+        public string Walk { get; set; } = "deep";
         public List<DoneRun> Done { get; set; } = new();
         /// <summary>Finished reincarnations from before the tracking began, by class or race code.</summary>
         public Dictionary<string, int> Base { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -92,6 +99,8 @@ public sealed class Reincarnation
     public sealed record PlanRun(int Number, string Race, IReadOnlyList<string> Classes, int Penalty, IReadOnlyList<string> SetBy,
         IReadOnlyList<int> ClassUse, int RaceUse, bool Done, bool Locked)
     {
+        /// <summary>The loadout row this run walks (0-based) — −1 for a ticked run and for a run after the rows.</summary>
+        public int Row { get; init; } = -1;
         /// <summary>The level the loadout stands at before this run: its lowest class. 1 = a full levelling.</summary>
         public int From { get; init; } = 1;
         /// <summary>All three classes at the cap: nothing to level, the reincarnation can be taken as it is.</summary>
@@ -357,13 +366,15 @@ public sealed class Reincarnation
         if (!_all.TryGetValue(charKey, out var s)) _all[charKey] = s = new State();
         s.Base = new Dictionary<string, int>(s.Base ?? new(), StringComparer.OrdinalIgnoreCase);
         s.Done ??= new();
-        s.Levels = new Dictionary<string, int>((s.Levels ?? new()).Where(kv => kv.Value > 1 && Classes.Contains(kv.Key, StringComparer.OrdinalIgnoreCase)), StringComparer.OrdinalIgnoreCase);
+        // "Your levels now" left the page (owner, 26 Dec: "no need for that"): what an older file kept is dropped,
+        // every run reads as a full levelling.
+        s.Levels = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         // A ticked run is one race and three different classes — anything else never happened.
         s.Done.RemoveAll(d => d is null || !Races.Contains(d.Race, StringComparer.OrdinalIgnoreCase)
             || d.Classes is null || d.Classes.Where(c => Classes.Contains(c, StringComparer.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 3 || d.Classes.Count != 3);
         s.ClassOrder = Whole(s.ClassOrder, Classes, whoClasses);
         s.RaceOrder = Whole(s.RaceOrder, Races, unlockedFirst);
-        if (s.Mode is not ("low" or "balanced" or "mine")) s.Mode = "balanced";
+        if (s.Walk is not ("deep" or "wide")) s.Walk = "deep";
         return s;
     }
 
@@ -421,7 +432,61 @@ public sealed class Reincarnation
         order.InsertRange(0, lead);
     }
 
-    /// <summary>The whole road: the ticked runs as they were, then the runs still to do, best first.</summary>
+    // ---- the loadout rows (26 Dec, mock agreed) ---------------------------------------------
+    // The two priority lists ARE the rows: row r is classes 3r … 3r+2 of the class order plus race r of
+    // the race order. Sixteen classes fill five rows and leave one for the sixth; the last ten rows are a
+    // race alone. Nothing new is stored — a chip swap or a row move edits the two lists.
+
+    /// <summary>Rows that carry classes of their own: five trios and the sixteenth class.</summary>
+    public const int ClassRows = 6;
+
+    public sealed record LoadoutRow(int Index, IReadOnlyList<string> Classes, string Race);
+
+    private static List<string> WholeOrder(List<string>? have, string[] all) =>
+        (have ?? new()).Where(x => all.Contains(x, StringComparer.OrdinalIgnoreCase)).Select(x => x.ToUpperInvariant())
+            .Concat(all).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>The sixteen rows, most important first.</summary>
+    public static IReadOnlyList<LoadoutRow> Rows(State s)
+    {
+        var classes = WholeOrder(s.ClassOrder, Classes);
+        var races = WholeOrder(s.RaceOrder, Races);
+        return races.Select((race, r) => new LoadoutRow(r, classes.Skip(3 * r).Take(3).ToList(), race)).ToList();
+    }
+
+    /// <summary>Two chips trade places (a drop of one on the other).</summary>
+    public static bool Swap(List<string> order, string a, string b)
+    {
+        int i = order.FindIndex(x => x.Equals(a, StringComparison.OrdinalIgnoreCase)), j = order.FindIndex(x => x.Equals(b, StringComparison.OrdinalIgnoreCase));
+        if (i < 0 || j < 0 || i == j) return false;
+        (order[i], order[j]) = (order[j], order[i]);
+        return true;
+    }
+
+    /// <summary>A whole row — its trio and its race — moves to another place among the five full rows
+    /// (the sixth holds one class and stays last, or the trios would break apart).</summary>
+    public static bool MoveRow(State s, int from, int to)
+    {
+        int full = s.ClassOrder.Count / 3;
+        if (from == to || from < 0 || to < 0 || from >= full || to >= full || s.RaceOrder.Count <= Math.Max(from, to)) return false;
+        var blocks = Enumerable.Range(0, full).Select(i => s.ClassOrder.Skip(3 * i).Take(3).ToList()).ToList();
+        var rest = s.ClassOrder.Skip(3 * full).ToList();
+        var block = blocks[from];
+        blocks.RemoveAt(from);
+        blocks.Insert(to, block);
+        s.ClassOrder.Clear();
+        s.ClassOrder.AddRange(blocks.SelectMany(x => x).Concat(rest));
+        Move(s.RaceOrder, s.RaceOrder[from], to);
+        return true;
+    }
+
+    /// <summary>The whole road: the ticked runs as they were, then the ROWS walked in the owner's order —
+    /// deep (a row until its race has three ranks, the same trio every time) or wide (every row once, three
+    /// times around). A slot the row leaves open — the sixth row's two, a race-only row's three — takes
+    /// the class that will have been used least (its uses so far plus what its own row still owes it), the
+    /// owner's order breaking ties; deep keeps that pick for the row's three runs. The order cannot lower the bill (144 class
+    /// slots over 16 classes is nine each either way); it says what comes early. A locked race keeps its
+    /// place and is flagged.</summary>
     public static Plan Build(State s, IReadOnlySet<string>? lockedRaces = null)
     {
         lockedRaces ??= new HashSet<string>();
@@ -429,17 +494,15 @@ public sealed class Reincarnation
         var cc = new int[nC]; var rc = new int[nR];
         for (int i = 0; i < nC; i++) cc[i] = Math.Max(0, s.Base.GetValueOrDefault(Classes[i]));
         for (int i = 0; i < nR; i++) rc[i] = Math.Max(0, s.Base.GetValueOrDefault(Races[i]));
-        var wC = new double[nC]; var wR = new double[nR];
-        for (int i = 0; i < nC; i++) { int at = s.ClassOrder.IndexOf(Classes[i]); wC[i] = nC - (at < 0 ? nC : at); }
-        for (int i = 0; i < nR; i++) { int at = s.RaceOrder.IndexOf(Races[i]); wR[i] = nR - (at < 0 ? nR : at); }
-        double beta = s.Mode switch { "low" => 100, "mine" => 0.05, _ => 1.2 };
         // Where each class stands: its head start until a run reincarnates it, level 1 from then on.
         var lv = new int[nC];
         for (int i = 0; i < nC; i++) lv[i] = s.LevelOf(Classes[i]);
+        int Ci(string code) => Array.FindIndex(Classes, x => x.Equals(code, StringComparison.OrdinalIgnoreCase));
+        int Ri(string code) => Array.FindIndex(Races, x => x.Equals(code, StringComparison.OrdinalIgnoreCase));
 
         var runs = new List<PlanRun>();
         var rankThree = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        void Add(int r, int[] t, bool done)
+        void Add(int r, int[] t, bool done, int row = -1)
         {
             int from = Math.Min(lv[t[0]], Math.Min(lv[t[1]], lv[t[2]]));
             int pen = from >= LevelCap ? 0 : Penalty(cc[t[0]], cc[t[1]], cc[t[2]], rc[r]); // a loadout at the cap levels nothing
@@ -454,54 +517,67 @@ public sealed class Reincarnation
             int raceUse = ++rc[r];
             if (raceUse == Ranks) rankThree[Races[r]] = runs.Count + 1;
             foreach (int c in t) lv[c] = 1;
-            runs.Add(new PlanRun(runs.Count + 1, Races[r], t.Select(c => Classes[c]).ToList(), pen, by, use, raceUse, done, !done && lockedRaces.Contains(Races[r])) { From = from });
+            runs.Add(new PlanRun(runs.Count + 1, Races[r], t.Select(c => Classes[c]).ToList(), pen, by, use, raceUse, done, !done && lockedRaces.Contains(Races[r])) { From = from, Row = row });
         }
 
+        var lastTrio = new Dictionary<int, int[]>(); // what a race's last ticked run was played with
         foreach (var d in s.Done)
         {
-            int r = Array.FindIndex(Races, x => x.Equals(d.Race, StringComparison.OrdinalIgnoreCase));
-            var t = d.Classes.Select(c => Array.FindIndex(Classes, x => x.Equals(c, StringComparison.OrdinalIgnoreCase))).Where(i => i >= 0).Distinct().ToArray();
-            if (r >= 0 && t.Length == 3) Add(r, t, done: true);
+            int r = Ri(d.Race);
+            var t = d.Classes.Select(Ci).Where(i => i >= 0).Distinct().ToArray();
+            if (r >= 0 && t.Length == 3) { Add(r, t, done: true); lastTrio[r] = t; }
         }
 
-        for (int guard = 0; guard < 200 && (rc.Any(n => n < Ranks) || cc.Any(n => n < Ranks)); guard++)
+        bool deep = s.Walk != "wide";
+        var rows = Rows(s);
+        int[] priority = WholeOrder(s.ClassOrder, Classes).Select(Ci).ToArray();
+        int[] raceOrder = rows.Select(x => Ri(x.Race)).ToArray();
+
+        // What a class still has coming from its OWN row: an open slot goes to the class that will have been
+        // used least once the rows are through — or a row's classes, used early, would be taken again and again.
+        var rowOf = new int[nC];
+        foreach (var row in rows) foreach (string c in row.Classes) if (Ci(c) is >= 0 and var ci) rowOf[ci] = Ri(row.Race);
+        int Due(int c) => cc[c] + Math.Max(0, Ranks - rc[rowOf[c]]);
+
+        int[] TrioFor(LoadoutRow row, int r)
         {
-            var open = Enumerable.Range(0, nR).Where(r => rc[r] < Ranks).ToList();
-            var pool = open.Count == 0 ? Enumerable.Range(0, nR).ToList()
-                : open.Any(r => !lockedRaces.Contains(Races[r])) ? open.Where(r => !lockedRaces.Contains(Races[r])).ToList() : open;
-            // The even share: every class slot still to come, spread over the sixteen.
-            int left = Math.Max(rc.Sum(n => Math.Max(0, Ranks - n)), (int)Math.Ceiling(cc.Sum(n => Math.Max(0, Ranks - n)) / 3.0));
-            int share = Math.Max(cc.Max(), (int)Math.Ceiling((cc.Sum() + 3.0 * left) / nC));
-            var best = Pick(pool, share) ?? Pick(pool, int.MaxValue);
-            if (best is null) break;
-            Add(best.Value.Race, best.Value.Trio, done: false);
+            // the row's own classes stay on it — it is the owner's loadout, whatever ranks they hold
+            var t = row.Classes.Select(Ci).Where(i => i >= 0).Distinct().ToList();
+            // an open slot of a row already begun keeps the classes its ticked runs were played with (deep: one trio per row)
+            if (deep && t.Count < 3 && lastTrio.TryGetValue(r, out var was))
+                foreach (int c in was) if (t.Count < 3 && !t.Contains(c)) t.Add(c);
+            foreach (int c in priority.OrderBy(Due)) // stable: the owner's order breaks ties
+                if (t.Count < 3 && !t.Contains(c)) t.Add(c);
+            return t.ToArray();
         }
 
-        (int Race, int[] Trio)? Pick(List<int> pool, int share)
+        if (deep)
         {
-            (int, int[])? best = null; double bestScore = double.NegativeInfinity;
-            foreach (int r in pool)
-                for (int i = 0; i < nC; i++)
+            foreach (var row in rows)
+            {
+                int r = Ri(row.Race);
+                if (r < 0 || rc[r] >= Ranks) continue;
+                var t = TrioFor(row, r);
+                while (rc[r] < Ranks) Add(r, t, done: false, row.Index);
+            }
+        }
+        else
+        {
+            for (int pass = 1; pass <= Ranks; pass++)
+                foreach (var row in rows)
                 {
-                    if (cc[i] >= share) continue;
-                    for (int j = i + 1; j < nC; j++)
-                    {
-                        if (cc[j] >= share) continue;
-                        for (int k = j + 1; k < nC; k++)
-                        {
-                            if (cc[k] >= share) continue;
-                            int from = Math.Min(lv[i], Math.Min(lv[j], lv[k]));
-                            int pen = from >= LevelCap ? 0 : Penalty(cc[i], cc[j], cc[k], rc[r]);
-                            double gain = (rc[r] < Ranks ? wR[r] : 0) + (cc[i] < Ranks ? wC[i] : 0) + (cc[j] < Ranks ? wC[j] : 0) + (cc[k] < Ranks ? wC[k] : 0);
-                            // the levels a head start skips, on the penalty's own scale: a whole levelling saved = 100 points
-                            double score = gain - beta * pen + 0.02 * (wC[i] + wC[j] + wC[k]) - 0.4 * (cc[i] + cc[j] + cc[k])
-                                + beta * 100.0 * (from - 1) / (LevelCap - 1);
-                            if (score > bestScore) { bestScore = score; best = (r, new[] { i, j, k }); }
-                        }
-                    }
+                    int r = Ri(row.Race);
+                    if (r < 0 || rc[r] >= pass) continue;
+                    Add(r, TrioFor(row, r), done: false, row.Index);
                 }
-            if (best is { } b) Array.Sort(b.Item2, (x, y) => wC[y].CompareTo(wC[x])); // the trio reads most important first
-            return best;
+        }
+        // Every race is done and a class is not (ranks set by hand on races only): runs past the rows,
+        // on the race used least — a fourth run earns no rank but still counts.
+        for (int guard = 0; guard < 100 && cc.Any(n => n < Ranks); guard++)
+        {
+            var t = priority.Where(c => cc[c] < Ranks).Take(3).ToList();
+            foreach (int c in priority.OrderBy(c => cc[c])) if (t.Count < 3 && !t.Contains(c)) t.Add(c);
+            Add(raceOrder.OrderBy(r => rc[r]).First(), t.ToArray(), done: false);
         }
 
         int allAt = Classes.All(rankThree.ContainsKey) ? Classes.Max(c => rankThree[c]) : 0;
