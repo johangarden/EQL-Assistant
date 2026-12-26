@@ -4478,7 +4478,7 @@ public partial class App : Application
             && tw.HomeLines[3].StartsWith("Wrist is the fullest: 5 items, 3 your combo can wear", StringComparison.Ordinal)
             && tw.HomeLines[4].StartsWith("2 moves would socket 3 of 4 needs", StringComparison.Ordinal)
             && tw.HomeLines[5].Contains("★ High Elf", StringComparison.Ordinal)
-            && tw.HomeLines[6].StartsWith("2 of 48 runs done · next: ", StringComparison.Ordinal) && tw.HomeLines[6].EndsWith("at +0% XP", StringComparison.Ordinal)
+            && tw.HomeLines[6] == "2 of 48 runs done · next: OGR · SHD / SHM / ENC at +20% XP"
             && tw.HomeLines[7].Contains("focus families worn at their best", StringComparison.Ordinal)
             && tw.HomeLines[8] == "3 charms on 2 mobs · last: a wan ghoul knight (Beguile)"
             && tw.HomeLines[9].Contains("sphinx", StringComparison.Ordinal)
@@ -4755,21 +4755,42 @@ public partial class App : Application
             Check("reincarnation: the rule — ten per finished reincarnation of the most-used of the four, never the sum, capped at +300%",
                 Reincarnation.Penalty(0, 0, 0, 0) == 0 && Reincarnation.Penalty(3, 2, 1, 0) == 30 && Reincarnation.Penalty(1, 1, 1, 4) == 40 && Reincarnation.Penalty(40, 0, 0, 0) == 300);
             var fresh = new Reincarnation(null).For("t", trio);
-            var bal = Reincarnation.Build(fresh);
+            var bal = Reincarnation.Build(fresh); // deep, the default
             var sheet = Reincarnation.SheetOrder();
-            Check($"reincarnation: from scratch the road is 48 runs — every race three times, every class nine, peak +80%, no dearer than the community sheet (avg {bal.Average:0.0} vs {sheet.Average:0.0})",
-                bal.Runs.Count == 48 && Reincarnation.Races.All(r => bal.Runs.Count(x => x.Race == r) == 3)
-                && Reincarnation.Classes.All(c => bal.Runs.Count(x => x.Classes.Contains(c)) == 9)
-                && bal.Peak == 80 && sheet.Peak == 80 && bal.Average <= sheet.Average + 0.5
-                && bal.RankThreeAt.Count == 32 && bal.AllClassesAt > 0 && bal.AllClassesAt <= 20);
-            fresh.Mode = "mine";
-            var mine = Reincarnation.Build(fresh);
-            fresh.Mode = "low";
-            var low = Reincarnation.Build(fresh);
-            Check($"reincarnation: my picks first stays on the priority trio to its third rank (run 3, +20%); lowest XP opens with five free runs; (trio at rank 3: mine run {mine.TrioAt}, balanced {bal.TrioAt}, lowest {low.TrioAt})",
-                mine.TrioAt == 3 && mine.Runs[2].Penalty == 20 && mine.Runs.Take(3).All(r => r.Classes.SequenceEqual(trio))
-                && low.Runs.Take(5).All(r => r.Penalty == 0) && low.Runs[5].Penalty == 10 && low.Runs.Count == 48
-                && bal.TrioAt >= 3 && low.TrioAt >= 3);
+            var frows = Reincarnation.Rows(fresh);
+            bool Whole(Reincarnation.Plan p) => p.Runs.Count == 48 && Reincarnation.Races.All(r => p.Runs.Count(x => x.Race == r) == 3)
+                && Reincarnation.Classes.All(c => p.Runs.Count(x => x.Classes.Contains(c)) == 9);
+            Check($"reincarnation: the rows are the two orders — five trios, the sixteenth class, ten races alone; walked deep the road is 48 runs, a row three times in a row (+0 +10 +20), every race three times, every class nine, peak +80% (avg {bal.Average:0.0}, the community sheet {sheet.Average:0.0})",
+                fresh.Walk == "deep" && frows.Count == 16 && frows[0].Classes.SequenceEqual(trio) && frows[0].Race == fresh.RaceOrder[0]
+                && frows.Take(5).All(r => r.Classes.Count == 3) && frows[5].Classes.SequenceEqual(new[] { fresh.ClassOrder[15] }) && frows.Skip(6).All(r => r.Classes.Count == 0)
+                && Whole(bal) && bal.Peak == 80 && sheet.Peak == 80 && bal.RankThreeAt.Count == 32 && bal.AllClassesAt == 18 && bal.TrioAt == 3
+                && bal.Runs.Take(3).All(r => r.Classes.SequenceEqual(trio) && r.Race == fresh.RaceOrder[0] && r.Row == 0)
+                && bal.Runs.Take(3).Select(r => r.Penalty).SequenceEqual(new[] { 0, 10, 20 }) && bal.Runs[3] is { Row: 1, Penalty: 0 }
+                // the sixth row: its one class, the two open slots on the classes used least — your order breaks the tie
+                && bal.Runs.Skip(15).Take(3).All(r => r.Row == 5 && r.Classes.SequenceEqual(new[] { fresh.ClassOrder[15], "SHD", "SHM" }))
+                // a race alone keeps one trio for its three runs too
+                && bal.Runs.Skip(18).Chunk(3).All(ch => ch.All(r => r.Race == ch[0].Race && r.Classes.SequenceEqual(ch[0].Classes) && r.Row == ch[0].Row))
+                && bal.Runs.All(r => r.From == 1 && !r.Locked));
+            fresh.Walk = "wide";
+            var wide = Reincarnation.Build(fresh);
+            fresh.Walk = "deep";
+            Check($"reincarnation: walked wide every row runs once, then around again — rank 1 for everything first, a row's own trio every time (the first row's third rank in run {wide.TrioAt}); the bill is the same nine uses a class (peak +{wide.Peak}%)",
+                Whole(wide) && wide.Runs.Take(16).Select(r => r.Race).SequenceEqual(fresh.RaceOrder) && wide.Runs.Skip(16).Take(16).Select(r => r.Race).SequenceEqual(fresh.RaceOrder)
+                && wide.Runs.Take(5).All(r => r.Penalty == 0) && wide.Runs[16].Classes.SequenceEqual(trio) && wide.Runs[16].Row == 0
+                && wide.Runs[32].Classes.SequenceEqual(trio) && wide.TrioAt <= 33 && wide.Peak == 80
+                && Views.ReincarnationView.RunsOf(wide, 0, fresh.RaceOrder[0], fresh) == "runs 1 · 17 · 33" && Views.ReincarnationView.RunsOf(bal, 1, fresh.RaceOrder[1], fresh) == "runs 4–6");
+            {
+                var sw = new Reincarnation(null).For("s", trio);
+                string c3 = sw.ClassOrder[3], r0 = sw.RaceOrder[0], r1 = sw.RaceOrder[1];
+                bool swapped = Reincarnation.Swap(sw.ClassOrder, "ENC", c3) && sw.ClassOrder[2] == c3 && sw.ClassOrder[3] == "ENC" && !Reincarnation.Swap(sw.ClassOrder, "ENC", "ENC") && !Reincarnation.Swap(sw.ClassOrder, "ENC", "XXX");
+                var second = sw.ClassOrder.Skip(3).Take(3).ToList();
+                string last = sw.ClassOrder[15];
+                bool moved = Reincarnation.MoveRow(sw, 1, 0) && sw.ClassOrder.Take(3).SequenceEqual(second) && sw.RaceOrder[0] == r1 && sw.RaceOrder[1] == r0
+                    && sw.ClassOrder.Count == 16 && sw.ClassOrder.Distinct().Count() == 16 && sw.ClassOrder[15] == last
+                    && !Reincarnation.MoveRow(sw, 5, 0) && !Reincarnation.MoveRow(sw, 0, 5) && !Reincarnation.MoveRow(sw, 2, 2);
+                Check("reincarnation: a chip dropped on a chip trades places with it; a row moves whole — its trio and its race — among the five full rows, the sixteenth class stays last",
+                    swapped && moved && Reincarnation.Build(sw).Runs.Take(3).All(r => r.Classes.SequenceEqual(second) && r.Race == r1));
+            }
             // Rulers of Kunark (the official FAQ + owner, 27 Nov): you reincarnate at 55, levels are per class and a
             // loadout stands at its LOWEST class — classes never reincarnated keep a head start, but only together.
             {
@@ -4777,9 +4798,6 @@ public partial class App : Application
                 var fifty = new Reincarnation(null).For("f", trio);
                 foreach (string c in Reincarnation.Classes) fifty.Levels[c] = 50;
                 var kfp = Reincarnation.Build(fifty);
-                fifty.Mode = "low";
-                var fl = Reincarnation.Build(fifty);
-                fifty.Mode = "balanced";
                 foreach (string c in Reincarnation.Classes) fifty.Levels[c] = 55;
                 var atCap = Reincarnation.Build(fifty);
                 var kmix = new Reincarnation(null).For("m", trio);
@@ -4790,13 +4808,14 @@ public partial class App : Application
                 var mp = Reincarnation.Build(kmix);
                 var pips = new Reincarnation(null).For("p", trio);
                 pips.SetCount("WAR", 2);
-                Check($"reincarnation: Kunark rules — the cap is 55; 16 classes at 50 give five head-start runs (50→55, +0%) led by the priority trio, then {kfp.Runs.Count(r => r.From == 1)} full levellings (avg +{kfp.Average:0.0}%, peak +{kfp.Peak}%); at 55 those five are ready; a loadout stands at its lowest class",
+                Check($"reincarnation: Kunark rules — the cap is 55; a class never reincarnated keeps its level, so 16 classes at 50 make the first run of each full row a 50→55 (+0%), then {kfp.Runs.Count(r => r.From == 1)} full levellings (avg +{kfp.Average:0.0}%, peak +{kfp.Peak}%); at 55 those five are ready; a loadout stands at its lowest class",
                     Reincarnation.LevelCap == 55 && Reincarnation.SoftcapPerRun == 11
-                    && kfp.Runs.Count == 48 && kfp.Runs.Take(5).All(r => r is { From: 50, Penalty: 0, Ready: false }) && kfp.Runs.Take(5).SelectMany(r => r.Classes).Distinct().Count() == 15
-                    && kfp.Runs[0].Classes.SequenceEqual(trio) && kfp.Runs.Skip(5).All(r => r.From == 1) && fl.Runs.Count(r => r.From == 50) == 5
-                    && Math.Abs(kfp.Average - kfp.Runs.Skip(5).Average(r => (double)r.Penalty)) < 0.001 && kfp.Peak is >= 70 and <= 90
+                    && kfp.Runs.Count == 48 && kfp.Runs.Where(r => r.From == 50).Select(r => r.Number).SequenceEqual(new[] { 1, 4, 7, 10, 13 })
+                    && kfp.Runs.Where(r => r.From == 50).All(r => r is { Penalty: 0, Ready: false }) && kfp.Runs.Where(r => r.From != 50).All(r => r.From == 1)
+                    && kfp.Runs[0].Classes.SequenceEqual(trio)
+                    && Math.Abs(kfp.Average - kfp.Runs.Where(r => r.From == 1).Average(r => (double)r.Penalty)) < 0.001 && kfp.Peak is >= 70 and <= 90
                     && Reincarnation.Classes.All(c => kfp.Runs.Count(x => x.Classes.Contains(c)) == 9)
-                    && atCap.Runs.Take(5).All(r => r is { Ready: true, Penalty: 0, SetBy.Count: 0 }) && atCap.Runs.Skip(5).All(r => !r.Ready && r.From == 1)
+                    && atCap.Runs.Count(r => r.Ready) == 5 && atCap.Runs.Where(r => r.Ready).All(r => r is { Penalty: 0, SetBy.Count: 0 }) && atCap.Runs.Where(r => !r.Ready).All(r => r.From == 1)
                     && kmix.LevelOf("CLR") == 55 && kmix.LevelOf("SHM") == 1
                     && mp.Runs[0] is { Done: true, From: 37 } && mp.Runs[1] is { Done: true, From: 1 } && mp.Runs[2] is { Done: true, From: 1, Penalty: 10 }
                     && Reincarnation.RunsDone(kmix) == 3 && Reincarnation.RunsDone(fifty) == 0 && Reincarnation.RunsDone(pips) == 1
@@ -4810,10 +4829,12 @@ public partial class App : Application
             var locked = new HashSet<string> { "FRG", "HDE" };
             var hp = Reincarnation.Build(hist, locked);
             var todo = hp.Runs.Where(r => !r.Done).ToList();
-            Check("reincarnation: ticked runs lead the road with the penalties they had (+0%, +10%), hand-set counts move the rest, and locked races come last, flagged",
-                hp.Runs[0] is { Done: true, Penalty: 0 } && hp.Runs[1] is { Done: true, Penalty: 10 } && hp.Runs[1].SetBy.Count == 4
+            Check("reincarnation: ticked runs lead the road with the penalties they had (+0%, +10%), hand-set counts move the rest, and a locked race keeps the place its row has — flagged",
+                hp.Runs[0] is { Done: true, Penalty: 0, Row: -1 } && hp.Runs[1] is { Done: true, Penalty: 10 } && hp.Runs[1].SetBy.Count == 4
                 && hist.Count("WAR") == 2 && hist.Base["WAR"] == 2 && hist.Count("SHD") == 2 && !hist.Base.ContainsKey("SHD") && hp.Runs.Count == 48
-                && todo.Skip(todo.Count - 6).All(r => r.Locked && locked.Contains(r.Race)) && todo.Take(todo.Count - 6).All(r => !r.Locked)
+                && todo.Count(r => r.Locked) == 6 && todo.All(r => r.Locked == locked.Contains(r.Race))
+                && todo.Where(r => r.Locked).Min(r => r.Number) < todo.Where(r => !r.Locked).Max(r => r.Number)
+                && todo.Count(r => r.Race == "OGR") == 1 // two of its three are ticked
                 && todo.Count(r => r.Classes.Contains("WAR") && r.ClassUse[r.Classes.ToList().IndexOf("WAR")] <= 3) == 1);
             var order = new List<string> { "A", "B", "C", "D" };
             Reincarnation.Move(order, "D", 1);
@@ -4822,37 +4843,50 @@ public partial class App : Application
             try { File.Delete(rtPath); } catch { /* fresh */ }
             var w1 = new Reincarnation(rtPath);
             var ws = w1.For("thorrak_paineel", trio);
-            ws.Mode = "mine"; ws.Done.Add(new Reincarnation.DoneRun { Race = "TRL", Classes = trio.ToList() }); ws.SetCount("BRD", 1);
+            ws.Walk = "wide"; ws.Levels["WAR"] = 50; ws.Done.Add(new Reincarnation.DoneRun { Race = "TRL", Classes = trio.ToList() }); ws.SetCount("BRD", 1);
             ws.Done.Add(new Reincarnation.DoneRun { Race = "TRL", Classes = new List<string> { "SHD", "SHD", "ENC" } }); // never happened
             w1.Save();
             var back = new Reincarnation(rtPath).For("thorrak_paineel");
-            Check("reincarnation: a drag takes the target's place, a picked trio leads the order, and the plan survives a restart — a run that is not three classes is dropped",
+            Check("reincarnation: a strip drag takes the target's place, and the plan survives a restart — the walk kept, a run that is not three classes dropped, levels an older file held let go",
                 string.Join("", order) == "ADBC" && fresh.ClassOrder.Take(3).SequenceEqual(new[] { "WIZ", "MAG", "NEC" }) && fresh.ClassOrder.Count == 16
-                && back.Mode == "mine" && back.Done.Count == 1 && back.Done[0].Race == "TRL" && back.Count("BRD") == 1 && back.ClassOrder.Take(3).SequenceEqual(trio));
+                && back.Walk == "wide" && back.Levels.Count == 0 && back.Done.Count == 1 && back.Done[0].Race == "TRL" && back.Count("BRD") == 1 && back.ClassOrder.Take(3).SequenceEqual(trio));
 
             tw.ShowPage("reinc");
             var rv = tw.ReincForTest!;
             var p0 = rv.PlanForTest!;
             bool page = tw.PageShown == "reinc" && p0.Runs.Count == 48 && rv.RowCountForTest == 48 && p0.Runs.Count(r => r.Done) == 2
                 && rv.TileLines.Count == 5 && rv.TileLines[0].StartsWith("RUNS DONE: 2 / 48", StringComparison.Ordinal) && rv.TileLines[1].StartsWith("CLASS RANKS: 6 / 48", StringComparison.Ordinal)
-                && rv.TileLines[3].StartsWith("NEXT RUN: 1→55 at +0%", StringComparison.Ordinal);
+                && rv.TileLines[3].StartsWith("NEXT RUN: 1→55 at +20%", StringComparison.Ordinal) // the Ogre trio's third run: deep stays on the row
+                && rv.RowLinesForTest.Count == 16 && rv.RowLinesForTest[0] == "1 SHD SHM ENC + OGR · run 3" && rv.RowLinesForTest[1].EndsWith(" · runs 4–6", StringComparison.Ordinal)
+                && rv.RowLinesForTest[5].Contains(" any any + ", StringComparison.Ordinal) && rv.RowLinesForTest[5].EndsWith(" · runs 16–18", StringComparison.Ordinal)
+                && rv.RowLinesForTest.Skip(6).Select(l => l.Split(' ')[0]).SequenceEqual(Enumerable.Range(7, 10).Select(n => n.ToString()));
             var lockedRuns = p0.Runs.Where(r => r.Locked).ToList();
-            bool waits = lockedRuns.Count > 0 && lockedRuns.Min(r => r.Number) > p0.Runs.Where(r => !r.Done && !r.Locked).Max(r => r.Number);
+            bool waits = lockedRuns.Count > 0 && lockedRuns.All(r => r.Row >= 0);
             rv.ClickRunForTest(p0.Next!.Number);
             bool ticked = rv.PlanForTest!.Runs.Count(r => r.Done) == 3 && rv.TileLines[0].StartsWith("RUNS DONE: 3 / 48", StringComparison.Ordinal);
             rv.ClickRunForTest(3);
             bool unticked = rv.PlanForTest!.Runs.Count(r => r.Done) == 2;
-            rv.SetModeForTest("mine");
-            bool mineNext = rv.PlanForTest!.Next!.Classes.SequenceEqual(trio) && rv.PlanForTest.TrioAt == 3;
+            rv.SetWalkForTest("wide");
+            bool mineNext = rv.RowLinesForTest[0] == "1 SHD SHM ENC + OGR · run 33" && rv.PlanForTest!.Next!.Row == 1; // its third run waits for the last pass
+            rv.SetWalkForTest("deep");
+            mineNext &= rv.PlanForTest!.Next!.Classes.SequenceEqual(trio) && rv.PlanForTest.TrioAt == 3;
             rv.ClickPipForTest("WAR", 2);
             bool pip = rv.TileLines[1].StartsWith("CLASS RANKS: 8 / 48", StringComparison.Ordinal);
             rv.ClickPipForTest("WAR", 2); // the same pip again takes it back
             pip &= rv.TileLines[1].StartsWith("CLASS RANKS: 7 / 48", StringComparison.Ordinal);
-            rv.PickTrioForTest("WIZ", "MAG", "NEC");
-            bool led = rv.PlanForTest!.Next!.Classes.SequenceEqual(new[] { "WIZ", "MAG", "NEC" });
-            rv.MoveForTest("BRD", 0);
-            led &= rv.PlanForTest!.Next!.Classes[0] == "BRD";
-            Check("reincarnation: the page lays out the 48 runs on the demo (two ticked), ticks and unticks a run, follows the mode, the pips, a picked trio and a drag — unlocked races first",
+            rv.DropForTest("WIZ", "SHD");   // a class chip on a class chip: they trade places
+            bool led = rv.PlanForTest!.Next!.Classes.SequenceEqual(new[] { "WIZ", "SHM", "ENC" }) && rv.RowLinesForTest[0].StartsWith("1 WIZ SHM ENC + OGR", StringComparison.Ordinal);
+            rv.DropForTest("WIZ", "OGR");   // a class is no race: nothing moves
+            led &= rv.RowLinesForTest[0].StartsWith("1 WIZ SHM ENC + OGR", StringComparison.Ordinal);
+            string secondRow = rv.RowLinesForTest[1][2..rv.RowLinesForTest[1].IndexOf(" · ", StringComparison.Ordinal)];
+            rv.MoveRowForTest(1, 0);        // the grip: the whole loadout goes first
+            led &= rv.RowLinesForTest[0].StartsWith("1 " + secondRow + " · runs 3–5", StringComparison.Ordinal) && rv.RowLinesForTest[1].StartsWith("2 WIZ SHM ENC + OGR · run 6", StringComparison.Ordinal);
+            string s7 = rv.RowLinesForTest[6][2..], s10 = rv.RowLinesForTest[9][3..], rowRace = rv.RowLinesForTest[2].Split(' ')[5];
+            rv.DropForTest(s10, s7);        // within the strip: the dragged race takes the place
+            led &= rv.RowLinesForTest[6] == "7 " + s10 && rv.RowLinesForTest[7] == "8 " + s7;
+            rv.DropForTest(s10, rowRace);   // strip race on a row's race: they trade places
+            led &= rv.RowLinesForTest[2].Split(' ')[5] == s10 && rv.RowLinesForTest[6] == "7 " + rowRace;
+            Check("reincarnation: the page lays out the 48 runs on the demo (two ticked), its left card the loadout rows with their runs; ticks and unticks a run, follows deep / wide, the pips, a chip swap, a row move and the race strip — a locked race stays in its row",
                 page && waits && ticked && unticked && mineNext && pip && led);
             // What the ranks are worth (owner, 26 Nov: "mouse over information for each class and race"): eqlwiki's Special AAs.
             var gains = Reincarnation.Abilities;
@@ -4933,36 +4967,21 @@ public partial class App : Application
             Check($"reincarnation: the sheet's eight sections are headed in teal, not the card's faintest ink ({string.Join(" · ", rv.GroupHeadsForTest.Select(h => h.Split(' ')[0]))})",
                 rv.GroupHeadsForTest.Count == 8 && rv.GroupHeadsForTest[0] == "EVERY REINCARNATION #FF4FC3F7" && rv.GroupHeadsForTest[1] == "OFFENSE #FF4FC3F7"
                 && rv.GroupHeadsForTest.All(h => h.EndsWith("#FF4FC3F7", StringComparison.Ordinal)) && rv.GroupHeadsForTest[7].StartsWith("ACTIVATED ABILITIES", StringComparison.Ordinal));
-            // Levelling, not "XP penalty" (owner, 27 Nov: "i have all the classes at lvl 50 … but the line says 0%"): a row says
-            // where the loadout stands and what the way to 55 costs; three classes at the cap read "ready".
+            // The page asks for no levels any more (owner, 26 Dec): every run reads as a full levelling, the pill is
+            // what the run LEAVES (27 Nov), no row is green.
             {
-                rv.SetModeForTest("balanced");
-                bool plain = rv.LevelsLineForTest == "every class from level 1" && rv.PlanCellsForTest.Count == 48 && rv.PlanCellsForTest.All(c => c.StartsWith("1→55 +", StringComparison.Ordinal));
-                rv.SetLevelsForTest(50);
-                var lp = rv.PlanForTest!;
-                bool cells = rv.PlanCellsForTest.Count == 48 && lp.Runs.Select(r => r.Ready ? "ready" : $"{r.From}→55 +{r.Penalty}%").SequenceEqual(rv.PlanCellsForTest)
-                    && rv.PlanCellsForTest[0] == "50→55 +0%" && rv.PlanCellsForTest[1] == "1→55 +10%" && lp.Runs.Count(r => !r.Done && r.From == 50) == 4
-                    && rv.LevelsLineForTest == "all 16 classes at level 50" && rv.TileLines[3].StartsWith("NEXT RUN: 50→55 at +0%", StringComparison.Ordinal) && rv.TileLines[4].Contains("4 runs start higher", StringComparison.Ordinal) is false;
-                string tip = rv.PlanRowTipForTest(1), tile = rv.TileLines[4], soft = rv.NowLines[0];
-                rv.SetLevelsForTest(55);
-                bool ready = rv.PlanCellsForTest.Count(c => c == "ready") == 5 && rv.TileLines[3].StartsWith("NEXT RUN: Ready", StringComparison.Ordinal) && rv.TileLines[3].EndsWith("nothing to level", StringComparison.Ordinal);
-                // … and the pill beside it is what the run EARNS (owner, 27 Nov: "it still gives me 10% penalty right? that was
-                // replaced with the ready pill" — so ready is the ROW, green, and the pill stays): +10% on a first run.
                 var rp = rv.PlanForTest!;
-                bool afterPills = rv.PlanAfterForTest.Count == 48 && rv.GreenRowsForTest == 5 && rv.PlanAfterForTest[0] == "+10%" && rv.PlanAfterForTest[1] == "+20%"
+                bool plain = rv.PlanCellsForTest.Count == 48 && rv.PlanCellsForTest.All(c => c.StartsWith("1→55 +", StringComparison.Ordinal)) && rv.GreenRowsForTest == 0;
+                bool afterPills = rv.PlanAfterForTest.Count == 48 && rv.PlanAfterForTest[0] == "+10%" && rv.PlanAfterForTest[1] == "+20%"
                     && rp.Runs.Select(r => "+" + Views.ReincarnationView.AfterOf(r) + "%").SequenceEqual(rv.PlanAfterForTest)
-                    && rp.Runs.Where(r => r.Ready).All(r => Views.ReincarnationView.AfterOf(r) >= 10)
-                    && rp.Runs.Where(r => !r.Ready).All(r => Views.ReincarnationView.AfterOf(r) == r.Penalty + 10)
+                    && rp.Runs.All(r => Views.ReincarnationView.AfterOf(r) == r.Penalty + 10)
                     && Views.ReincarnationView.AfterSetBy(rp.Runs[0]).SequenceEqual(new[] { "SHD", "SHM", "ENC", "OGR" })
                     && rp.Runs.All(r => Views.ReincarnationView.AfterSetBy(r).Count >= 1);
-                rv.SetLevelsForTest(1); rv.SetLevelsForTest(50, "WAR", "BER");
-                string someLine = rv.LevelsLineForTest;
-                rv.SetLevelsForTest(1);
-                rv.SetModeForTest("mine");
-                Check($"reincarnation: a row says what to level before the reincarnation — 50→55 +0% for a trio still at 50, 1→55 +10% once reincarnated, \"ready\" at 55 — and its mouse-over what the four carry afterwards ({tile} · {soft})",
-                    plain && cells && ready && afterPills && someLine == "2 of 16 classes above level 1" && rv.LevelsLineForTest == "every class from level 1"
-                    && tip.Contains("First: level 50 → 55 at +0% XP", StringComparison.Ordinal) && tip.Contains("Then (the pill): ", StringComparison.Ordinal) && tip.Contains("OGR +10%", StringComparison.Ordinal)
-                    && tile.Contains("5 runs start higher", StringComparison.Ordinal) && soft.StartsWith("Stat soft caps: +", StringComparison.Ordinal) && soft.EndsWith("11 per run", StringComparison.Ordinal));
+                string tip = rv.PlanRowTipForTest(1), tile = rv.TileLines[4], soft = rv.NowLines[0];
+                Check($"reincarnation: with no levels asked every run is a 1→55, the pill what it leaves, and a row's mouse-over what the four carry afterwards ({tile} · {soft})",
+                    plain && afterPills
+                    && tip.Contains("First: level 1 → 55 at +0% XP", StringComparison.Ordinal) && tip.Contains("Then (the pill): ", StringComparison.Ordinal) && tip.Contains("OGR +10%", StringComparison.Ordinal)
+                    && tile.Contains("the community sheet", StringComparison.Ordinal) && soft.StartsWith("Stat soft caps: +", StringComparison.Ordinal) && soft.EndsWith("11 per run", StringComparison.Ordinal));
             }
             // A stat line lights its givers (owner, 27 Nov: "when i mouse over a stat in the side panel it highlights
             // the class/race pill related to it"): the order chip, the progress row and every run of the road.
@@ -4994,9 +5013,6 @@ public partial class App : Application
             var spill = Reincarnation.Classes.Concat(Reincarnation.Races).Where(c => !rv.GainsFitForTest(c)).ToList();
             Check($"reincarnation: no mouse-over runs off its card — long rank values (Iksar, Kerran, Froglok) wrap onto rows of their own{(spill.Count > 0 ? " — spilling: " + string.Join(", ", spill) : "")}",
                 spill.Count == 0);
-            double trioNeeds = rv.TrioNeedsForTest, wideNeeds = Views.ReincarnationView.NeedsAcross(new Views.ClassPicker("X"));
-            Check($"reincarnation: the priority trio's chips fit their column whole even with the card's scrollbar showing ({trioNeeds:0} of {Views.ReincarnationView.TrioRoom:0}) — the stock 58-wide chips would not ({wideNeeds:0})",
-                trioNeeds > 200 && trioNeeds <= Views.ReincarnationView.TrioRoom && wideNeeds > Views.ReincarnationView.TrioRoom);
         }
         // Every page twice, in and out of order (owner, 29 Sep: the second Resists visit threw
         // "Specified element is already the logical child of another element").
@@ -7376,8 +7392,7 @@ public partial class App : Application
             string sub = page.Contains(':') ? page[(page.IndexOf(':') + 1)..] : "";
             if (sub.Equals("reinc:wide", StringComparison.OrdinalIgnoreCase)) { tw.Width = 1720; tw.ShowPage("reinc"); }          // four columns
             else if (sub.Equals("reinc:hover", StringComparison.OrdinalIgnoreCase)) { tw.Width = 1720; tw.ShowPage("reinc"); tw.ReincForTest?.SetWideForTest(true); tw.ReincForTest?.HoverStatForTest("Chance to hit"); } // a stat line lighting its giver
-            else if (sub.Equals("reinc:levels", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.SetLevelsForTest(50); tw.ReincForTest?.OpenLevelsForTest(); } // every class at 50, the levels block open
-            else if (sub.Equals("reinc:ready", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.SetLevelsForTest(Reincarnation.LevelCap); } // every class at the cap: the trios still whole are green rows
+            else if (sub.Equals("reinc:walkwide", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.SetWalkForTest("wide"); } // the rows walked wide
             else if (sub.Equals("reinc:now", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.ShowRightForTest("now"); } // the right card's other face
             else if (sub.Length > 0) tw.ShowPage(sub);
             if (Environment.GetEnvironmentVariable("EQL_FOCUS_OPEN") is { Length: > 0 }) tw.FocusForTest?.OpenWantsForTest(); // the marks unfolded

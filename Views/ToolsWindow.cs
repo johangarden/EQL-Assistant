@@ -285,7 +285,7 @@ public sealed class ToolsWindow : Window
                 }
                 case "reinc":
                 {
-                    const string purpose = "All 48 class ranks and 48 race ranks — the order that costs least, with what matters to you first.";
+                    const string purpose = "All 48 class ranks and 48 race ranks — your loadouts in your order, run by run.";
                     var store = _reincStore ??= new Reincarnation(_c.ReincarnationPath);
                     var (lockedRaces, unlockedRaces) = Reincarnation.RacesFrom(_c.Races);
                     var road = Reincarnation.Build(store.For(_c.CharKey(), combo, unlockedRaces), lockedRaces);
