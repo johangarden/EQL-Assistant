@@ -572,6 +572,13 @@ these, so merged cross-machine history survives a reset).
   keyword matches with or without "?". `Quest.Parallel` (the ranger's Swiftwind + Earthcaller): no step
   vouches for the whole quest. Hand-ticked kinds: buy · forage · ground · pickpocket · talk · cast ·
   quest · give (a hand-in whose taker the wiki does not name).
+- **Class badges on every quest pack** (26 Dec, mock agreed): `QuestLinesView.BuildBadges` draws the Plane of Sky's
+  overview header (`SkyWindow.ClassBadges` / `BuildArc` / `RankClasses`, `ClassGlyphs`) above the pills — ALL, the
+  finished classes, the rest most complete first, a blue dot on your /who classes. Only classes the pack has a quest
+  for get a badge. A class pack's ring counts that quest's STEPS, Notable quests counts quest LINES (any-class lines
+  count under ALL and show under every class). A click = that class alone (`_class`; a class pack selects its quest),
+  ALL = everything — the old "All N" pill is gone; Fits my combo / ★ Tracked stay, clear the badge, and a second
+  click on a lit pill goes back to ALL.
 - **Trials of Cabilis pack** (16 Dec): Kunark's six Cabilis class quest lines ("pseudo-epics" — the
   game's news post of 4 Dec 2026: WAR Pride of the Legion · SHD Greenmist · MNK Whistling Fists · SHM
   Skyiron Cudgel of the Ancients · NEC Demi-Lich Skullcap · BST Claw of the Spiritual Elder; by CLASS,
