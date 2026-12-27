@@ -36,7 +36,8 @@ public partial class MeterWindow : Window
     // lives in the fight report). The plumbing stays: GetRows(healing) etc.
     private readonly bool _showHealing = false;
     private bool _soloMode;
-    private bool _petExpanded;
+    // Each pet folds on its own (27 Dec: two and three pets at once).
+    private readonly HashSet<string> _petsExpanded = new(StringComparer.OrdinalIgnoreCase);
     private bool _selfExpanded; // your split opens as you left it — folded by default (16 Oct); the pet's starts folded
     private readonly MeterRowViewModel _selfHeaderVm = new();
 
@@ -44,6 +45,13 @@ public partial class MeterWindow : Window
     // once dressed player and pet in near-twin golds.
     private static readonly Brush SelfBarFill = Freeze(Color.FromRgb(0x4F, 0xC3, 0xF7));
     private static readonly Brush PetBarFill = Freeze(Color.FromRgb(0x9C, 0xCC, 0x65));
+    // The first pet keeps the green every pet has worn; a second and a third get their own.
+    private static readonly Brush[] PetFills =
+    {
+        PetBarFill,
+        Freeze(Color.FromRgb(0xD4, 0x8A, 0xC0)),
+        Freeze(Color.FromRgb(0x4D, 0xB6, 0xAC)),
+    };
     private int _nextColor;
 
     private const int MaxSoloRows = 10; // a dot build runs more lanes than a group does players
@@ -212,17 +220,30 @@ public partial class MeterWindow : Window
     /// its view-model through whatever visual it landed on.</summary>
     private void Rows_Click(object sender, MouseButtonEventArgs e)
     {
-        if ((e.OriginalSource as FrameworkElement)?.DataContext is MeterRowViewModel { IsFold: true })
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is MeterRowViewModel { IsFold: true } fold)
         {
             e.Handled = true; // don't start a window drag
-            _petExpanded = !_petExpanded;
+            if (!_petsExpanded.Remove(fold.FoldKey)) _petsExpanded.Add(fold.FoldKey);
             Refresh();
         }
     }
 
     /// <summary>Selftest hooks: fold/unfold the solo header and read the rows.</summary>
     internal void SetSelfExpandedForTest(bool expanded) { _selfExpanded = expanded; Refresh(); }
-    internal void SetPetExpandedForTest(bool expanded) { _petExpanded = expanded; Refresh(); }
+    internal void SetPetExpandedForTest(bool expanded)
+    {
+        _petsExpanded.Clear();
+        if (expanded) foreach (var n in _parser.FightPets(_showHealing)) _petsExpanded.Add(n);
+        Refresh();
+    }
+    internal void SetPetExpandedForTest(string pet, bool expanded)
+    {
+        if (expanded) _petsExpanded.Add(pet); else _petsExpanded.Remove(pet);
+        Refresh();
+    }
+    internal string SelfHeaderForTest => _selfHeaderVm.Name + " | " + _selfHeaderVm.ValueText;
+    internal string IncomingPetForTest => IncomingPetRow.Visibility == Visibility.Visible
+        ? IncomingPetLabel.Text + " | " + IncomingPetValue.Text + " | " + (IncomingPetRow.ToolTip as string ?? "") : "";
     internal IReadOnlyList<MeterRowViewModel> RowsForTest => _rows;
 
     private void SelfHeader_Click(object sender, MouseButtonEventArgs e)
@@ -381,23 +402,31 @@ public partial class MeterWindow : Window
         // for things that deal damage. The drill-down keeps the resist rows.
         mine = mine.Where(r => r.Total > 0 || r.Hits > 0).ToList();
 
-        bool hasPet = !string.IsNullOrWhiteSpace(_parser.ActivePet);
-        var pet = hasPet
-            ? _showHealing
-                ? _parser.GetHealAbilityRows(_parser.ActivePet)
-                : _parser.GetAbilityRows(_parser.ActivePet)
-            : new List<CombatParser.Row>();
+        // A bar per pet with numbers in this fight (27 Dec, mock agreed): the warder and a
+        // summoned pet side by side under bifurcation, up to three under the new stances.
+        var pets = _parser.FightPets(_showHealing)
+            .Select(n => (Name: n, Rows: _showHealing ? _parser.GetHealAbilityRows(n) : _parser.GetAbilityRows(n)))
+            .Select(p => (p.Name, p.Rows, Total: p.Rows.Sum(r => r.Total)))
+            .Where(p => p.Total > 0)
+            .OrderByDescending(p => p.Total)
+            .ToList();
+        // A pet's colour follows its NAME, not its rank — the bars trade places, never colours.
+        var colourOf = pets.Select(p => p.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        Brush PetFill(string name) => PetFills[Math.Max(0, colourOf.IndexOf(name)) % PetFills.Length];
 
         double dur = _parser.DurationSeconds;
         double selfTotal = mine.Sum(r => r.Total);
-        double petTotal = pet.Sum(r => r.Total);
+        double petTotal = pets.Sum(p => p.Total);
         double combined = selfTotal + petTotal;
 
         SelfHeaderRow.Visibility = Visibility.Visible;
         RowsControl.Margin = new Thickness(24, 3, 0, 0);
-        _selfHeaderVm.Name = petTotal > 0
-            ? $"{_parser.SelfName.Trim()} + pet"
-            : _parser.SelfName.Trim();
+        _selfHeaderVm.Name = pets.Count switch
+        {
+            0 => _parser.SelfName.Trim(),
+            1 => $"{_parser.SelfName.Trim()} + pet",
+            _ => $"{_parser.SelfName.Trim()} + {pets.Count} pets",
+        };
         _selfHeaderVm.Fraction = combined > 0 ? 1 : 0;
         _selfHeaderVm.ValueText = $"{FormatDps(dur > 0 ? combined / dur : 0)}  ({FormatNum(combined)})";
         _selfHeaderVm.Fill = SelfBarFill;
@@ -405,83 +434,79 @@ public partial class MeterWindow : Window
         SelfHeaderChevron.Text = _selfExpanded ? "▼" : "▶";
 
         var fills = new List<Action<MeterRowViewModel>>();
+
+        // One pet's TOTAL bar, and its own split tabbed in beneath when that pet is unfolded
+        // (percentages there are shares of that pet's total).
+        void AddPet((string Name, List<CombatParser.Row> Rows, double Total) p, double top)
+        {
+            bool open = _petsExpanded.Contains(p.Name);
+            fills.Add(vm =>
+            {
+                vm.Name = (open ? "▼ " : "▶ ") + $"{p.Name} (pet)";
+                vm.Fraction = p.Total / top;
+                double pct = combined > 0 ? p.Total / combined * 100 : 0;
+                vm.ValueText = $"{FormatDps(dur > 0 ? p.Total / dur : 0)}  ({FormatNum(p.Total)}, {pct:0}%)";
+                vm.Fill = PetFill(p.Name);
+                vm.Detail = "click to fold this pet's per-ability split in and out";
+                vm.IsFold = true;
+                vm.FoldKey = p.Name;
+                vm.Margin = new Thickness(0, 0, 0, 3);
+                vm.BarHeight = 22; // a TOTAL bar, like the header
+            });
+            if (!open) return;
+            double petTop = p.Rows.Count > 0 ? Math.Max(p.Rows[0].Total, 1) : 1;
+            foreach (var pr in p.Rows.Take(MaxSoloRows))
+                fills.Add(vm => FillAbilityVm(vm, pr, petTop, p.Total, new Thickness(16, 0, 0, 3)));
+        }
+
         if (_selfExpanded)
         {
-            // Your top abilities and the pet, ranked together on one scale;
+            // Your top abilities and the pets, ranked together on one scale;
             // percentages read against the header's combined total.
             var ranked = mine.Take(MaxSoloRows)
-                .Select(r => (r.Total, Row: (CombatParser.Row?)r))
+                .Select(r => (r.Total, Row: (CombatParser.Row?)r, Pet: -1))
                 .ToList();
-            if (petTotal > 0) ranked.Add((petTotal, null));
-            ranked.Sort((a, b) => b.Total.CompareTo(a.Total));
+            for (int i = 0; i < pets.Count; i++) ranked.Add((pets[i].Total, null, i));
+            ranked.Sort((x, y) => y.Total.CompareTo(x.Total));
             double top = ranked.Count > 0 ? Math.Max(ranked[0].Total, 1) : 1;
 
-            foreach (var (total, maybeRow) in ranked)
+            foreach (var (_, maybeRow, petIx) in ranked)
             {
                 if (maybeRow is { } r)
-                {
                     fills.Add(vm => FillAbilityVm(vm, r, top, combined, new Thickness(0, 0, 0, 3)));
-                    continue;
-                }
-                double t = total;
-                fills.Add(vm =>
-                {
-                    vm.Name = (_petExpanded ? "▼ " : "▶ ") + $"{_parser.ActivePet} (pet)";
-                    vm.Fraction = t / top;
-                    double pct = combined > 0 ? t / combined * 100 : 0;
-                    vm.ValueText = $"{FormatDps(dur > 0 ? t / dur : 0)}  ({FormatNum(t)}, {pct:0}%)";
-                    vm.Fill = PetBarFill;
-                    vm.Detail = "click to fold the pet's per-ability split in and out";
-                    vm.IsFold = true;
-                    vm.Margin = new Thickness(0, 0, 0, 3);
-                    vm.BarHeight = 22; // a TOTAL bar, like the header
-                });
-                if (_petExpanded)
-                {
-                    // The pet's own split, tabbed in beneath its row; its
-                    // percentages are shares of the PET's total.
-                    double petTop = pet.Count > 0 ? Math.Max(pet[0].Total, 1) : 1;
-                    foreach (var pr in pet.Take(MaxSoloRows))
-                        fills.Add(vm => FillAbilityVm(vm, pr, petTop, petTotal, new Thickness(16, 0, 0, 3)));
-                }
+                else
+                    AddPet(pets[petIx], top);
             }
         }
         else if (petTotal > 0)
         {
-            // Folded with a pet in play (owner, 8 Sep): the header keeps the
-            // combined number, and two total bars beneath it split it — you
-            // and the pet, ranked, each a share of the combined total — so
+            // Folded with pets in play (owner, 8 Sep): the header keeps the
+            // combined number, and total bars beneath it split it — you
+            // and each pet, ranked, each a share of the combined total — so
             // "how much is the pet" still reads at a glance without the
             // ability list. The bars are shares of the HEADER (67% + 33%
-            // fills the header's width), not of the larger of the two
-            // (owner, 11 Sep: "shouldn't 67% fill 67%?").
+            // fills the header's width), not of the largest
+            // (owner, 11 Sep: "shouldn't 67% fill 67%?"). A pet's bar folds its
+            // own split out even here (owner, 16 Oct).
             double top = Math.Max(1, combined);
-            var pair = new List<(double Total, bool IsPet)> { (selfTotal, false), (petTotal, true) };
-            pair.Sort((a, b) => b.Total.CompareTo(a.Total));
-            foreach (var (t, isPet) in pair)
+            var bars = new List<(double Total, int Pet)> { (selfTotal, -1) };
+            for (int i = 0; i < pets.Count; i++) bars.Add((pets[i].Total, i));
+            bars.Sort((x, y) => y.Total.CompareTo(x.Total));
+            foreach (var (total, petIx) in bars)
             {
-                double total = t;
-                bool pet2 = isPet;
+                if (petIx >= 0) { AddPet(pets[petIx], top); continue; }
                 fills.Add(vm =>
                 {
-                    // The pet's total bar folds its own split out even here (owner, 16 Oct:
-                    // "I can only unfold the pet when I have myself unfolded").
-                    vm.Name = pet2 ? (_petExpanded ? "▼ " : "▶ ") + $"{_parser.ActivePet} (pet)" : _parser.SelfName.Trim();
+                    vm.Name = _parser.SelfName.Trim();
                     vm.Fraction = total / top;
                     double pct = combined > 0 ? total / combined * 100 : 0;
                     vm.ValueText = $"{FormatDps(dur > 0 ? total / dur : 0)}  ({FormatNum(total)}, {pct:0}%)";
-                    vm.Fill = pet2 ? PetBarFill : SelfBarFill;
-                    vm.Detail = pet2 ? "click to fold the pet's per-ability split in and out" : "expand the header for your per-ability split";
-                    vm.IsFold = pet2;
+                    vm.Fill = SelfBarFill;
+                    vm.Detail = "expand the header for your per-ability split";
+                    vm.IsFold = false;
                     vm.Margin = new Thickness(0, 0, 0, 3);
                     vm.BarHeight = 22; // TOTAL bars, like the header
                 });
-                if (pet2 && _petExpanded)
-                {
-                    double petTop = pet.Count > 0 ? Math.Max(pet[0].Total, 1) : 1;
-                    foreach (var pr in pet.Take(MaxSoloRows))
-                        fills.Add(vm => FillAbilityVm(vm, pr, petTop, petTotal, new Thickness(16, 0, 0, 3)));
-                }
             }
         }
 
@@ -622,11 +647,21 @@ public partial class MeterWindow : Window
             ? $"{FormatDps(_parser.IncomingSelfDps)} dps · {FormatNum(_parser.IncomingSelfTotal)}"
             : "—";
 
-        bool hasPet = !string.IsNullOrWhiteSpace(_parser.ActivePet);
+        // Several pets took hits: one line that adds them up, the split on its mouse-over.
+        var hurt = _parser.IncomingByPet.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ToList();
+        bool hasPet = hurt.Count > 0 || !string.IsNullOrWhiteSpace(_parser.ActivePet);
         IncomingPetRow.Visibility = hasPet ? Visibility.Visible : Visibility.Collapsed;
         if (hasPet)
         {
-            IncomingPetLabel.Text = _parser.ActivePet + " (pet)";
+            IncomingPetLabel.Text = hurt.Count switch
+            {
+                0 => _parser.ActivePet + " (pet)",
+                1 => hurt[0].Key + " (pet)",
+                _ => $"{hurt.Count} pets",
+            };
+            IncomingPetRow.ToolTip = hurt.Count > 1
+                ? string.Join("\n", hurt.Select(kv => $"{kv.Key} · {FormatNum(kv.Value)}"))
+                : null;
             IncomingPetValue.Text = _parser.HasData
                 ? $"{FormatDps(_parser.IncomingPetDps)} dps · {FormatNum(_parser.IncomingPetTotal)}"
                 : "—";

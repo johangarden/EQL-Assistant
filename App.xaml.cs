@@ -355,6 +355,62 @@ public partial class App : Application
                 meter.Close();
             }
 
+            // Two pets at once (27 Dec, the rig log's Cazel fight under the bifurcation invocation): the
+            // warder and a summoned pet both answer the order, both count, each has its own bar and fold.
+            {
+                var tp = new CombatParser { SelfName = "Thorrak", PetName = "Lareker" };
+                var binds = new List<string>();
+                tp.PetDetected += n => binds.Add(n);
+                tp.ProcessLine("[Sun Dec 27 01:28:21 2026] Thorrak`s warder told you, 'Attacking Cazel Master.'");
+                tp.ProcessLine("[Sun Dec 27 01:28:21 2026] Jentik told you, 'Attacking Cazel Master.'");
+                tp.ProcessLine("[Sun Dec 27 01:28:22 2026] You slash Cazel for 300 points of damage.");
+                tp.ProcessLine("[Sun Dec 27 01:28:22 2026] Thorrak`s warder punches Cazel for 500 points of damage.");
+                tp.ProcessLine("[Sun Dec 27 01:28:23 2026] Jentik punches Cazel for 120 points of damage.");
+                tp.ProcessLine("[Sun Dec 27 01:28:23 2026] Jentik kicks Cazel for 80 points of damage.");
+                tp.ProcessLine("[Sun Dec 27 01:28:24 2026] Cazel slashes Thorrak`s warder for 90 points of damage.");
+                tp.ProcessLine("[Sun Dec 27 01:28:24 2026] Cazel slashes Jentik for 40 points of damage.");
+                // They answer again, the other way round: nobody is "the newer pet".
+                tp.ProcessLine("[Sun Dec 27 01:28:25 2026] Jentik says, 'As you wish, oh great one.'");
+                tp.ProcessLine("[Sun Dec 27 01:28:25 2026] Thorrak`s warder says, 'As you wish, oh great one.'");
+                tp.ProcessLine("[Sun Dec 27 01:28:26 2026] Jentik says, 'As you wish, oh great one.'");
+                if (string.Join(";", binds) != "Thorrak`s warder;Jentik" || tp.PetName != "Jentik")
+                    throw new Exception("two pets: each should bind once and the name stop flipping, got " + string.Join(";", binds) + " / " + tp.PetName);
+                if (!tp.FightPets().SequenceEqual(new[] { "Thorrak`s warder", "Jentik" })
+                    || tp.IncomingPetTotal != 130 || tp.IncomingByPet["Jentik"] != 40 || tp.IncomingByPet["Thorrak`s warder"] != 90)
+                    throw new Exception("two pets: fight pets / incoming split wrong: " + string.Join(",", tp.FightPets()));
+                var tm = new Views.MeterWindow(new ConfigService(), tp, new LootTracker(new ConfigService()), 1.0,
+                    Array.Empty<string>(), false, false, soloMode: true);
+                tm.Show();
+                tm.SetSelfExpandedForTest(false);
+                var two = tm.RowsForTest;
+                if (!tm.SelfHeaderForTest.StartsWith("Thorrak + 2 pets | ") || !tm.SelfHeaderForTest.Contains("(1.000)") && !tm.SelfHeaderForTest.Contains("1,000") && !tm.SelfHeaderForTest.Contains("1.0K") && !tm.SelfHeaderForTest.Contains("1,0K")
+                    || two.Count != 3 || two[0].Name != "▶ Thorrak`s warder (pet)" || two[1].Name != "Thorrak" || two[2].Name != "▶ Jentik (pet)"
+                    || !two[0].ValueText.Contains("50%") || !two[1].ValueText.Contains("30%") || !two[2].ValueText.Contains("20%")
+                    || two[0].FoldKey != "Thorrak`s warder" || two[2].FoldKey != "Jentik" || two[1].IsFold
+                    || ReferenceEquals(two[0].Fill, two[2].Fill)
+                    || Math.Abs(two[0].Fraction - 0.5) > 0.01 || Math.Abs(two[2].Fraction - 0.2) > 0.01)
+                    throw new Exception("two pets folded: expected [warder 50%, Thorrak 30%, Jentik 20%] under 'Thorrak + 2 pets', got "
+                        + tm.SelfHeaderForTest + " :: " + string.Join(" | ", two.Select(r => $"{r.Name} {r.ValueText}")));
+                // One pet unfolds, the other stays shut.
+                tm.SetPetExpandedForTest("Jentik", true);
+                var one = tm.RowsForTest;
+                if (one.Count != 5 || one[0].Name != "▶ Thorrak`s warder (pet)" || one[2].Name != "▼ Jentik (pet)" || one[3].Name != "punch" || one[4].Name != "kick"
+                    || !one[3].ValueText.Contains("60%"))
+                    throw new Exception("two pets, Jentik open: got " + string.Join(" | ", one.Select(r => $"{r.Name} {r.ValueText}")));
+                tm.SetPetExpandedForTest(false);
+                tm.SetSelfExpandedForTest(true);
+                var open = tm.RowsForTest;
+                if (open.Count(r => r.IsFold) != 2 || open[0].Name != "▶ Thorrak`s warder (pet)" || open[1].Name != "slash" || open[2].Name != "▶ Jentik (pet)")
+                    throw new Exception("two pets unfolded: got " + string.Join(" | ", open.Select(r => $"{r.Name} {r.ValueText}")));
+                if (!tm.IncomingPetForTest.StartsWith("2 pets | ") || !tm.IncomingPetForTest.Contains("130")
+                    || !tm.IncomingPetForTest.Contains("Thorrak`s warder · 90") || !tm.IncomingPetForTest.Contains("Jentik · 40"))
+                    throw new Exception("two pets: the damage-taken line should add both and split them on its mouse-over, got " + tm.IncomingPetForTest);
+                tm.Close();
+                // The kept fight names the bigger pet and lists both.
+                tp.ProcessLine("[Sun Dec 27 01:29:26 2026] Cazel has been slain by Thorrak`s warder!");
+                tp.ProcessLine("[Sun Dec 27 01:31:00 2026] You have entered Kaesora.");
+            }
+
             // The Resists view renders inside Fight history.
             {
                 string rbPath2 = Path.Combine(Path.GetTempPath(), "eql_test_resists_view.json");
@@ -3934,9 +3990,20 @@ public partial class App : Application
                 var focus = new FocusEffects();
                 // 29 Oct 2026: the new zones' gear — Improved Vampirism (II, III), Mana Preservation III,
                 // Brass Resonance 15, Wind Resonance 8 and 11, two more Improved Damage III carriers.
-                Check("focus: 25 families / 74 tiers load from the embedded table",
+                Check("focus: 25 families / 76 tiers load from the embedded table",
                     focus.Families.Count == 25
-                    && focus.Families.Sum(f => f.Tiers.Count) == 74);
+                    && focus.Families.Sum(f => f.Tiers.Count) == 76);
+                Check("focus: the Kunark sweep (27 Dec) — Affliction Haste and Enhancement Haste gain a third tier (cap 60), Kunark gear carries the old ones (Shroud of Veeshan, Thurible of Efficacy twice), tiers the wiki now caps are capped; Corruption of Life stays out",
+                    focus.Families.First(f => f.Name == "Affliction Haste").Tiers is { Count: 3 } ah && ah[2] is { Effect: "Affliction Haste III", TierNum: 3, LevelCap: 60 } && ah[2].Items.Any(i => i.Name == "Siren Scale Robe" && i.Classes == "ENC")
+                    && ah[1].LevelCap == 44
+                    && focus.Families.First(f => f.Name == "Enhancement Haste").Tiers is { Count: 3 } eh && eh[2].Items.Any(i => i.Name == "Yunnb's Earring" && i.Slot == "EAR")
+                    && focus.EffectsOf("Shroud of Veeshan").Any(e => e.Tier.Effect == "Improved Healing III")
+                    && focus.EffectsOf("Thurible of Efficacy +1").Select(e => e.Tier.Effect).OrderBy(x => x).SequenceEqual(new[] { "Improved Damage III", "Mana Preservation III" })
+                    && focus.EffectsOf("Ring of Unholy Conquest").Any(e => e.Tier.Effect == "Burning Affliction III" && e.Tier.Items.Any(i => i.Name == "Ring of Unholy Conquest" && i.Slot == "FINGER"))
+                    && focus.EffectsOf("Mask of Efficiency").Count() == 2 && focus.EffectsOf("Mask of Efficiency").All(e => e.Tier.Items.Any(i => i.Name == "Mask of Efficiency" && i.Classes == "CLR DRU SHM NEC WIZ MAG ENC"))
+                    && focus.EffectsOf("Djarn's Amethyst Ring +2").Count() == 1
+                    && focus.Families.First(f => f.Name == "Jedah's Conservation").Tiers.Select(x => x.LevelCap).SequenceEqual(new int?[] { 12, 44, 60, 65 })
+                    && focus.Families.All(f => f.Name != "Corruption of Life" && f.Tiers.All(x => x.Effect != "Minor Improved Damage I")));
                 Check("focus: the new-zone sweep — Mana Preservation III on the Signet Ring, Improved Vampirism a lifetap family of two tiers, Wind Resonance ordered 8 < 10 < 11 < 14",
                     focus.EffectsOf("Signet Ring of Lord Everling +2").Any(e => e.Tier.Effect == "Mana Preservation III" && e.Tier.LevelCap == 60)
                     && focus.Families.First(f => f.Name == "Improved Vampirism") is { Group: "spell", Tiers.Count: 2 } iv
@@ -3981,10 +4048,10 @@ public partial class App : Application
                 Check("focus: a real carrier joins the loaded table end to end",
                     realAudit.First(a => a.Family.Name == "Improved Damage")
                         is { BestTier: 3, Status: 2, BestPlace: "worn" });
-                Check("focus: the category page's missing tier and empty page carried honestly",
+                Check("focus: the once-empty Improved Healing II page has its first carrier since Kunark (Medicine Totem), Reanimation Efficiency keeps three tiers",
                     focus.Families.First(f => f.Name == "Reanimation Efficiency").Tiers.Count == 3
                     && focus.Families.First(f => f.Name == "Improved Healing")
-                        .Tiers.First(t => t.Effect == "Improved Healing II").Items.Count == 0);
+                        .Tiers.First(t => t.Effect == "Improved Healing II").Items.Select(i => i.Name).SequenceEqual(new[] { "Medicine Totem" }));
                 Check("focus: item join folds +N, the star, and drops the apostrophes",
                     FocusEffects.ItemKey("Kelin`s Seven Stringed Lute +3") == "kelins seven stringed lute"
                     && FocusEffects.ItemKey("Bandages*") == "bandages"
@@ -7194,6 +7261,41 @@ public partial class App : Application
             };
             recap.Show();
             mgr = recap;
+        }
+        else if (page.Equals("meter:pets", StringComparison.OrdinalIgnoreCase) || page.Equals("meter:pets:open", StringComparison.OrdinalIgnoreCase))
+        {
+            // Two pets at once (27 Dec): the rig log's Cazel fight in miniature — the warder, the air
+            // pet and you; folded, or (":open") everything ranked together with the warder unfolded.
+            var mp = new CombatParser { SelfName = "Thorrak" };
+            var b0 = new DateTime(2026, 12, 27, 1, 28, 21);
+            string MT(int sec) => b0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture);
+            mp.ProcessLine($"[{MT(0)}] Thorrak`s warder told you, 'Attacking Cazel Master.'");
+            mp.ProcessLine($"[{MT(0)}] Jentik told you, 'Attacking Cazel Master.'");
+            for (int i = 0; i < 16; i++)
+            {
+                mp.ProcessLine($"[{MT(i * 4)}] You slash Cazel for {140 + i % 3 * 10} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4)}] You pierce Cazel for {30 + i % 2 * 5} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4 + 1)}] Thorrak`s warder punches Cazel for {230 + i % 4 * 6} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4 + 1)}] Thorrak`s warder hit Cazel for {70} points of disease damage by Spirit of Vermin Strike.");
+                mp.ProcessLine($"[{MT(i * 4 + 2)}] Cazel has taken {46} damage from Envenomed Breath by Thorrak`s warder.");
+                mp.ProcessLine($"[{MT(i * 4 + 2)}] Thorrak`s warder cleaves Cazel for {43} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4 + 2)}] Jentik punches Cazel for {170 + i % 3 * 4} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4 + 3)}] Jentik kicks Cazel for {38} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4 + 3)}] Jentik strikes Cazel for {37} points of damage.");
+                mp.ProcessLine($"[{MT(i * 4 + 3)}] Cazel slashes Thorrak`s warder for {120 + i * 3} points of damage.");
+                if (i % 3 == 0) mp.ProcessLine($"[{MT(i * 4 + 3)}] Cazel slashes Jentik for {95} points of damage.");
+            }
+            var meter = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0,
+                Array.Empty<string>(), false, false, soloMode: true)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+            };
+            meter.Show();
+            bool open = page.EndsWith(":open", StringComparison.OrdinalIgnoreCase);
+            meter.SetSelfExpandedForTest(open);
+            if (open) meter.SetPetExpandedForTest("Thorrak`s warder", true);
+            mgr = meter;
         }
         else if (page.Equals("meter:incoming", StringComparison.OrdinalIgnoreCase)
                  || page.Equals("meter:incoming:quiet", StringComparison.OrdinalIgnoreCase)

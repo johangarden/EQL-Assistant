@@ -1,5 +1,5 @@
 {
-  "source": "eqlwiki.com Category:Focus_Effects pages (fetched 2026-08-17, new-zone gear re-swept 2026-10-29) + jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)",
+  "source": "eqlwiki.com Category:Focus_Effects pages (fetched 2026-08-17, new-zone gear re-swept 2026-10-29, Kunark gear 2026-12-27) + jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)",
   "families": [
     {
       "family": "Affliction Efficiency",
@@ -80,8 +80,8 @@
         {
           "effect": "Affliction Haste II",
           "tier": 2,
-          "description": "Reduces the cast time of long term detrimental spells by 33%.",
-          "levelCap": null,
+          "description": "Reduces the cast time of long term detrimental spells by 33%. This bonus will decay on spells over level 44.",
+          "levelCap": 44,
           "items": [
             {
               "name": "Chrysoberyl Talisman",
@@ -92,6 +92,29 @@
               "name": "Green Silken Drape",
               "slot": "CHEST",
               "classes": "NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Swamp Leather Tunic",
+              "slot": "CHEST",
+              "classes": "WAR CLR PAL RNG SHD DRU MNK BRD ROG SHM BST BER"
+            }
+          ]
+        },
+        {
+          "effect": "Affliction Haste III",
+          "tier": 3,
+          "description": "Reduces the cast time of long term detrimental spells by 33%. This bonus will decay on spells over level 60.",
+          "levelCap": 60,
+          "items": [
+            {
+              "name": "Staff of the Plaguecaller",
+              "slot": "PRIMARY SECONDARY",
+              "classes": "CLR DRU SHM"
+            },
+            {
+              "name": "Siren Scale Robe",
+              "slot": "CHEST",
+              "classes": "ENC"
             }
           ]
         }
@@ -105,7 +128,7 @@
         {
           "effect": "Brass Resonance 14",
           "tier": 1,
-          "description": "Increases the power of brass instrument based bard songs by up to 140%",
+          "description": "Increases the power of brass instrument based bard songs by up to 140%.",
           "levelCap": null,
           "items": [
             {
@@ -128,6 +151,11 @@
           "items": [
             {
               "name": "Denon's Horn of Disaster",
+              "slot": "PRIMARY SECONDARY",
+              "classes": "ALL"
+            },
+            {
+              "name": "Drolvarg Warcaller",
               "slot": "PRIMARY SECONDARY",
               "classes": "ALL"
             }
@@ -236,6 +264,21 @@
               "name": "Summoned: Rallican's Iron Bracelet",
               "slot": "WRIST",
               "classes": "BST CLR DRU ENC MAG NEC PAL RNG SHM SHD WIZ"
+            },
+            {
+              "name": "Hand of the Reaper",
+              "slot": "SECONDARY",
+              "classes": "NEC"
+            },
+            {
+              "name": "Ring of Unholy Conquest",
+              "slot": "FINGER",
+              "classes": "ALL"
+            },
+            {
+              "name": "Waistguard of Withering",
+              "slot": "WAIST",
+              "classes": "ALL"
             }
           ]
         },
@@ -308,6 +351,24 @@
               "name": "Platinum Tiara",
               "slot": "HEAD",
               "classes": "CLR DRU BRD SHM NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Sarnak Arcane Fetish",
+              "slot": "NECK",
+              "classes": "ALL"
+            }
+          ]
+        },
+        {
+          "effect": "Enhancement Haste III",
+          "tier": 3,
+          "description": "Reduces the cast time of long term beneficial spells by 30%. This bonus will decay on spells over level 60.",
+          "levelCap": 60,
+          "items": [
+            {
+              "name": "Yunnb's Earring",
+              "slot": "EAR",
+              "classes": "ALL"
             }
           ]
         }
@@ -376,6 +437,11 @@
               "name": "Totemic Breastplate",
               "slot": "CHEST",
               "classes": "SHM"
+            },
+            {
+              "name": "Robe of the Foci",
+              "slot": "CHEST",
+              "classes": "WIZ ENC"
             }
           ]
         },
@@ -389,6 +455,11 @@
               "name": "Rokyls Channelling Crystal",
               "slot": "SECONDARY",
               "classes": "BRD NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Necklace of Refuge",
+              "slot": "NECK",
+              "classes": "CLR DRU SHM NEC WIZ MAG ENC"
             }
           ]
         }
@@ -449,6 +520,21 @@
             {
               "name": "Cryosilk Sash",
               "slot": "WAIST",
+              "classes": "NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Supple Scale Armband",
+              "slot": "WRIST",
+              "classes": "CLR DRU SHM NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Fancy Velvet Mantle",
+              "slot": "SHOULDERS",
+              "classes": "ALL"
+            },
+            {
+              "name": "Drachnid Thyxl",
+              "slot": "SECONDARY",
               "classes": "NEC WIZ MAG ENC"
             }
           ]
@@ -553,6 +639,11 @@
               "name": "Spiked Buckler",
               "slot": "SECONDARY",
               "classes": "WAR CLR PAL RNG SHD DRU BRD ROG SHM"
+            },
+            {
+              "name": "Earring of Crackling Energy",
+              "slot": "EAR",
+              "classes": "ALL"
             }
           ]
         },
@@ -565,6 +656,11 @@
             {
               "name": "Polished Mithril Mask",
               "slot": "FACE",
+              "classes": "ALL"
+            },
+            {
+              "name": "Wurm Scale Coat",
+              "slot": "SHOULDERS",
               "classes": "ALL"
             }
           ]
@@ -589,6 +685,16 @@
               "name": "Checkmate",
               "slot": "EAR",
               "classes": "WAR MNK ROG BER"
+            },
+            {
+              "name": "Imperial Wardog Collar",
+              "slot": "NECK WRIST WAIST",
+              "classes": "ALL"
+            },
+            {
+              "name": "Thurible of Efficacy",
+              "slot": "RANGE",
+              "classes": "CLR DRU SHM NEC WIZ MAG ENC"
             }
           ]
         }
@@ -619,15 +725,26 @@
               "name": "Zaharn's Coronet",
               "slot": "HEAD",
               "classes": "CLR DRU SHM"
+            },
+            {
+              "name": "Ancient Spurned Waistcoat",
+              "slot": "LEGS",
+              "classes": "CLR PAL DRU SHM"
             }
           ]
         },
         {
           "effect": "Improved Healing II",
           "tier": 2,
-          "description": "Increases the potency of healing spells by up to 20%",
-          "levelCap": null,
-          "items": []
+          "description": "Increases the potency of healing spells by up to 20%. This bonus will decay on spells over level 44.",
+          "levelCap": 44,
+          "items": [
+            {
+              "name": "Medicine Totem",
+              "slot": "RANGE",
+              "classes": "ALL"
+            }
+          ]
         },
         {
           "effect": "Improved Healing III",
@@ -638,6 +755,11 @@
             {
               "name": "Idol of the Underking",
               "slot": "RANGE PRIMARY SECONDARY",
+              "classes": "ALL"
+            },
+            {
+              "name": "Shroud of Veeshan",
+              "slot": "BACK",
               "classes": "ALL"
             }
           ]
@@ -690,8 +812,8 @@
         {
           "effect": "Jedah's Lesser Conservation",
           "tier": 1,
-          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast.",
-          "levelCap": null,
+          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast. This bonus will decay on spells over level 12.",
+          "levelCap": 12,
           "items": [
             {
               "name": "Summoned: Jedah's Brass Choker",
@@ -704,8 +826,8 @@
         {
           "effect": "Jedah's Conservation",
           "tier": 2,
-          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast.",
-          "levelCap": null,
+          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast. This bonus will decay on spells over level 44.",
+          "levelCap": 44,
           "items": [
             {
               "name": "Summoned: Jedah's Silver Choker",
@@ -718,8 +840,8 @@
         {
           "effect": "Jedah's Greater Conservation",
           "tier": 3,
-          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast.",
-          "levelCap": null,
+          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast. This bonus will decay on spells over level 60.",
+          "levelCap": 60,
           "items": [
             {
               "name": "Summoned: Jedah's Golden Choker",
@@ -732,8 +854,8 @@
         {
           "effect": "Jedah's Superior Conservation",
           "tier": 4,
-          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast.",
-          "levelCap": null,
+          "description": "Reduces the number of reagents consumed by spells by providing a 15% chance for the spell not to consume the reagent when cast. This bonus will decay on spells over level 65.",
+          "levelCap": 65,
           "items": [
             {
               "name": "Summoned: Jedah's Platinum Choker",
@@ -843,6 +965,11 @@
               "name": "Wicked Sallet",
               "slot": "HEAD",
               "classes": "SHD"
+            },
+            {
+              "name": "Tarnished Ancient Tiara",
+              "slot": "HEAD",
+              "classes": "CLR BRD NEC WIZ MAG ENC"
             }
           ]
         },
@@ -866,6 +993,16 @@
               "name": "Nisch Mas Ilkvel",
               "slot": "SECONDARY",
               "classes": "CLR DRU SHM"
+            },
+            {
+              "name": "Dustscryer's Crystal Ball",
+              "slot": "RANGE",
+              "classes": "ALL"
+            },
+            {
+              "name": "Mask of Efficiency",
+              "slot": "FACE",
+              "classes": "CLR DRU SHM NEC WIZ MAG ENC"
             }
           ]
         },
@@ -884,6 +1021,16 @@
               "name": "The Unbreakable Word",
               "slot": "PRIMARY",
               "classes": "CLR PAL"
+            },
+            {
+              "name": "Obulus Death Shroud",
+              "slot": "SHOULDERS",
+              "classes": "ALL"
+            },
+            {
+              "name": "Thurible of Efficacy",
+              "slot": "RANGE",
+              "classes": "CLR DRU SHM NEC WIZ MAG ENC"
             }
           ]
         }
@@ -960,7 +1107,7 @@
         {
           "effect": "Percussion Resonance 11",
           "tier": 1,
-          "description": "Increases the power of percussion instrument based bard songs by up to 110%",
+          "description": "Increases the power of percussion instrument based bard songs by up to 110%.",
           "levelCap": null,
           "items": [
             {
@@ -973,7 +1120,7 @@
         {
           "effect": "Percussion Resonance 14",
           "tier": 2,
-          "description": "Increases the power of percussion instrument based bard songs by up to 140%",
+          "description": "Increases the power of percussion instrument based bard songs by up to 140%.",
           "levelCap": null,
           "items": [
             {
@@ -991,7 +1138,7 @@
         {
           "effect": "Percussion Resonance 16",
           "tier": 3,
-          "description": "Increases the power of percussion instrument based bard songs by up to 160%",
+          "description": "Increases the power of percussion instrument based bard songs by up to 160%.",
           "levelCap": null,
           "items": [
             {
@@ -1079,6 +1226,11 @@
               "name": "Runed Mithril Bracer",
               "slot": "WRIST",
               "classes": "ALL"
+            },
+            {
+              "name": "Iksar Hide Cap",
+              "slot": "HEAD",
+              "classes": "ALL"
             }
           ]
         }
@@ -1132,14 +1284,19 @@
               "name": "Runed Cowl",
               "slot": "HEAD",
               "classes": "BRD NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Flowing Black Robe",
+              "slot": "CHEST",
+              "classes": "NEC WIZ MAG ENC"
             }
           ]
         },
         {
           "effect": "Reanimation Efficiency III",
           "tier": 3,
-          "description": "",
-          "levelCap": null,
+          "description": "Reduces the mana cost of summon undead spells by up to 25%. This bonus will decay on spells over level 60.",
+          "levelCap": 60,
           "items": [
             {
               "name": "Robe of the Ishva",
@@ -1251,7 +1408,7 @@
           "levelCap": 44,
           "items": [
             {
-              "name": "Djarns Amethyst Ring",
+              "name": "Djarn's Amethyst Ring",
               "slot": "FINGER",
               "classes": "ALL"
             },
@@ -1269,6 +1426,16 @@
               "name": "Shiny Robe of the Underfoot",
               "slot": "CHEST",
               "classes": "NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Mask of Efficiency",
+              "slot": "FACE",
+              "classes": "CLR DRU SHM NEC WIZ MAG ENC"
+            },
+            {
+              "name": "Robe of the Foci",
+              "slot": "CHEST",
+              "classes": "WIZ ENC"
             }
           ]
         }
@@ -1282,11 +1449,16 @@
         {
           "effect": "String Resonance 11",
           "tier": 1,
-          "description": "Increases the power of stringed instrument based bard songs by up to 110%",
+          "description": "Increases the power of stringed instrument based bard songs by up to 110%.",
           "levelCap": null,
           "items": [
             {
               "name": "Gypsy Lute",
+              "slot": "PRIMARY SECONDARY",
+              "classes": "ALL"
+            },
+            {
+              "name": "Lute of the Gypsy Princess",
               "slot": "PRIMARY SECONDARY",
               "classes": "ALL"
             }
@@ -1295,7 +1467,7 @@
         {
           "effect": "String Resonance 14",
           "tier": 2,
-          "description": "Increases the power of stringed instrument based bard songs by up to 140%",
+          "description": "Increases the power of stringed instrument based bard songs by up to 140%.",
           "levelCap": null,
           "items": [
             {
@@ -1375,6 +1547,11 @@
               "name": "Adamantite Band",
               "slot": "FINGER",
               "classes": "ALL"
+            },
+            {
+              "name": "Earring of Essence",
+              "slot": "EAR",
+              "classes": "ALL"
             }
           ]
         },
@@ -1393,6 +1570,11 @@
               "name": "Robe of the Elements",
               "slot": "CHEST",
               "classes": "MAG"
+            },
+            {
+              "name": "Sarnak Hide Boots",
+              "slot": "FEET",
+              "classes": "CLR PAL RNG SHD DRU SHM NEC WIZ MAG ENC BST"
             }
           ]
         },
@@ -1489,13 +1671,18 @@
               "name": "Broken Minotaur Lord's Horn",
               "slot": "",
               "classes": ""
+            },
+            {
+              "name": "Crude Wooden Flute",
+              "slot": "PRIMARY SECONDARY",
+              "classes": "BRD"
             }
           ]
         },
         {
           "effect": "Wind Resonance 10",
           "tier": 2,
-          "description": "Increases the power of wind instrument based bard songs by up to 100%",
+          "description": "Increases the power of wind instrument based bard songs by up to 100%.",
           "levelCap": null,
           "items": [
             {
@@ -1521,7 +1708,7 @@
         {
           "effect": "Wind Resonance 14",
           "tier": 4,
-          "description": "Increases the power of wind instrument based bard songs by up to 140%",
+          "description": "Increases the power of wind instrument based bard songs by up to 140%.",
           "levelCap": null,
           "items": [
             {
