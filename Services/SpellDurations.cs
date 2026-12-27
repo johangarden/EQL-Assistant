@@ -354,6 +354,11 @@ public sealed class SpellDurations
             string pattern = "^" + Regex.Escape(other[..at]) + @"(?<who>[^\s].*?)" + Regex.Escape(other[(at + 6)..]) + "$";
             rx = new Regex(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
         }
+        // Most landings name nobody as "Someone …" / "Player …" or lead with nothing at all — the pet
+        // bar's own pattern reads every shape. Only "Target" was read here, so Primal Remedy ("Someone
+        // is infused with the primal elements.") opened no cycle and never learned (owner, 27 Dec).
+        else if (SpellLibrary.PetLandingPattern(spell) is { } pet)
+            rx = new Regex(pet + "$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         _otherRx[key] = rx;
         return rx;
     }

@@ -2107,6 +2107,13 @@ public partial class App : Application
             dur.ProcessLine($"[{T(15400)}] Your pet's Spirit of the Puma spell has worn off.");
             Check("durations: another caster refreshing the pet contaminates the pet cycle",
                 dur.SampleCount("Spirit of the Puma") == 3);
+            // Owner's Primal Remedy (27 Dec): its landing names nobody as "Someone …", the learner read
+            // only "Target …" — so the pet bar overran its 30 s and nothing was ever learned.
+            dur.ProcessLine($"[{T(15500)}] You begin casting Primal Remedy X.");
+            dur.ProcessLine($"[{T(15504)}] Jobtik is infused with the primal elements.");
+            dur.ProcessLine($"[{T(15549)}] Your pet's Primal Remedy X spell has worn off.");
+            Check("durations: a pet-only spell with a 'Someone …' landing learns from the pet's wear-off (Primal Remedy X ran 45 s)",
+                dur.SampleCount("Primal Remedy") == 1 && dur.LearnedMaxSeconds("Primal Remedy") is double remedy && Math.Abs(remedy - 45) < 0.01);
             dur.ProcessLine($"[{T(16000)}] You begin casting Spirit of the Puma X.");
             dur.ProcessLine($"[{T(16002)}] You begin to snarl as your features become feline.");
             dur.ProcessLine($"[{T(16010)}] You begin casting Spirit of the Puma X."); // interrupted — nothing lands
