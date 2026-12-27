@@ -16,15 +16,15 @@ public static class SpellEfficiency
 {
     public const int MinObservedCasts = 5;
 
-    /// <summary>EQ Legends' level cap: Classic ends at 50 (Kunark is announced at
-    /// 55 — raise this then). The library carries old EverQuest's levels up to
-    /// 60; a class level above the cap is a spell you can't have yet and stays
-    /// out (owner, 25 Sep — Torpor at SHM 60 topped the heal list).</summary>
-    public const int LevelCap = 50;
+    /// <summary>The highest SPELL level in the game — not the character cap. Kunark
+    /// (owner, 27 Dec): characters stop at 55, but every spell up to 60 is in, because
+    /// ranking a spell up lowers its level requirement (−5 at rank 10 — a level 60
+    /// spell is castable at 55). Classic ended at 50; anything above this stays out.</summary>
+    public const int LevelCap = 60;
 
-    /// <summary>The level filter's bands (owner, 25 Sep): All · 1–20 · 21–30 · 31–40 · 41–50.</summary>
+    /// <summary>The level filter's bands: All · 1–20 · 21–30 · 31–40 · 41–50 · 51–60.</summary>
     public static readonly (int Lo, int Hi, string Label)[] Bands =
-        { (1, LevelCap, "All"), (1, 20, "1–20"), (21, 30, "21–30"), (31, 40, "31–40"), (41, LevelCap, $"41–{LevelCap}") };
+        { (1, LevelCap, "All"), (1, 20, "1–20"), (21, 30, "21–30"), (31, 40, "31–40"), (41, 50, "41–50"), (51, LevelCap, $"51–{LevelCap}") };
 
     /// <summary>The band your level sits in (0 = All when the level is unknown).</summary>
     public static int BandFor(int level)

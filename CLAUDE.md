@@ -264,9 +264,10 @@ the affected suites (with `-Wait`) before committing.
   clock, fed live + by its own background pass at startup / after a
   rebuild; mana always from the wiki. SUSTAINED = total ÷ (cast + reuse),
   never under a DoT's own run; resist school filter; level bands All ·
-  1–20 · 21–30 · 31–40 · 41–50 under `SpellEfficiency.LevelCap` = 50 (EQL
-  Classic; Kunark announced at 55 — raise it then; the library's old-EQ
-  levels above the cap stay out); DD / DoT / AE (heals Direct / HoT /
+  1–20 · 21–30 · 31–40 · 41–50 · 51–60 under `SpellEfficiency.LevelCap` = 60 —
+  the SPELL cap, not the character's (owner, 27 Dec: Kunark stops you at 55
+  but every spell to 60 is in, a spell's rank lowers its level requirement,
+  −5 at rank 10; the steps between are not known and not modelled); DD / DoT / AE (heals Direct / HoT /
   Group) sub-filter; chips for all 16 classes, yours lit on open (/who,
   else the loadout name — `ClassesFromName`, "Enc-Shm-SK"), your level's
   band (else the top band, never All); a NEW level or combo moves the
