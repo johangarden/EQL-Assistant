@@ -237,7 +237,7 @@ public partial class SpellLibraryPanel
         var lvl = Group("LEVEL");
         lvl.Children.Add(Seg(SpellEfficiency.Bands.Select((b, i) => (i.ToString(), b.Label)), _effBand.ToString(),
             v => { _effBand = int.Parse(v); _bandLevel = _levelProvider?.Invoke() ?? 0; },
-            tip: $"The level a spell is written at. Spells go to {SpellEfficiency.LevelCap}: you stop at 55, but a spell's rank lowers its level (−5 at rank 10)"));
+            tip: $"The level a spell is written at. Spells go to {SpellEfficiency.LevelCap}: you stop at 55, but a spell's rank lowers its level, one level every two ranks (−5 at rank X)"));
         EffBar.Children.Add(lvl);
         var tg = Group("TARGETS");
         tg.Children.Add(Seg(new[] { ("1", "1"), ("3", "3"), ("5", "5") }, _effTargets.ToString(), v => _effTargets = int.Parse(v),
@@ -441,6 +441,9 @@ public partial class SpellLibraryPanel
             if (r.Spell.Ticks > 0) sub.Inlines.Add(new Run($" · {r.Spell.Ticks} ticks"));
             if (r.Spell.CastSec > 0) sub.Inlines.Add(new Run($" · {r.Spell.CastSec:0.##} s cast"));
             if (r.LongReuse) sub.Inlines.Add(new Run($" · reuse {r.Spell.RecastSec:0.#} s") { Foreground = EffLow });
+            // Above your level: a spell's rank lowers its level, one every two ranks (owner, 27 Dec).
+            if (SpellEfficiency.Reach(r, _levelProvider?.Invoke() ?? 0) is { Kind.Length: > 0 } reach)
+                sub.Inlines.Add(new Run(" · " + reach.Text) { Foreground = reach.Kind == "ok" ? EffGold : reach.Kind == "need" ? EffLow : EffFaint });
             var spellCell = new StackPanel(); spellCell.Children.Add(name); spellCell.Children.Add(sub);
             Cell(spellCell, row, 0, left: true);
 

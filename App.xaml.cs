@@ -5257,6 +5257,14 @@ public partial class App : Application
             && Math.Abs(bb.ObservedPct!.Value - 324 / at6.Total) < 0.001 && Math.Abs(bb.ObservedPerMana!.Value - 324 / at6.Mana) < 0.001
             && !dmg.Any(r => r.Spell.Name == "Flame Shock") && dmg.All(r => r.Level is >= 21 and <= 30) && bb.Level == 28);
         var cap = SpellEfficiency.Rows(lib, y, new[] { "SHD", "SHM", "NEC" }, 1, 60, healing: false, targets: 1);
+        var torpor = SpellEfficiency.Rows(lib, y, new[] { "SHM" }, 1, 60, healing: true, targets: 1).First(r => r.Spell.Name == "Torpor");
+        Check("eff: a spell's rank lowers its level, one every two ranks — Torpor (60) needs rank X at 55, IV at 58, is out of reach at 54, and reads yours at 55 with rank X",
+            SpellEfficiency.LevelDrop(0) == 0 && SpellEfficiency.LevelDrop(1) == 0 && SpellEfficiency.LevelDrop(2) == 1 && SpellEfficiency.LevelDrop(9) == 4 && SpellEfficiency.LevelDrop(10) == 5
+            && SpellEfficiency.RankNeeded(60, 55) == 10 && SpellEfficiency.RankNeeded(58, 55) == 6 && SpellEfficiency.RankNeeded(50, 55) == 0 && SpellEfficiency.RankNeeded(60, 54) is null
+            && SpellEfficiency.Reach(torpor, 55) == ("needs rank X at 55", "need") && SpellEfficiency.Reach(torpor, 58) == ("needs rank IV at 58", "need")
+            && SpellEfficiency.Reach(torpor, 54) == ("out of reach at 54", "far") && SpellEfficiency.Reach(torpor, 60) == ("", "") && SpellEfficiency.Reach(torpor, 0) == ("", "")
+            && SpellEfficiency.Reach(torpor with { Rank = 10 }, 55) == ("yours at 55 — rank X lowers it to 55", "ok")
+            && SpellEfficiency.Reach(torpor with { Rank = 4 }, 55) == ("needs rank X at 55, yours is IV", "need"));
         Check("eff: spells run to 60 with Kunark (you stop at 55, rank lowers a spell's level) — Asystole sorts at NEC 40 and names SHD 60 too, Torpor (SHM 60) is in, level 55 opens 51–60",
             cap.All(r => r.Level <= SpellEfficiency.LevelCap) && cap.First(r => r.Spell.Name == "Asystole") is { Level: 40, ClassText: "NEC 40 · SHD 60" }
             && SpellEfficiency.Rows(lib, y, new[] { "SHM" }, 1, 60, healing: true, targets: 1).Any(r => r.Spell.Name == "Torpor" && r.Level == 60)
@@ -7547,11 +7555,12 @@ public partial class App : Application
             mgr = sw;
         }
         else if (page.Equals("library:eff", StringComparison.OrdinalIgnoreCase) || page.Equals("library:eff:heal", StringComparison.OrdinalIgnoreCase)
-                 || page.Equals("library:eff:fire", StringComparison.OrdinalIgnoreCase))
+                 || page.Equals("library:eff:fire", StringComparison.OrdinalIgnoreCase) || page.Equals("library:eff:55", StringComparison.OrdinalIgnoreCase))
         {
-            // The Efficiency tab on the demo yield — SHD/SHM/ENC at level 50.
-            var lw = new Views.SpellLibraryWindow(new SpellLibrary(new ConfigService()), _ => { }, null, EfficiencyDemo(), () => "SHD/SHM/ENC", () => 50,
-                null, () => "Level 50 SHD/SHM/ENC · stated by /who at 14:37")
+            // The Efficiency tab on the demo yield — SHD/SHM/ENC at level 50 (":55" = at Kunark's cap, the 51–60 band).
+            int demoLevel = page.EndsWith(":55", StringComparison.OrdinalIgnoreCase) ? 55 : 50;
+            var lw = new Views.SpellLibraryWindow(new SpellLibrary(new ConfigService()), _ => { }, null, EfficiencyDemo(), () => "SHD/SHM/ENC", () => demoLevel,
+                null, () => $"Level {demoLevel} SHD/SHM/ENC · stated by /who at 14:37")
             {
                 WindowStartupLocation = WindowStartupLocation.Manual,
                 Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
