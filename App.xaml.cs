@@ -3934,9 +3934,20 @@ public partial class App : Application
                 var focus = new FocusEffects();
                 // 29 Oct 2026: the new zones' gear — Improved Vampirism (II, III), Mana Preservation III,
                 // Brass Resonance 15, Wind Resonance 8 and 11, two more Improved Damage III carriers.
-                Check("focus: 25 families / 74 tiers load from the embedded table",
+                Check("focus: 25 families / 76 tiers load from the embedded table",
                     focus.Families.Count == 25
-                    && focus.Families.Sum(f => f.Tiers.Count) == 74);
+                    && focus.Families.Sum(f => f.Tiers.Count) == 76);
+                Check("focus: the Kunark sweep (27 Dec) — Affliction Haste and Enhancement Haste gain a third tier (cap 60), Kunark gear carries the old ones (Shroud of Veeshan, Thurible of Efficacy twice), tiers the wiki now caps are capped; Corruption of Life stays out",
+                    focus.Families.First(f => f.Name == "Affliction Haste").Tiers is { Count: 3 } ah && ah[2] is { Effect: "Affliction Haste III", TierNum: 3, LevelCap: 60 } && ah[2].Items.Any(i => i.Name == "Siren Scale Robe" && i.Classes == "ENC")
+                    && ah[1].LevelCap == 44
+                    && focus.Families.First(f => f.Name == "Enhancement Haste").Tiers is { Count: 3 } eh && eh[2].Items.Any(i => i.Name == "Yunnb's Earring" && i.Slot == "EAR")
+                    && focus.EffectsOf("Shroud of Veeshan").Any(e => e.Tier.Effect == "Improved Healing III")
+                    && focus.EffectsOf("Thurible of Efficacy +1").Select(e => e.Tier.Effect).OrderBy(x => x).SequenceEqual(new[] { "Improved Damage III", "Mana Preservation III" })
+                    && focus.EffectsOf("Ring of Unholy Conquest").Any(e => e.Tier.Effect == "Burning Affliction III" && e.Tier.Items.Any(i => i.Name == "Ring of Unholy Conquest" && i.Slot == "FINGER"))
+                    && focus.EffectsOf("Mask of Efficiency").Count() == 2 && focus.EffectsOf("Mask of Efficiency").All(e => e.Tier.Items.Any(i => i.Name == "Mask of Efficiency" && i.Classes == "CLR DRU SHM NEC WIZ MAG ENC"))
+                    && focus.EffectsOf("Djarn's Amethyst Ring +2").Count() == 1
+                    && focus.Families.First(f => f.Name == "Jedah's Conservation").Tiers.Select(x => x.LevelCap).SequenceEqual(new int?[] { 12, 44, 60, 65 })
+                    && focus.Families.All(f => f.Name != "Corruption of Life" && f.Tiers.All(x => x.Effect != "Minor Improved Damage I")));
                 Check("focus: the new-zone sweep — Mana Preservation III on the Signet Ring, Improved Vampirism a lifetap family of two tiers, Wind Resonance ordered 8 < 10 < 11 < 14",
                     focus.EffectsOf("Signet Ring of Lord Everling +2").Any(e => e.Tier.Effect == "Mana Preservation III" && e.Tier.LevelCap == 60)
                     && focus.Families.First(f => f.Name == "Improved Vampirism") is { Group: "spell", Tiers.Count: 2 } iv
@@ -3981,10 +3992,10 @@ public partial class App : Application
                 Check("focus: a real carrier joins the loaded table end to end",
                     realAudit.First(a => a.Family.Name == "Improved Damage")
                         is { BestTier: 3, Status: 2, BestPlace: "worn" });
-                Check("focus: the category page's missing tier and empty page carried honestly",
+                Check("focus: the once-empty Improved Healing II page has its first carrier since Kunark (Medicine Totem), Reanimation Efficiency keeps three tiers",
                     focus.Families.First(f => f.Name == "Reanimation Efficiency").Tiers.Count == 3
                     && focus.Families.First(f => f.Name == "Improved Healing")
-                        .Tiers.First(t => t.Effect == "Improved Healing II").Items.Count == 0);
+                        .Tiers.First(t => t.Effect == "Improved Healing II").Items.Select(i => i.Name).SequenceEqual(new[] { "Medicine Totem" }));
                 Check("focus: item join folds +N, the star, and drops the apostrophes",
                     FocusEffects.ItemKey("Kelin`s Seven Stringed Lute +3") == "kelins seven stringed lute"
                     && FocusEffects.ItemKey("Bandages*") == "bandages"

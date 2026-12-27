@@ -738,7 +738,7 @@ and prints the drift against HEAD field by field (read it — a parser quirk
 shows up as hundreds of same-shaped changes, a wiki edit as a few). Icons the
 table points at but `data/item-icons` lacks are fetched from the wiki's
 `File:Item NNN.png`. Focus effects: diff Category:Focus_Effects against
-`data/focus-effects.json` (the 29 Oct update script shows the merge rules —
+`data/focus-effects.json` with `sweep-focus.py fetch` + `diff` (new effects, new carriers, changed texts; only "Focus Effect:" carriers count), then merge with a dated update script (27 Dec, Kunark: `update-focus-2026-12-27.py` shows the merge rules —
 exaltation-only effects and weapon procs the wiki files there stay out, Minor
 Improved Damage stays off), then raise the family/tier counts in the engine
 suite's "focus: N families / M tiers" check. Full ritual 29 Oct 2026.
