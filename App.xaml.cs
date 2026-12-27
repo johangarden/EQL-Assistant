@@ -5250,10 +5250,11 @@ public partial class App : Application
             && Math.Abs(bb.ObservedPct!.Value - 324 / at6.Total) < 0.001 && Math.Abs(bb.ObservedPerMana!.Value - 324 / at6.Mana) < 0.001
             && !dmg.Any(r => r.Spell.Name == "Flame Shock") && dmg.All(r => r.Level is >= 21 and <= 30) && bb.Level == 28);
         var cap = SpellEfficiency.Rows(lib, y, new[] { "SHD", "SHM", "NEC" }, 1, 60, healing: false, targets: 1);
-        Check("eff: nothing above the level cap (50) — Asystole reads NEC 40, never SHD 60; Torpor (SHM 60) is gone",
-            cap.All(r => r.Level <= SpellEfficiency.LevelCap) && cap.First(r => r.Spell.Name == "Asystole") is { Level: 40, ClassText: "NEC 40" }
-            && !SpellEfficiency.Rows(lib, y, new[] { "SHM" }, 1, 60, healing: true, targets: 1).Any(r => r.Spell.Name == "Torpor")
-            && SpellEfficiency.BandFor(50) == 4 && SpellEfficiency.BandFor(28) == 2 && SpellEfficiency.BandFor(0) == 0);
+        Check("eff: spells run to 60 with Kunark (you stop at 55, rank lowers a spell's level) — Asystole sorts at NEC 40 and names SHD 60 too, Torpor (SHM 60) is in, level 55 opens 51–60",
+            cap.All(r => r.Level <= SpellEfficiency.LevelCap) && cap.First(r => r.Spell.Name == "Asystole") is { Level: 40, ClassText: "NEC 40 · SHD 60" }
+            && SpellEfficiency.Rows(lib, y, new[] { "SHM" }, 1, 60, healing: true, targets: 1).Any(r => r.Spell.Name == "Torpor" && r.Level == 60)
+            && SpellEfficiency.LevelCap == 60 && SpellEfficiency.Bands.Length == 6 && SpellEfficiency.Bands[5] is { Lo: 51, Hi: 60, Label: "51–60" }
+            && SpellEfficiency.BandFor(55) == 5 && SpellEfficiency.BandFor(51) == 5 && SpellEfficiency.BandFor(50) == 4 && SpellEfficiency.BandFor(28) == 2 && SpellEfficiency.BandFor(0) == 0);
         var fire = SpellEfficiency.Rows(lib, y, Array.Empty<string>(), 1, 50, false, 1, resist: "Fire");
         var aoe3 = SpellEfficiency.Rows(lib, y, Array.Empty<string>(), 1, 50, false, 3).First(r => r.Spell.Name == "Pillar of Fire");
         Check("eff: the resist filter keeps one school; 3 targets triple an AE, never a single-target nuke",
@@ -5306,8 +5307,8 @@ public partial class App : Application
         var wv = new Views.SpellLibraryWindow(lib, _ => { }, null, y, () => "", () => 0, viewPath) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };
         wv.Show();
         wv.ShowTab("efficiency");
-        Check("eff: no /who and no level opens on the top band (41–50), never the heavy All",
-            wv.EffRowsForTest.Count > 0 && wv.EffRowsForTest.All(r => r.Level is >= 41 and <= 50));
+        Check("eff: no /who and no level opens on the top band (51–60), never the heavy All",
+            wv.EffRowsForTest.Count > 0 && wv.EffRowsForTest.All(r => r.Level is >= 51 and <= 60));
         wv.EffSetForTest(healing: true);
         wv.Close();
         var wv2 = new Views.SpellLibraryWindow(lib, _ => { }, null, y, () => "", () => 0, viewPath) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };

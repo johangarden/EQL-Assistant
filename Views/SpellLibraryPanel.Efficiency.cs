@@ -237,7 +237,7 @@ public partial class SpellLibraryPanel
         var lvl = Group("LEVEL");
         lvl.Children.Add(Seg(SpellEfficiency.Bands.Select((b, i) => (i.ToString(), b.Label)), _effBand.ToString(),
             v => { _effBand = int.Parse(v); _bandLevel = _levelProvider?.Invoke() ?? 0; },
-            tip: $"The level you get a spell at — EQ Legends caps at {SpellEfficiency.LevelCap}, so spells above it stay out"));
+            tip: $"The level a spell is written at. Spells go to {SpellEfficiency.LevelCap}: you stop at 55, but a spell's rank lowers its level (−5 at rank 10)"));
         EffBar.Children.Add(lvl);
         var tg = Group("TARGETS");
         tg.Children.Add(Seg(new[] { ("1", "1"), ("3", "3"), ("5", "5") }, _effTargets.ToString(), v => _effTargets = int.Parse(v),
