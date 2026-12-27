@@ -1,5 +1,6 @@
 """Full refresh of data/item-stats.json from today's eqlwiki item pages (owner, 29 Oct 2026).
 
+  python -I -X utf8 refresh-items.py list    # today's Category:Items titles; sets the old page cache aside
   python -I -X utf8 refresh-items-2026-10-29.py fetch   # every Category:Items page's wikitext -> all-wikitext.json (resumable)
   python -I -X utf8 refresh-items-2026-10-29.py build   # parse them all with the sweep parser, rebuild the table, report the drift
 
@@ -30,6 +31,18 @@ def get(params):
         except Exception as e:
             print("retry", i, e, flush=True); time.sleep(4 * (i + 1))
     raise SystemExit("gave up")
+
+def titles_now():
+    """Category:Items as it stands today -> category-items.json; the page cache is set aside so every page is re-read."""
+    titles, cont = [], {}
+    while True:
+        d = get({"action": "query", "list": "categorymembers", "cmtitle": "Category:Items", "cmlimit": "500", "format": "json", **cont})
+        titles += [m["title"] for m in d["query"]["categorymembers"] if m["ns"] == 0]
+        if "continue" not in d: break
+        cont = d["continue"]; time.sleep(0.3)
+    json.dump(titles, open(TMP + r"\category-items.json", "w", encoding="utf-8"))
+    if os.path.exists(ALL): os.replace(ALL, ALL + ".before")
+    print("titles", len(titles), flush=True)
 
 def fetch():
     titles = json.load(open(TMP + r"\category-items.json", encoding="utf-8"))
@@ -81,7 +94,7 @@ def build():
             if r.get(f) != o.get(f):
                 drift[f] += 1
                 examples.setdefault(f, []).append((k, o.get(f), r.get(f)))
-    table = OrderedDict([("source", "eqlwiki.com item pages (Category:Items, every page re-read 2026-10-29) — originally via jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)"), ("items", OrderedDict(sorted(new.items())))])
+    table = OrderedDict([("source", "eqlwiki.com item pages (Category:Items, every page re-read " + time.strftime("%Y-%m-%d") + ") — originally via jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)"), ("items", OrderedDict(sorted(new.items())))])
     io.open(OUT, "w", encoding="utf-8", newline="\n").write(json.dumps(table, ensure_ascii=False, separators=(",", ":")))
     print("pages", len(pages), "no page", nopage, "stubs", len(stubs), "aliases", aliases, "old keys kept", kept, "table", len(new))
     print("drift:", drift.most_common())
@@ -90,4 +103,4 @@ def build():
         for k, a, b in ex[:6]: print("   ", k, "|", json.dumps(a, ensure_ascii=False)[:120], "=>", json.dumps(b, ensure_ascii=False)[:120])
 
 if __name__ == "__main__":
-    {"fetch": fetch, "build": build}[sys.argv[1]]()
+    {"list": titles_now, "fetch": fetch, "build": build}[sys.argv[1]]()
