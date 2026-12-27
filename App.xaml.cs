@@ -575,6 +575,20 @@ public partial class App : Application
                     throw new Exception("level-up card: level 15 DRU/BRD/WIZ must read DIRECT DAMAGE / MEZ, not DEBUFF: " + string.Join(",", card.KindTexts));
                 card.Show(46, Array.Empty<string>(), Array.Empty<(SpellLibrary.Spell, string)>());
                 if (card.RowCount != 0) throw new Exception("level-up card: the empty state must render zero rows");
+                // The rank rule (27 Dec): a spell's rank lowers its level, one every two ranks.
+                var shm = new[] { "SHM" };
+                var reach55 = libC.ReachAt(55, shm);
+                if (!reach55.Select(r => (r.Level, r.Rank)).SequenceEqual(new[] { (56, 2), (57, 4), (58, 6), (59, 8), (60, 10) })
+                    || !reach55[^1].Spells.Any(u => u.Spell.Name == "Torpor"))
+                    throw new Exception("level-up card: at 55 the next five book levels are within reach at ranks II · IV · VI · VIII · X, Torpor at X");
+                if (libC.ReachAt(58, shm).Any(r => r.Level > 60) || libC.ReachAt(58, shm).Count > 2 || libC.ReachAt(60, shm).Count != 0)
+                    throw new Exception("level-up card: reach never passes the spell cap of 60");
+                card.Show(55, shm, libC.UnlocksAt(55, shm), reach55);
+                if (card.ReachTexts.Count != 5 || !card.ReachTexts[0].StartsWith("RANK II · 56 · ", StringComparison.Ordinal)
+                    || !card.ReachTexts[4].StartsWith("RANK X · 60 · ", StringComparison.Ordinal) || !card.ReachTexts[4].Contains("Torpor (SHM)", StringComparison.Ordinal))
+                    throw new Exception("level-up card: the reach lines read RANK II · 56 … RANK X · 60 with Torpor: " + string.Join(" | ", card.ReachTexts));
+                card.Show(55, Array.Empty<string>(), libC.UnlocksAt(55, Array.Empty<string>()), libC.ReachAt(55, Array.Empty<string>()));
+                if (card.ReachTexts.Count != 0) throw new Exception("level-up card: no reach section while the combo is unknown");
                 card.Close();
             }
 
@@ -7654,7 +7668,7 @@ public partial class App : Application
             lw.SearchForTest(page["library:".Length..]);
             mgr = lw;
         }
-        else if (page.Equals("levelup", StringComparison.OrdinalIgnoreCase) || page.Equals("levelup:15", StringComparison.OrdinalIgnoreCase))
+        else if (page.Equals("levelup", StringComparison.OrdinalIgnoreCase) || page.Equals("levelup:15", StringComparison.OrdinalIgnoreCase) || page.Equals("levelup:55", StringComparison.OrdinalIgnoreCase))
         {
             // The level-up card for a three-class combo at 44 (dividers between
             // classes); "levelup:15" is the owner's DRU/BRD/WIZ ding (effects).
@@ -7666,7 +7680,8 @@ public partial class App : Application
                 WindowStartupLocation = WindowStartupLocation.Manual,
                 Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
             };
-            win.Show(at15 ? 15 : 44, classes, lib.UnlocksAt(at15 ? 15 : 44, classes));
+            int cardLevel = at15 ? 15 : page.EndsWith(":55", StringComparison.Ordinal) ? 55 : 44; // ":55" = Kunark's cap, the reach section at its fullest
+            win.Show(cardLevel, classes, lib.UnlocksAt(cardLevel, classes), lib.ReachAt(cardLevel, classes));
             mgr = win;
         }
         else if (page.Equals("quests:cabilis", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:cabilis:mnk", StringComparison.OrdinalIgnoreCase))
