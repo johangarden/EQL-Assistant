@@ -32,6 +32,9 @@ public partial class LevelUpWindow : Window
     public int RowCount { get; private set; }
     /// <summary>Selftest: the kind labels in row order.</summary>
     public List<string> KindTexts { get; } = new();
+    /// <summary>Selftest: the "within reach" lines as painted — "RANK II · 51 · Spell (CLS), …".</summary>
+    public List<string> ReachTexts { get; } = new();
+    private static readonly Brush Amber = Freeze("#FFB074");
 
     public LevelUpWindow()
     {
@@ -56,7 +59,8 @@ public partial class LevelUpWindow : Window
 
     /// <summary>Fill the card. <paramref name="classes"/> empty = combo unknown
     /// (the card lists every class and says to /who).</summary>
-    public void Show(int level, IReadOnlyCollection<string> classes, IReadOnlyList<(SpellLibrary.Spell Spell, string Cls)> unlocks)
+    public void Show(int level, IReadOnlyCollection<string> classes, IReadOnlyList<(SpellLibrary.Spell Spell, string Cls)> unlocks,
+        IReadOnlyList<(int Level, int Rank, IReadOnlyList<(SpellLibrary.Spell Spell, string Cls)> Spells)>? reach = null)
     {
         TitleText.Text = $"Level {level}!";
         string combo = classes.Count > 0 ? string.Join("/", classes) : "";
@@ -102,6 +106,41 @@ public partial class LevelUpWindow : Window
             row.Children.Add(new TextBlock { Text = spell.Name, FontSize = 12.5, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
             Rows.Children.Add(row);
             RowCount++;
+        }
+        // WITHIN REACH BY RANK (owner, 27 Dec): a spell's rank lowers its level, one every two ranks —
+        // the next five book levels, one line each. Only for a known combo (every class would be a wall).
+        ReachTexts.Clear();
+        if (reach is { Count: > 0 } && classes.Count > 0)
+        {
+            Rows.Children.Add(new Border { Height = 1, Background = ChipLine, Margin = new Thickness(0, 6, 0, 6), Opacity = 0.8 });
+            var head = new TextBlock { FontSize = 10, Margin = new Thickness(0, 0, 0, 5), TextWrapping = TextWrapping.Wrap };
+            head.Inlines.Add(new System.Windows.Documents.Run("WITHIN REACH BY RANK") { Foreground = Amber, FontWeight = FontWeights.Bold });
+            head.Inlines.Add(new System.Windows.Documents.Run("  a spell's rank lowers its level, one every two ranks") { Foreground = Faint });
+            Rows.Children.Add(head);
+            foreach (var (lv, rank, spells) in reach)
+            {
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+                var chip = new Border
+                {
+                    BorderBrush = Amber, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), MinWidth = 62,
+                    Padding = new Thickness(5, 0, 5, 1), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Top,
+                    Child = new TextBlock { Text = "RANK " + SpellEfficiency.Roman(rank), FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Amber, HorizontalAlignment = HorizontalAlignment.Center },
+                    ToolTip = $"Written at level {lv} — rank {SpellEfficiency.Roman(rank)} brings it down to {level}",
+                };
+                DockPanel.SetDock(chip, Dock.Left);
+                row.Children.Add(chip);
+                var names = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                names.Inlines.Add(new System.Windows.Documents.Run($"{lv}  ") { Foreground = Faint, FontWeight = FontWeights.Bold });
+                var ordered = spells.OrderBy(u => u.Cls).ThenBy(u => u.Spell.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                for (int i = 0; i < ordered.Count; i++)
+                {
+                    names.Inlines.Add(new System.Windows.Documents.Run(ordered[i].Spell.Name) { Foreground = Text });
+                    names.Inlines.Add(new System.Windows.Documents.Run(" " + ordered[i].Cls + (i < ordered.Count - 1 ? " · " : "")) { Foreground = Dim, FontSize = 9.5 });
+                }
+                row.Children.Add(names);
+                Rows.Children.Add(row);
+                ReachTexts.Add($"RANK {SpellEfficiency.Roman(rank)} · {lv} · " + string.Join(", ", ordered.Select(u => $"{u.Spell.Name} ({u.Cls})")));
+            }
         }
         FootText.Text = "Spells only — skills and disciplines aren't in the library yet. The card fades on its own; click it to keep it.";
         if (!IsVisible) base.Show();

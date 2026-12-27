@@ -113,9 +113,21 @@ public sealed class SpellLibrary
                 if (int.Parse(m.Groups["lvl"].Value) != level) continue;
                 string cls = m.Groups["cls"].Value;
                 if (want.Count > 0 && !want.Contains(cls)) continue;
+                if (rows.Any(r => r.Item2 == cls && r.Item1.Name.Equals(s.Name, StringComparison.OrdinalIgnoreCase))) continue; // the library lists a few spells twice (Wind of Tashani)
                 rows.Add((s, cls));
             }
         }
+        return rows;
+    }
+
+    /// <summary>The spells ABOVE <paramref name="level"/> a rank brings down to it (owner, 27 Dec: a
+    /// spell's rank lowers its level, one every two ranks): the next five book levels, each with the
+    /// rank it takes — II · IV · VI · VIII · X — never past the spell cap. Levels with nothing are left out.</summary>
+    public IReadOnlyList<(int Level, int Rank, IReadOnlyList<(Spell Spell, string Cls)> Spells)> ReachAt(int level, IReadOnlyCollection<string> classes)
+    {
+        var rows = new List<(int, int, IReadOnlyList<(Spell, string)>)>();
+        for (int gap = 1; gap <= 5 && level + gap <= SpellEfficiency.LevelCap; gap++)
+            if (UnlocksAt(level + gap, classes) is { Count: > 0 } at) rows.Add((level + gap, gap * 2, at));
         return rows;
     }
     public int SeenCount => _seen.Count;

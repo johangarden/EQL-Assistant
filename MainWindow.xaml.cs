@@ -2849,7 +2849,7 @@ public partial class MainWindow : Window
             _levelUpWin = new Views.LevelUpWindow();
             _levelUpWin.Closed += (_, _) => _levelUpWin = null;
         }
-        _levelUpWin.Show(level, classes, unlocks);
+        _levelUpWin.Show(level, classes, unlocks, _spellLib.ReachAt(level, classes));
         Log.Info($"Level-up card: level {level}, combo '{string.Join("/", classes)}', {unlocks.Count} spells");
     }
 
