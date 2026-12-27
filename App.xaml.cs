@@ -4068,7 +4068,7 @@ public partial class App : Application
                     istats.Count > 11000
                     && istats.Lookup("Wicked Sallet +5") is { Ac: 10, Classes: "SHD", Icon: 628 } ws
                     && ws.Stats.Any(p => p is ["STR", "+3"])
-                    && istats.Lookup("Djarn's Amethyst Ring +2") is { Name: "Djarns Amethyst Ring", Icon: 612 }
+                    && istats.Lookup("Djarn's Amethyst Ring +2") is { Name: "Djarn's Amethyst Ring", Icon: 612 }
                     && istats.Lookup("The Baron's Blade +5") is { Dmg: 10, Delay: 30, Skill: "1H Slashing" }
                     && istats.Lookup("A Perfectly Ordinary Rock") is null);
                 // The wiki's "HP Regen: 2 Mana Regen: 2 End Regen: 2" line once

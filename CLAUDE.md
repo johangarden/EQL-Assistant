@@ -740,7 +740,7 @@ Timestamps: `[ddd MMM d(d) HH:mm:ss yyyy] `. Key bodies (see
 
 ## Data sweeps (new zones, new gear)
 
-`tools/data-sweeps/` (not built): `refresh-items.py fetch` reads every page
+`tools/data-sweeps/` (not built): `refresh-items.py list` takes today's Category:Items titles and sets the old page cache aside, `refresh-items.py fetch` reads every page
 under eqlwiki's Category:Items (about 230 API calls, resumable into
 `%TEMP%\eqlwiki-focus\all-wikitext.json`), `refresh-items.py build` rebuilds
 `data/item-stats.json` from them with `sweep-items.py`'s stats-block reader
@@ -751,7 +751,7 @@ table points at but `data/item-icons` lacks are fetched from the wiki's
 `data/focus-effects.json` with `sweep-focus.py fetch` + `diff` (new effects, new carriers, changed texts; only "Focus Effect:" carriers count), then merge with a dated update script (27 Dec, Kunark: `update-focus-2026-12-27.py` shows the merge rules —
 exaltation-only effects and weapon procs the wiki files there stay out, Minor
 Improved Damage stays off), then raise the family/tier counts in the engine
-suite's "focus: N families / M tiers" check. Full ritual 29 Oct 2026.
+suite's "focus: N families / M tiers" check. Full ritual 29 Oct 2026; again 27 Dec 2026 for Kunark (11,976 pages; the wiki had by then rewritten "ALL except X" class lines as explicit lists, "Piercing" as "1H Piercing", "Lore Item / No Drop" as "Lore Equipped / No Trade").
 
 ## Data & design credits
 
