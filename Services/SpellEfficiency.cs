@@ -89,6 +89,30 @@ public static class SpellEfficiency
         public bool LongReuse => Spell.RecastSec >= 10;
     }
 
+    /// <summary>Levels a spell's rank takes off its level requirement (owner, 27 Dec): one
+    /// level every two ranks, −5 at rank 10 — a level 60 spell is yours at 55.</summary>
+    public static int LevelDrop(int rank) => Math.Clamp(rank / 2, 0, 5);
+
+    /// <summary>The rank that brings a spell written at <paramref name="spellLevel"/> down to
+    /// <paramref name="yourLevel"/>: 0 = no rank needed, null = more than five levels away.</summary>
+    public static int? RankNeeded(int spellLevel, int yourLevel)
+    {
+        int gap = spellLevel - yourLevel;
+        return gap <= 0 ? 0 : gap > 5 ? null : gap * 2;
+    }
+
+    /// <summary>What a row above your level says about reaching it: Kind "" = nothing to say
+    /// (your level unknown, or the spell is at or under it), "ok" = your rank already lowers
+    /// it to you, "need" = the rank it takes, "far" = no rank reaches it.</summary>
+    public static (string Text, string Kind) Reach(Row r, int yourLevel)
+    {
+        if (yourLevel <= 0 || r.Level <= yourLevel) return ("", "");
+        if (RankNeeded(r.Level, yourLevel) is not { } need) return ($"out of reach at {yourLevel}", "far");
+        if (r.Rank is { } have && have >= need)
+            return ($"yours at {yourLevel} — rank {Roman(have)} lowers it to {r.Level - LevelDrop(have)}", "ok");
+        return ($"needs rank {Roman(need)} at {yourLevel}" + (r.Rank is { } low ? $", yours is {Roman(low)}" : ""), "need");
+    }
+
     private static readonly Regex ClassLevelRx = new(@"(?<cls>[A-Z]{2,3}) (?<lvl>\d+)", RegexOptions.Compiled);
 
     /// <summary>Every rankable spell for <paramref name="classes"/> (empty = every
