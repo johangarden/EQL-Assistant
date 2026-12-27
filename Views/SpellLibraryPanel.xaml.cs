@@ -218,9 +218,10 @@ public partial class SpellLibraryPanel : UserControl
         if (spell is not null)
         {
             var pills = new StackPanel { Orientation = Orientation.Horizontal };
-            pills.Children.Add(MakePill("＋ Me",
-                "Countdown bar with the right type, color and duration, plus a spoken fade warning — everything editable on the trigger afterwards",
-                () => SpellLibrary.BarTrigger(spell, spokenWarning: true)));
+            if (!SpellLibrary.PetOnly(spell))
+                pills.Children.Add(MakePill("＋ Me",
+                    "Countdown bar with the right type, color and duration, plus a spoken fade warning — everything editable on the trigger afterwards",
+                    () => SpellLibrary.BarTrigger(spell, spokenWarning: true)));
             if (SpellLibrary.HasPetLanding(spell))
                 pills.Children.Add(MakePill("＋ Pet",
                     "Track this buff on your PET — starts when it lands on the pet (anchored to your cast or the pet's own), shows under its own PET group in the bars",

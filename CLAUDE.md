@@ -248,8 +248,8 @@ the affected suites (with `-Wait`) before committing.
   fold away, and `data/quest-lines.json` carries the game's own item names
   (Inte's First / Second Blessing, Torn, Frost-Covered Book) — 6 Oct, two
   SoulFires and a Fiery Avenger the tracker had lost),
-  `BisFinder` + `SlotFinder` browse the SAME lanes — worn, bags, bank (+ shared), depot, hoard and the key ring's Storage (owner, 1 Oct); the BiS board's three picks weigh 2 · 1.5 · 1 by default and the ×N pill beside each cycles 1 → 1.5 → 2 → 3, remembered per character in the BiS prefs (owner, 3 Oct: 3 · 2 · 1 buried the third pick); WOULD BE BiS IF UPGRADED (owner, 5 Oct): every candidate carries `ScoreByTier` (0..+10 under the same priorities); `SlotResult.Projected` names the owned items that would beat the slot's weakest pick at a higher tier, at the LOWEST such tier — rows under the slot show stats and score AT that tier with a "BiS AT +N" chip, a folded slot's header says "X WOULD BEAT IT AT +N", the verdicts count them; projections sort by XP (`Projection.Xp`), not steps, and each row carries the bill (`ItemUpgrade.ClimbText`: eqlwiki's Item Upgrade System + Mote Guide, 5 Oct — tier t → t+1 costs 2^t XP, a +t duplicate adds 2^t, motes add 1/1/2/4/5/6/7/8/9/10 and work only up to their tier limit; `RouteMotes` pays Majors-first — the D4 drop, good on items to +4 — then the lowest mote each higher step allows; `RouteCopies` = copies merged as they drop, or copies FILLED to +4 with 3 Majors each and merged, the way the common mote dodges its ceiling — XP is conserved, a +t copy merges for 2^t); the TWO ANY SLOTS (owner, 7 Oct: `Slots` ends with ("ANY", "Any", 2)) take the best allowed armor / jewelry the named slots' picks left over (one entry per physical row, a second copy stays available; weapons, shields, range and ammo assumed out) — an item worn in Any Slot is NOT worn in its own slot (`WornSlotKey` → ANY), so its own slot may want it back (a move, WHERE "worn · Any Slot"); the board's column titles are a separate grid ABOVE the scroller, pinned to the board's measured column widths on every layout, so they stay put while the list scrolls (owner, 3 Oct); `SpellLibrary` (embedded `data/spell-library.json`, 1438
-  spells; each carries an `effect` — Direct damage / Damage over time /
+  `BisFinder` + `SlotFinder` browse the SAME lanes — worn, bags, bank (+ shared), depot, hoard and the key ring's Storage (owner, 1 Oct); the BiS board's three picks weigh 2 · 1.5 · 1 by default and the ×N pill beside each cycles 1 → 1.5 → 2 → 3, remembered per character in the BiS prefs (owner, 3 Oct: 3 · 2 · 1 buried the third pick); WOULD BE BiS IF UPGRADED (owner, 5 Oct): every candidate carries `ScoreByTier` (0..+10 under the same priorities); `SlotResult.Projected` names the owned items that would beat the slot's weakest pick at a higher tier, at the LOWEST such tier — rows under the slot show stats and score AT that tier with a "BiS AT +N" chip, a folded slot's header says "X WOULD BEAT IT AT +N", the verdicts count them; projections sort by XP (`Projection.Xp`), not steps, and each row carries the bill (`ItemUpgrade.ClimbText`: eqlwiki's Item Upgrade System + Mote Guide, 5 Oct — tier t → t+1 costs 2^t XP, a +t duplicate adds 2^t, motes add 1/1/2/4/5/6/7/8/9/10 and work only up to their tier limit; `RouteMotes` pays Majors-first — the D4 drop, good on items to +4 — then the lowest mote each higher step allows; `RouteCopies` = copies merged as they drop, or copies FILLED to +4 with 3 Majors each and merged, the way the common mote dodges its ceiling — XP is conserved, a +t copy merges for 2^t); the TWO ANY SLOTS (owner, 7 Oct: `Slots` ends with ("ANY", "Any", 2)) take the best allowed armor / jewelry the named slots' picks left over (one entry per physical row, a second copy stays available; weapons, shields, range and ammo assumed out) — an item worn in Any Slot is NOT worn in its own slot (`WornSlotKey` → ANY), so its own slot may want it back (a move, WHERE "worn · Any Slot"); the board's column titles are a separate grid ABOVE the scroller, pinned to the board's measured column widths on every layout, so they stay put while the list scrolls (owner, 3 Oct); `SpellLibrary` (embedded `data/spell-library.json`, 1920
+  spells — 482 joined on 27 Dec, see Data sweeps; each carries an `effect` — Direct damage / Damage over time /
   Heal / Mez / Snare / Haste… — derived from its eqlwiki page's effect
   slots + target type + duration by the scratch `classify-spells.py`,
   25 Sep; the level-up card and the spell library's EFFECT column show it,
@@ -752,6 +752,22 @@ table points at but `data/item-icons` lacks are fetched from the wiki's
 exaltation-only effects and weapon procs the wiki files there stay out, Minor
 Improved Damage stays off), then raise the family/tier counts in the engine
 suite's "focus: N families / M tiers" check. Full ritual 29 Oct 2026; again 27 Dec 2026 for Kunark (11,976 pages; the wiki had by then rewritten "ALL except X" class lines as explicit lists, "Piercing" as "1H Piercing", "Lore Item / No Drop" as "Lore Equipped / No Trade").
+
+Spells (27 Dec 2026): `sweep-spells.py fetch` + `diff` reads eqlwiki's Category:Spells (2,178 pages, one
+`{{Spellpage}}` template) and prints what the library lacks and which landing / wear-off lines differ;
+`update-spells-2026-12-27.py check` shows how well its rules re-derive the library's own effect / duration /
+efficiency fields (92% / 97% / 92% — the scratch classifier of 25 Sep is gone), `apply` adds the missing
+class spells. WHY 482 WERE MISSING: the Companion scrape kept only spells with a "cast on you" line, so pet
+buffs (Burnout, Spirit of Vermin), pet heals (Primal Remedy), animal/undead charms, pet summons, ports and
+item summons never came along. A buff with no "cast on you" line, a third-person landing and a duration is
+`SpellLibrary.PetOnly` — the library offers its ＋ Pet bar alone. THE LOG OUTRANKS BOTH SOURCES: a landing
+the rig log prints differently is fixed in the JSON by the script's `OBSERVED` table (Shield of Lava / Flame
+"enveloped BY", Greater Healing "You feel much better.", Resist Magic "resistant TO magic") and listed in
+`SpellLibrary.SupersededLandings`, so `HealLibraryTriggers` mends triggers made from the old line; a wear-off
+with scrape junk after it is mended the same way. RENAMED BY THE GAME (15 Dec 2026): "Slugs Healing" →
+"Slug's Healing", landing typo fixed ("You begin to feel healed by the slug.") — `SpellLibrary.Renamed`
+keeps the old name findable and the trigger follows the new name (its cast anchor reads it); only renames a
+log has shown go there (the wiki's Snail's / Sloth's Healing are entries of their own beside the old names).
 
 ## Data & design credits
 

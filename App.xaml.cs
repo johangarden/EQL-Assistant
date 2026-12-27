@@ -569,7 +569,7 @@ public partial class App : Application
                 var card = new Views.LevelUpWindow { Left = -9000, Top = -9000 };
                 card.Show(46, new[] { "SHD", "SHM", "NEC" }, libC.UnlocksAt(46, new[] { "SHD", "SHM", "NEC" }));
                 card.UpdateLayout();
-                if (card.RowCount != 5) throw new Exception($"level-up card: expected 5 rows, got {card.RowCount}");
+                if (card.RowCount != 7) throw new Exception($"level-up card: expected 7 rows, got {card.RowCount}");
                 card.Show(15, new[] { "DRU", "BRD", "WIZ" }, libC.UnlocksAt(15, new[] { "DRU", "BRD", "WIZ" }));
                 if (!card.KindTexts.Contains("DIRECT DAMAGE") || !card.KindTexts.Contains("MEZ") || card.KindTexts.Contains("DEBUFF"))
                     throw new Exception("level-up card: level 15 DRU/BRD/WIZ must read DIRECT DAMAGE / MEZ, not DEBUFF: " + string.Join(",", card.KindTexts));
@@ -1920,23 +1920,55 @@ public partial class App : Application
                 && new System.Text.RegularExpressions.Regex(broken.StartPattern)
                     .IsMatch("You begin casting Befriend Animal II.")
                 && new System.Text.RegularExpressions.Regex(legacy.StartPattern)
-                    .IsMatch("You being to feel healed by the slug.")
+                    .IsMatch("You begin to feel healed by the slug.")
+                && legacy.Name == "Slug's Healing" // the game renamed it on 15 Dec; the trigger follows
                 && legacy.EndPattern is not null
                 && new System.Text.RegularExpressions.Regex(legacy.EndPattern)
                     .IsMatch("You feel the slug spirit depart."));
 
             // Observed message corrections (real-log sentences, game typo intact).
-            Check("corrections: Slugs Healing carries its observed landing + fade",
+            Check("corrections: Slug's Healing carries its observed landing + fade, and the old name still finds it",
                 lib2.FindByName("Slugs Healing") is
                 {
-                    CastOnYou: "You being to feel healed by the slug.",
+                    Name: "Slug's Healing",
+                    CastOnYou: "You begin to feel healed by the slug.",
                     WearsOff: "You feel the slug spirit depart.",
                 }
+                && lib2.FindByBaseName("Slugs Healing X") is { Name: "Slug's Healing" }
+                && lib2.Spells.All(x => x.Name != "Slugs Healing")
                 && SpellLibrary.BarTrigger(lib2.FindByName("Slugs Healing")!, spokenWarning: false) is
                 { } slugsBar
                 && slugsBar.StartPattern == System.Text.RegularExpressions.Regex
-                    .Escape("You being to feel healed by the slug.")
+                    .Escape("You begin to feel healed by the slug.")
                 && SpellLibrary.TriggerCategory(lib2.FindByName("Slugs Healing")!) == "HoTs");
+
+            // The 27 Dec sweep: the spells the Companion scrape never carried (no "cast on you" line).
+            {
+                var primal = lib2.FindByName("Primal Remedy");
+                var burn = lib2.FindByName("Burnout III");
+                var petBar = primal is null ? null : SpellLibrary.PetBarTrigger(primal, spokenWarning: false);
+                Check("sweep: 1,918 spells — Primal Remedy is a 30 s pet heal over time whose bar starts on the pet's landing, Burnout III a pet-only haste, Gate travel; a pet-only buff offers no bar on yourself",
+                    lib2.Spells.Count == 1918
+                    && primal is { Effect: "Heal over time", DurationSec: 30, Tick: 120, Ticks: 5, Mana: 200, Classes: "MAG 44" }
+                    && SpellLibrary.PetOnly(primal) && petBar is { OnPet: true, DurationSeconds: 30 }
+                    && new System.Text.RegularExpressions.Regex(petBar.StartPattern).Match("Jentik is infused with the primal elements.") is { Success: true } pm && pm.Groups["target"].Value == "Jentik"
+                    && new System.Text.RegularExpressions.Regex(petBar.StartPattern).Match("Thorrak`s warder is infused with the primal elements.").Groups["target"].Value == "Thorrak`s warder"
+                    && burn is { Effect: "Haste", DurationSec: 3600 } && SpellLibrary.PetOnly(burn)
+                    && lib2.FindByName("Gate") is { Effect: "Travel" } gate && !SpellLibrary.PetOnly(gate)
+                    && lib2.FindByName("Beguile Undead") is { Effect: "Charm", Bucket: "Debuff", CastOnOther: "Someone moans." }
+                    && lib2.FindByName("Spirit of Wolf") is { } sow && !SpellLibrary.PetOnly(sow));
+                var lava = new Models.TriggerDefinition { Id = "lib-shield-of-lava", Name = "Shield of Lava", Category = "Buffs", StartPattern = Esc("You are enveloped in lava."), EndPattern = Esc("The flames die down.") };
+                var harm = new Models.TriggerDefinition { Id = "lib-harmshield", Name = "Harmshield", Category = "Buffs", StartPattern = Esc("You no longer feel pain."), EndPattern = Esc("Your invulnerability fades. || where_to_obtain = Necromancer Spell Vendors Shadow Knight Spell Vendors") };
+                var mine = new Models.TriggerDefinition { Id = "lib-shield-of-flame", Name = "Shield of Flame", Category = "Buffs", StartPattern = "my own pattern" };
+                int healed = lib2.HealLibraryTriggers(new[] { lava, harm, mine });
+                Check("sweep: lines the rig log contradicts are mended in the library and in triggers made from it — Shield of Lava lands BY lava, Harmshield's fade loses its scrape junk, a hand-written pattern is left alone",
+                    lib2.FindByName("Shield of Lava") is { CastOnYou: "You are enveloped by lava." }
+                    && lib2.FindByName("Shield of Flame") is { CastOnYou: "You are enveloped by flame." }
+                    && lib2.FindByName("Resist Magic") is { CastOnYou: "You feel resistant to magic." }
+                    && healed == 2 && lava.StartPattern == Esc("You are enveloped by lava.") && lava.StartRegex is not null && lava.StartRegex.IsMatch("You are enveloped by lava.")
+                    && harm.EndPattern == Esc("Your invulnerability fades.")
+                    && mine.StartPattern == "my own pattern");
+            }
 
             Check("anchor: library flags the shared haste landing as ambiguous",
                 lib2.IsSharedLanding(Esc("You feel much faster."))
@@ -2016,11 +2048,11 @@ public partial class App : Application
                 dur.LearnedMaxSeconds("Spirit of Wolf") is double d1 && Math.Abs(d1 - 2400) < 0.01);
             // Ranked cast of a corrected spell: "Slugs Healing V" resolves to
             // the library's base entry, so the observed landing/fade pair mints.
-            dur.ProcessLine($"[{T(9000)}] You begin casting Slugs Healing V.");
-            dur.ProcessLine($"[{T(9006)}] You being to feel healed by the slug.");
+            dur.ProcessLine($"[{T(9000)}] You begin casting Slug's Healing V.");
+            dur.ProcessLine($"[{T(9006)}] You begin to feel healed by the slug.");
             dur.ProcessLine($"[{T(9047)}] You feel the slug spirit depart.");
             Check("durations: ranked cast of a corrected spell mints a sample",
-                dur.LearnedMaxSeconds("Slugs Healing") is double slugSec && Math.Abs(slugSec - 41) < 0.01);
+                dur.LearnedMaxSeconds("Slug's Healing") is double slugSec && Math.Abs(slugSec - 41) < 0.01);
             dur.ProcessLine($"[{T(3000)}] You begin casting Spirit of Wolf.");
             dur.ProcessLine($"[{T(3003)}] You feel the spirit of wolf enter you.");
             dur.ProcessLine($"[{T(3100)}] The spirit of wolf leaves you.");
@@ -3107,11 +3139,11 @@ public partial class App : Application
                 var shd46 = libL.UnlocksAt(46, new[] { "SHD" });
                 var combo46 = libL.UnlocksAt(46, new[] { "SHD", "SHM", "NEC" });
                 var all46 = libL.UnlocksAt(46, Array.Empty<string>());
-                Check("levelup: SHD unlocks Voice of Shadows at 46 and nothing at 47 reads as 46",
-                    shd46.Count == 1 && shd46[0].Spell.Name == "Voice of Shadows" && shd46[0].Cls == "SHD"
+                Check("levelup: SHD unlocks Voice of Shadows and Summon Dead at 46 and nothing at 47 reads as 46",
+                    shd46.Count == 2 && shd46.Any(u => u.Spell.Name == "Voice of Shadows" && u.Cls == "SHD") && shd46.Any(u => u.Spell.Name == "Summon Dead")
                     && libL.UnlocksAt(47, new[] { "SHD" }).All(u => u.Spell.Name != "Voice of Shadows"));
                 Check("levelup: a three-class combo pools every class's unlocks",
-                    combo46.Count == 5 && combo46.Any(u => u.Spell.Name == "Paralyzing Earth" && u.Cls == "NEC")
+                    combo46.Count == 7 && combo46.Any(u => u.Spell.Name == "Paralyzing Earth" && u.Cls == "NEC")
                     && combo46.Any(u => u.Spell.Name == "Strength" && u.Cls == "SHM"));
                 Check("levelup: no combo = every class, never nothing", all46.Count > combo46.Count);
                 // Effects (owner, 25 Sep): the card said DEBUFF for a nuke and BUFF for a heal.
