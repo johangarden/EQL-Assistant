@@ -501,7 +501,10 @@ these, so merged cross-machine history survives a reset).
   ON YOU — the same buff cast on your pet right after yourself (Puma) or
   an interrupted re-cast leaves it alone; the pet landing (castOnOther with
   the name free) opens its own cycle, closed by "Your pet's X spell has
-  worn off." into the same pool. 20 samples stored per spell = storage,
+  worn off." into the same pool — the landing is read through
+  `SpellLibrary.PetLandingPattern`, every placeholder shape (27 Dec: only
+  "Target …" was read, 46 spells of 1,900, so Primal Remedy's "Someone is
+  infused…" never opened a cycle and its bar overran unlearned). 20 samples stored per spell = storage,
   the estimate is the MAX of the newest 5. ESTIMATE CHANGES (22 Sep) are
   announced (toast), remembered (`LastChange`: at/from/to on the editor's
   Duration line + a sample strip) and worn ONCE by the next bar (LEARNED
