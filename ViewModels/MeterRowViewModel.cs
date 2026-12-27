@@ -37,4 +37,6 @@ public sealed class MeterRowViewModel : ViewModelBase
     /// per-ability split in and out.</summary>
     private bool _isFold;
     public bool IsFold { get => _isFold; set => SetField(ref _isFold, value); }
+    /// <summary>Which pet a fold row belongs to — each pet folds on its own.</summary>
+    public string FoldKey { get; set; } = "";
 }

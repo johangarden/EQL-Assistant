@@ -44,6 +44,24 @@ public sealed class CombatParser
     /// holds, else the summoned pet.</summary>
     public string ActivePet => CharmedPet.Trim().Length > 0 ? CharmedPet.Trim() : PetName.Trim();
 
+    /// <summary>Every pet of yours with numbers in THIS fight, biggest first (27 Dec, Kunark: the
+    /// bifurcation invocation fields the warder and a summoned pet side by side, stances up to three).
+    /// The meter draws a bar per name; "the pet" is only what is left when a fight has none yet.</summary>
+    public List<string> FightPets(bool healing = false) =>
+        (healing ? _healing : _damage)
+            .Where(kv => kv.Value > 0 && IsPet(kv.Key))
+            .OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(kv => kv.Key).ToList();
+
+    /// <summary>Damage taken in this fight, per pet — the meter's "2 pets" line adds them, its
+    /// mouse-over splits them.</summary>
+    public IReadOnlyDictionary<string, double> IncomingByPet => _incomingByPet;
+    private readonly Dictionary<string, double> _incomingByPet = new(StringComparer.OrdinalIgnoreCase);
+
+    // Pets that SPOKE this session. Two pets answer every order in the same second; without this
+    // "the pet" flipped to whichever spoke last, and the config was rewritten on each flip.
+    private readonly HashSet<string> _spokenPets = new(StringComparer.OrdinalIgnoreCase);
+
     // Every pet name seen — a re-summon gets a NEW random name, and a fight
     // can hold several (pet dies, you summon again). Without this memory the
     // old pets read as strangers and solo fights get tagged "group".
@@ -1408,7 +1426,11 @@ public sealed class CombatParser
         {
             string name = pet.Groups["pet"].Value;
             _knownPets.Add(name);
-            if (!name.Equals(PetName.Trim(), StringComparison.OrdinalIgnoreCase))
+            // A NEW voice takes the name (a re-summon); one of several pets already heard this
+            // session answering again does not — both stay yours, neither is "the newer one".
+            bool heard = !_spokenPets.Add(name);
+            bool currentHeard = _spokenPets.Contains(PetName.Trim());
+            if (!name.Equals(PetName.Trim(), StringComparison.OrdinalIgnoreCase) && !(heard && currentHeard))
             {
                 PetName = name;
                 PetDetected?.Invoke(name);
@@ -1625,7 +1647,7 @@ public sealed class CombatParser
         // dealt or took damage — or you healed while an actual enemy was in
         // the fight (a pure-healer raid counts; your regen ticking between
         // pulls, or a mob beating on a passer-by, never does).
-        string pet = ActivePet;
+        string pet = FightPets().FirstOrDefault() ?? ActivePet;
         bool selfDamage = _incomingSelf > 0 || _incomingPet > 0
             || _damage.ContainsKey(Self())
             || (pet.Length > 0 && _damage.ContainsKey(pet));
@@ -1665,7 +1687,7 @@ public sealed class CombatParser
             Classes = _classesAtStart,
             Level = _levelAtStart,
             BuffsAtStart = new List<string>(_buffsAtStart),
-            Pet = ActivePet,
+            Pet = pet,
         };
         foreach (var (mob, lvl) in MatchConLevels(rec.Damage)) rec.EnemyLevels[mob] = lvl;
         foreach (var name in rec.Damage.Concat(rec.Healing)
@@ -1691,6 +1713,7 @@ public sealed class CombatParser
         _healAbilities.Clear();
         _incomingSelfAbility.Clear();
         _incomingPetAbility.Clear();
+        _incomingByPet.Clear();
         _incomingSelf = 0;
         _incomingPet = 0;
         _active = false;
@@ -1863,6 +1886,7 @@ public sealed class CombatParser
         else if (IsPet(target))
         {
             _incomingPet += amount;
+            Bump(_incomingByPet, target.Trim(), amount);
             StatIn(_incomingPetAbility, ability).Land(amount, crit);
             Note(time, ability, amount, FightStream.PetIn, crit, dot: dot, tag: tag);
             SctEvent?.Invoke(new SctHit(SctKind.IncomingPet, ability, amount, flavor, crit));
