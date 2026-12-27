@@ -6,7 +6,7 @@ using EQLOverlay.Models;
 namespace EQLOverlay.Services;
 
 /// <summary>
-/// The prebaked spell library: ~1400 spells with their exact cast / wear-off
+/// The prebaked spell library: ~1900 spells with their exact cast / wear-off
 /// log messages, class levels and buff durations, used to generate ready-made
 /// triggers with one click. Also tracks which spells have appeared in YOUR
 /// log ("seen"), via exact-message lookup on every line.
@@ -137,7 +137,32 @@ public sealed class SpellLibrary
     // Ghost entries: the scrape carries spells the live wiki no longer lists
     // (eqlwiki Shaman Spells: the family is Snails 14 / Tortoises 28 /
     // Slugs 42 — there is no Sloths Healing). A trigger for one never fires.
-    private static readonly string[] RemovedSpells = { "Sloths Healing" };
+    private static readonly string[] RemovedSpells = { "Sloths Healing", "Slugs Healing" };
+
+    // RENAMED BY THE GAME (rig log, 15 Dec 2026): "Slugs Healing" became "Slug's Healing" — the cast
+    // line, the heal line, and the landing lost its typo ("You being to…" -> "You begin to…"). The old
+    // name stays findable (old logs, old triggers) and answers with the new spell. Only renames a log
+    // has SHOWN go here: the wiki also lists Snail's and Sloth's Healing, unobserved, so those are
+    // library entries of their own beside the old names.
+    private static readonly Dictionary<string, string> Renamed = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Slugs Healing"] = "Slug's Healing",
+    };
+
+    /// <summary>Today's name of a spell the game renamed; the name itself otherwise.</summary>
+    public static string CurrentName(string name) =>
+        Renamed.TryGetValue(name.Trim(), out var now) ? now : name;
+
+    // Landing lines the library USED to carry and a log has since contradicted (27 Dec sweep): a
+    // library trigger still wearing one is ours to mend, not a hand edit.
+    private static readonly Dictionary<string, string[]> SupersededLandings = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Slug's Healing"] = new[] { "You being to feel healed by the slug." },
+        ["Shield of Lava"] = new[] { "You are enveloped in lava." },
+        ["Shield of Flame"] = new[] { "You are enveloped in flame." },
+        ["Greater Healing"] = new[] { "Healing water flows over you." },
+        ["Resist Magic"] = new[] { "You feel resistant from magic." },
+    };
 
     public SpellLibrary(ConfigService config)
     {
@@ -371,12 +396,15 @@ public sealed class SpellLibrary
     };
 
     /// <summary>Case-insensitive spell lookup by exact name.</summary>
-    public Spell? FindByName(string name) =>
-        Spells.FirstOrDefault(s => s.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
+    public Spell? FindByName(string name)
+    {
+        string n = CurrentName(name.Trim());
+        return Spells.FirstOrDefault(s => s.Name.Equals(n, StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>Rank-tolerant lookup: "Envenomed Bolt V" finds "Envenomed Bolt".</summary>
     public Spell? FindByBaseName(string name) =>
-        FindByName(name) ?? Spells.FirstOrDefault(s =>
+        FindByName(name) ?? FindByName(SpellDurations.BaseName(name)) ?? Spells.FirstOrDefault(s =>
             SpellDurations.BaseKey(s.Name) == SpellDurations.BaseKey(name));
 
     /// <summary>A DETRIMENTAL spell's third-person landing suffix for the
@@ -431,6 +459,13 @@ public sealed class SpellLibrary
         if (startPattern == BeginCastPattern(spellName)) return true;
         if (startPattern == "^You begin casting " + Regex.Escape(spellName.Trim()) + @"\.") return true;
         try { if (JunkMessage(Regex.Unescape(startPattern))) return true; } catch { /* real regex */ }
+        if (SupersededLandings.TryGetValue(spellName.Trim(), out var old)
+            && old.Any(o => startPattern == Regex.Escape(o))) return true;
+        // the old name's begin-cast fallback, for a spell the game renamed
+        foreach (var (was, now) in Renamed)
+            if (now.Equals(spellName.Trim(), StringComparison.OrdinalIgnoreCase)
+                && (startPattern == BeginCastPattern(was)
+                    || startPattern == "^You begin casting " + Regex.Escape(was) + @"\.")) return true;
         return false;
     }
 
@@ -443,6 +478,23 @@ public sealed class SpellLibrary
             if (t.OnPet) continue; // pet triggers own their third-person patterns
             if (FindByName(t.Name) is not { } s) continue;
             bool touched = false;
+
+            // The game renamed the spell: the trigger follows (the cast anchor reads its name).
+            if (!t.Name.Equals(s.Name, StringComparison.OrdinalIgnoreCase)
+                && CurrentName(t.Name).Equals(s.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                t.Name = s.Name;
+                touched = true;
+            }
+            // A wear-off the scrape left template junk on ("Your feet come free. Cleric Spell Vendors…")
+            // could never match; the mended line replaces it.
+            if (!string.IsNullOrEmpty(t.EndPattern) && s.WearsOff.Length > 0
+                && t.EndPattern != Regex.Escape(s.WearsOff)
+                && t.EndPattern.StartsWith(Regex.Escape(s.WearsOff), StringComparison.Ordinal))
+            {
+                t.EndPattern = Regex.Escape(s.WearsOff);
+                touched = true;
+            }
 
             // HoTs included since 2.12: the regen line (Chloroplast) was
             // mis-typed HoT and heals back to Buffs on load.
@@ -472,9 +524,9 @@ public sealed class SpellLibrary
                     t.EndPattern = Regex.Escape(s.WearsOff);
                     touched = true;
                 }
-                if (touched)
-                    try { ConfigService.CompileOne(t); } catch { /* keep the text either way */ }
             }
+            if (touched)
+                try { ConfigService.CompileOne(t); } catch { /* keep the text either way */ }
 
             if (touched) changed++;
         }
@@ -521,6 +573,12 @@ public sealed class SpellLibrary
     /// the buff lands on it.</summary>
     public static bool HasPetLanding(Spell s) =>
         s.Bucket == "Buff" && !s.Illusion && PetLandingPattern(s) is not null;
+
+    /// <summary>A buff that only ever lands on a pet (Burnout, Spirit of Vermin, Primal Remedy — 27 Dec
+    /// sweep): no "cast on you" line, a third-person landing, and it runs. A bar on yourself would
+    /// start at the cast and never hear a fade, so the library offers the pet bar alone.</summary>
+    public static bool PetOnly(Spell s) =>
+        s.DurationSec > 0 && JunkMessage(s.CastOnYou) && HasPetLanding(s);
 
     /// <summary>The third-person landing as a regex with the target captured,
     /// or null when the scrape has nothing usable. The scrape's placeholder

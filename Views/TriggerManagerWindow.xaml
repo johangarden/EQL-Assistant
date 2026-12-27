@@ -170,7 +170,7 @@
                                 <Button Content="Library…"  Click="Library_Click"   Width="70" Margin="0,0,4,0"
                                         Style="{StaticResource PrimaryBtn}"
                                         AutomationProperties.AutomationId="LibraryBtn"
-                                        ToolTip="Add ready-made triggers from the ~1400-spell library"/>
+                                        ToolTip="Add ready-made triggers from the ~1900-spell library"/>
                                 <Button Content="Add"       Click="Add_Click"       Width="46" Margin="0,0,4,0"
                                         ToolTip="Add a blank trigger to fill in manually"/>
                                 <Button Content="Delete"    Click="Delete_Click"    Width="52" Margin="0,0,4,0"/>
