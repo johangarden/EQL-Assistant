@@ -1,0 +1,34 @@
+<Window x:Class="EQLOverlay.Views.DungeonCrawlWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- The Dungeon Crawl's reward chest (owner, 28 Dec — mock agreed): a dismissable card at the
+         top of the screen, the level-up card's sibling. Fades on its own; a click pins it. -->
+    <Border x:Name="RootBorder" CornerRadius="8" Padding="14,10,14,12" Background="#E6141A24"
+            BorderBrush="#E8C15A" BorderThickness="1" Width="400" MouseLeftButtonDown="Card_Click">
+        <StackPanel>
+            <DockPanel>
+                <Border DockPanel.Dock="Right" x:Name="CloseBtn" Padding="6,1" CornerRadius="9" Cursor="Hand"
+                        Background="#232B3D" BorderBrush="#3A4560" BorderThickness="1" VerticalAlignment="Top"
+                        MouseLeftButtonDown="Close_Click" ToolTip="Dismiss">
+                    <TextBlock Text="Got it" Foreground="#C9D4E3" FontSize="10.5" FontWeight="SemiBold"/>
+                </Border>
+                <TextBlock Text="Dungeon Crawl complete" Foreground="#E8C15A" FontWeight="Bold" FontSize="16"/>
+            </DockPanel>
+            <TextBlock x:Name="SubText" Foreground="#9FB4D0" FontSize="11" Margin="0,2,0,7" TextWrapping="Wrap"/>
+            <WrapPanel x:Name="Facts" Margin="0,0,0,8"/>
+            <StackPanel x:Name="Rows"/>
+            <TextBlock x:Name="FootText" Foreground="#5C6B82" FontSize="10.5" Margin="0,9,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</Window>
