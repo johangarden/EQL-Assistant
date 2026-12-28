@@ -242,6 +242,7 @@ public static class BisFinder
         public string MoteRoute => ItemUpgrade.RouteMotes(Item.Tier, Tier);
         public string FragmentRoute => ItemUpgrade.RouteFragments(Item.Tier, Tier);
         public string CopyRoute => ItemUpgrade.RouteCopies(Item.Tier, Tier);
+        public string VoidRoute => ItemUpgrade.RouteVoid(Item.Tier, Tier);
     }
 
     public sealed record SlotResult(string Key, string Label, int Count,

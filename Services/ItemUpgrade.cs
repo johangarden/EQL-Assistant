@@ -29,7 +29,14 @@
 /// </summary>
 public static class ItemUpgrade
 {
-    public const int MaxTier = 10;
+    /// <summary>+11 since Kunark (patch notes 10 Dec 2026; the owner wears three +11 items — rig log,
+    /// "…to create a new item: Jagged Blade of War +11"). The step past +10 costs 2^10 = 1,024 XP and
+    /// only the Void items pay it (<see cref="RouteVoid"/>); the stat rules are ASSUMED to run on
+    /// unchanged — +110% at +11 — no figure of a +11 item has been checked against the game yet.</summary>
+    public const int MaxTier = 11;
+
+    /// <summary>The highest tier motes, fragments and merged duplicates reach: their routes stop here.</summary>
+    public const int MoteCap = 10;
 
     // ---- the XP economy (eqlwiki Item Upgrade System + Mote Guide, read 5 Oct) ----
     // Tier t → t+1 costs 2^t XP (1, 2, 4 … 512; 1023 in all). A merged duplicate of tier
@@ -60,8 +67,9 @@ public static class ItemUpgrade
     /// to−1, needs a limit of to−1 or more) and how many of it the climb takes.</summary>
     public static (string Name, int Count) MotesBetween(int from, int to)
     {
+        to = Math.Min(to, MoteCap);
         if (from >= to) return ("", 0);
-        var mote = Motes.First(m => m.Limit >= Math.Clamp(to, 1, MaxTier) - 1);
+        var mote = Motes.First(m => m.Limit >= Math.Clamp(to, 1, MoteCap) - 1);
         return (mote.Name, (int)Math.Ceiling(XpBetween(from, to) / (double)mote.Points));
     }
 
@@ -78,9 +86,30 @@ public static class ItemUpgrade
     /// <summary>The same route paid in fragments — "4 Major to +5, then 3 Greater, 4 Superior, 6 Grand".</summary>
     public static string RouteFragments(int from, int to) => Route(Fragments, from, to);
 
-    private static string Route((string Name, int Points, int Limit)[] kinds, int from, int to)
+    /// <summary>VOID-TOUCHED POTENTIAL (eqlwiki Mote Guide, 28 Dec): raises an item straight to its
+    /// next tier whatever its progress — one per tier up to +10, three earned a week from raids, three
+    /// held at most. Past +10 it only fills half (512 of 1,024); a Void Fragment of the Beyond then
+    /// crosses to +11 (the wiki's tested sequence, Daybreak's 10 Dec notes).</summary>
+    public static string RouteVoid(int from, int to)
     {
         if (from >= to) return "";
+        int n = Math.Min(to, MoteCap) - from;
+        string last = "1 Void-Touched Potential (fills 512 of 1,024) and 1 Void Fragment of the Beyond";
+        if (to <= MoteCap) return $"{n} Void-Touched Potential" + (n > 1 ? ", one per tier" : "");
+        return n > 0 ? $"{n} Void-Touched Potential to +{MoteCap}, then {last} for +{MaxTier}" : last;
+    }
+
+    private static string Route((string Name, int Points, int Limit)[] kinds, int from, int to)
+    {
+        bool past = to > MoteCap;
+        to = Math.Min(to, MoteCap); // no mote works on a +10 item: the Void route pays the last step
+        if (from >= to) return "";
+        string s = RouteTo(kinds, from, to);
+        return past ? s + $" — that is +{MoteCap}" : s;
+    }
+
+    private static string RouteTo((string Name, int Points, int Limit)[] kinds, int from, int to)
+    {
         var major = kinds[MajorRank - 1];
         var parts = new List<string>();
         int majorTo = Math.Min(to, major.Limit + 1);
@@ -102,7 +131,15 @@ public static class ItemUpgrade
     /// forbids: "63 more +2 copies, or 16 copies filled to +4 (3 Majors each)".</summary>
     public static string RouteCopies(int from, int to)
     {
+        bool past = to > MoteCap;
+        to = Math.Min(to, MoteCap); // a +10 copy merges for nothing (eqlwiki's table ends at +9 → 512)
         if (from >= to) return "";
+        string s = CopiesTo(from, to);
+        return past ? s + $" — that is +{MoteCap}" : s;
+    }
+
+    private static string CopiesTo(int from, int to)
+    {
         int copies = CopiesBetween(from, to);
         string s = $"{copies} more +{from} cop{(copies == 1 ? "y" : "ies")}";
         var major = Motes[MajorRank - 1];
