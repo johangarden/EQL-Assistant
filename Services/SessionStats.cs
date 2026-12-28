@@ -307,7 +307,8 @@ public sealed class SessionStats
 
         m = WhoRx.Match(body);
         if (m.Success && SelfName.Length > 0
-            && m.Groups["name"].Value.Equals(SelfName, StringComparison.OrdinalIgnoreCase))
+            && (m.Groups["name"].Value.Equals(SelfName, StringComparison.OrdinalIgnoreCase)
+                || CharacterProfile.Current.SameCharacter(m.Groups["name"].Value, SelfName))) // your row under an alias is your row
         {
             WhoClasses = m.Groups["cls"].Value;
             StateLevel(ts, int.Parse(m.Groups["lvl"].Value, CultureInfo.InvariantCulture), fromWho: true);

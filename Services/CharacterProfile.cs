@@ -145,6 +145,25 @@ public sealed class CharacterProfile
         if (name.Trim().Length > 0 && _declined.Add(name.Trim())) Save();
     }
 
+    // "Outputfile Complete: Thorrak_paineel-Inventory.txt" — the game's own word for the name being
+    // played, printed into the log the /outputfile was typed in (147 of them in the rig log).
+    private static readonly Regex DumpDoneRx = new(
+        @"\] Outputfile Complete: (?<name>[A-Za-z]+)_(?<server>[A-Za-z0-9]+)-(?:Inventory|Achievements|[A-Z]{2,3}-Factions)\.txt\s*$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>THE LOG PROVES AN ALIAS (owner, 28 Dec: "/who and the dumps do not take the alias into
+    /// account"): a dump written from the followed character's own log under ANOTHER name, same server,
+    /// is that character under an alias — nobody else can type /outputfile into your log. The name is
+    /// listed at once (a "no, another character" yields to the log). Returns the name added, else null.</summary>
+    public string? LearnFromDump(string line, string followedName, string followedServer)
+    {
+        if (MainName.Length == 0 || !IsMine(followedName) || line.IndexOf("] Outputfile Complete: ", StringComparison.Ordinal) < 0) return null;
+        var m = DumpDoneRx.Match(line);
+        if (!m.Success || !Cmp.Equals(m.Groups["server"].Value, followedServer) || !Cmp.Equals(followedServer, Server)) return null;
+        string name = m.Groups["name"].Value;
+        return !IsMine(name) && Add(name) ? name : null;
+    }
+
     /// <summary>The logs of the followed character's OTHER names, next to the followed log.</summary>
     public List<string> OtherLogs(string followedLog)
     {

@@ -1656,6 +1656,17 @@ public partial class MainWindow : Window
     /// <summary>The live pipeline for one log line — every consumer, then the bus.</summary>
     private void ProcessLiveLine(string line)
     {
+        // A dump written from this log under another name IS this character under an alias — listed
+        // BEFORE the consumers run, so the dump finders and the /who that follows already know it.
+        if (line.Contains("] Outputfile Complete: ", StringComparison.Ordinal))
+        {
+            var (fName, fServer) = InventoryStore.ParseLogName(_watcher?.CurrentPath ?? "");
+            if (CharacterProfile.Current.LearnFromDump(line, fName, fServer) is { } alias)
+            {
+                _vm.Flash($"{alias} is {CharacterProfile.Current.MainName} under an alias — the game just wrote its dump from your log. Listed under Manager → General → Character.");
+                Log.Info($"Aliases: {alias} learned from an /outputfile line in {Path.GetFileName(_watcher?.CurrentPath ?? "")}.");
+            }
+        }
         _engine.ProcessLine(line);
         _combat.ProcessLine(line);
         _raids.ProcessLine(line);
@@ -1780,7 +1791,10 @@ public partial class MainWindow : Window
     private void ApplySelfName()
     {
         _stats.SelfName = _detectedName is { Length: > 0 } dn ? dn : "You";
+        // A typed name that is the SAME character as the followed log yields to the log's own: the
+        // lines inside say the alias (pet possessive, "slain by", /who).
         string name = !string.IsNullOrWhiteSpace(_config.CharacterName)
+                && !(_detectedName.Length > 0 && CharacterProfile.Current.SameCharacter(_config.CharacterName.Trim(), _detectedName))
             ? _config.CharacterName
             : _detectedName;
         if (string.IsNullOrWhiteSpace(name) || _combat.SelfName == name) return;

@@ -1256,7 +1256,8 @@ public sealed class CombatParser
         // game's own statement of level + class combo; only YOUR line counts.
         if (body.StartsWith("[", StringComparison.Ordinal)
             && WhoRx.Match(body) is { Success: true } who
-            && who.Groups["name"].Value.Equals(Self(), StringComparison.OrdinalIgnoreCase))
+            && (who.Groups["name"].Value.Equals(Self(), StringComparison.OrdinalIgnoreCase)
+                || CharacterProfile.Current.SameCharacter(who.Groups["name"].Value, Self()))) // /who shows the ALIAS being played (28 Dec)
         {
             _swapSuspectAt = DateTime.MinValue; // the /who answered the question
             CurrentClasses = who.Groups["cls"].Value;
