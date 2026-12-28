@@ -691,7 +691,15 @@ these, so merged cross-machine history survives a reset).
   nobody has ruled on gets one question (`AliasPromptWindow`: alias / another character — remembered — /
   later = next start). Manager → General → Character (`AliasBlock`, mock agreed): gold main chip, alias
   chips with ✕, "Add a name" unfolds INLINE (a box + the log folder's names on the same server; other
-  servers listed dim) — it applies at once, not on Save. The checks are in the ENGINE suite.
+  servers listed dim) — it applies at once, not on Save. THE LOG PROVES AN ALIAS (28 Dec — owner: "/who
+  and the dumps do not take the alias into account"; everything above hangs on the log FILE's name, so a name
+  nobody listed was nobody): "Outputfile Complete: <name>_<server>-Inventory|Achievements|XXX-Factions.txt"
+  printed into the followed log under ANOTHER name on the same server is this character under an alias
+  (`CharacterProfile.LearnFromDump`, live lines only, before the consumers run) — listed at once with a
+  notice, over an earlier "another character". The /who row counts as yours under ANY of the profile's names
+  (`CombatParser`, `SessionStats`), and a typed Character name that is the same character as the followed log
+  yields to the log's own name. Whether an alias really gets its own log file is NOT confirmed by a rig log
+  (the newest one, to 27 Dec, has only Thorrak's dumps). The checks are in the ENGINE suite.
 - Kept fights live in ONE shared list (`ConfigService.SavedFights`) — the
   history window and raid auto-keep write through the same instance.
 - Every retroactive consumer (loot, kills, durations, sky) DEDUPES, so

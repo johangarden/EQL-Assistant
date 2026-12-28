@@ -4004,6 +4004,27 @@ public partial class App : Application
                         Check("aliases: the newest inventory, faction and achievements dump of ANY listed name is the character's — and only its own once the alias is taken off",
                             shared && apart);
 
+                        // 28 Dec: the log proves an alias — a dump written from your own log under another name.
+                        const string dl = "[Mon Dec 28 10:00:00 2026] Outputfile Complete: ";
+                        prof.Decline("Grubnok");
+                        bool notYet = prof.LearnFromDump(dl + "Grubnok_test-Inventory.txt", "Thorrak", "paineel") is null       // another server
+                            && prof.LearnFromDump(dl + "mybags.txt", "Thorrak", "paineel") is null                              // a filename you typed
+                            && prof.LearnFromDump(dl + "Thorrak_paineel-Inventory.txt", "Thorrak", "paineel") is null           // your own name
+                            && prof.LearnFromDump(dl + "Grubnok_paineel-Inventory.txt", "Kektik", "paineel") is null            // somebody else's log
+                            && prof.LearnFromDump("[Mon Dec 28 10:00:00 2026] Bob says, 'Outputfile Complete: Grubnok_paineel-Inventory.txt'", "Thorrak", "paineel") is null
+                            && !prof.IsMine("Grubnok");
+                        bool learned = prof.LearnFromDump(dl + "Grubnok_paineel-SHM-Factions.txt", "Thorrak", "paineel") == "Grubnok"
+                            && prof.IsMine("Grubnok") && !prof.IsDeclined("Grubnok")
+                            && prof.LearnFromDump(dl + "Grubnok_paineel-Achievements.txt", "Thorrak", "paineel") is null       // already listed
+                            && Path.GetFileName(InventoryStore.FindDumpFile(alDir, "Thorrak", "paineel")) == "Grubnok_paineel-Inventory.txt";
+                        var whoP = new CombatParser { SelfName = "Thorrak" };
+                        whoP.Replay("[Mon Dec 28 10:00:05 2026] [55 SHD/SHM/ENC] Grubnok (Ogre) <The Chosen Alliance> ZONE: Najena (najena)  ");
+                        bool whoAlias = whoP.CurrentClasses == "SHD/SHM/ENC" && whoP.CurrentLevel == 55;
+                        whoP.Replay("[Mon Dec 28 10:00:06 2026] [50 CLR/DRU/MAG] Kektik (Gnome)  ZONE: Najena (najena)  ");
+                        Check("aliases: a dump written from your log under another name lists that name by itself (same server, the game's own filename) — and the /who row under the alias is your row, a stranger's never",
+                            notYet && learned && whoAlias && whoP.CurrentClasses == "SHD/SHM/ENC");
+                        prof.Remove("Grubnok");
+
                         prof.Add("Grubnok");
                         var block = new Views.AliasBlock(() => grubLog);
                         block.Rebuild();
