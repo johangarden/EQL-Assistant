@@ -414,6 +414,11 @@ public partial class LootWindow : Window
                     string.Join(" · ", r.Droppers.Take(8).Select(d =>
                         d.Count > 1 ? $"{d.Mob} ×{d.Count}" : d.Mob))
                     + (r.Droppers.Count > 8 ? $" · +{r.Droppers.Count - 8} more" : "")));
+                if (r.FragmentTotal > 0)
+                    detail.Children.Add(DetailLine("Fragments:  ",
+                        string.Join(" · ", Enumerable.Range(0, MoteFarm.Grades.Length).Where(i => r.Fragments[i] > 0)
+                            .Select(i => $"{MoteFarm.Grades[i]} ×{r.Fragments[i]}"))
+                        + " — counted in their rank's column, worth double for spells"));
                 detail.Children.Add(DetailLine("Stints:  ",
                     string.Join("   ·   ", r.Stints.Take(5).Select(s =>
                         $"{s.Start:dd MMM HH:mm} — {MoteFarm.FormatMinutes(Math.Max(1, s.Minutes))} · {s.Total} mote(s)"))

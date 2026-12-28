@@ -79,7 +79,7 @@ public sealed class SessionStats
     // "You looted a Mote of Minor Potential from a zol ghoul knight's corpse
     //  and stored it in your currency" — NO trailing period in the real log.
     private static readonly Regex CurrencyLootRx = new(
-        @"^You looted (?:(?<n>\d+) |an? |the )?(?<item>.+?) from .+?'s corpse and stored it in your currency\.?$",
+        @"^You looted (?:(?<n>\d+) |an? |the )?(?<item>.+?) from .+?(?:'s corpse)? and stored it in your currency\.?$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     // Own /who row: "[35 SHD/ROG/SHM] Thorrak (Ogre) <The Chosen Alliance> ZONE: …"
@@ -112,6 +112,8 @@ public sealed class SessionStats
 
     private const string MotePrefix = "Mote of ";
     private const string MoteSuffix = " Potential";
+    private const string FragmentPrefix = "Fragment of "; // 28 Dec: the stronger mote, a kind of its own per rank
+    private const string FragmentTail = " frag";
 
     // ---- the record (chronological; rebuilt by Reset + refeed) ----------------
 
@@ -277,7 +279,7 @@ public sealed class SessionStats
             _activity.Add(ts);
             NoteInWorld(ts);
             string item = m.Groups["item"].Value;
-            if (item.StartsWith(MotePrefix, StringComparison.Ordinal))
+            if (item.StartsWith(MotePrefix, StringComparison.Ordinal) || item.StartsWith(FragmentPrefix, StringComparison.Ordinal))
             {
                 int count = m.Groups["n"].Success
                     ? int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture) : 1;
@@ -348,11 +350,22 @@ public sealed class SessionStats
     /// "Mote of Potential" keeps the word "Potential".</summary>
     public static string MoteTier(string item)
     {
+        // "Fragment of Major Potential" → "Major frag": its own row beside the Major motes.
+        if (item.StartsWith(FragmentPrefix, StringComparison.Ordinal))
+            return MoteTier(MotePrefix + item[FragmentPrefix.Length..]) + FragmentTail;
         if (!item.StartsWith(MotePrefix, StringComparison.Ordinal)) return item;
         string rest = item[MotePrefix.Length..];
         return rest.EndsWith(MoteSuffix, StringComparison.Ordinal) && rest.Length > MoteSuffix.Length
             ? rest[..^MoteSuffix.Length]
             : rest;
+    }
+
+    /// <summary>The row key back to the item's name: "Major frag" → "Fragment of Major Potential".</summary>
+    public static string MoteName(string tier)
+    {
+        bool frag = tier.EndsWith(FragmentTail, StringComparison.Ordinal);
+        string t = frag ? tier[..^FragmentTail.Length] : tier;
+        return (frag ? FragmentPrefix : MotePrefix) + t + (t == "Potential" ? "" : MoteSuffix);
     }
 
     private static readonly Regex SoloGroupRx = new(@"\s*-\s*(Solo|Group)\b.*$",
@@ -478,7 +491,7 @@ public sealed class SessionStats
                 rows.Add(new StatRow(kv.Key.ToUpperInvariant(), value, "drops/hr",
                     kv.Value.Drops.ToString(CultureInfo.InvariantCulture) + "×",
                     !measurable ? TooShortTip
-                        : $"Mote of {kv.Key}{(kv.Key == "Potential" ? "" : " Potential")} — stack-summed drops per hour."));
+                        : $"{MoteName(kv.Key)} — stack-summed drops per hour."));
             }
         }
 

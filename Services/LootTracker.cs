@@ -74,8 +74,10 @@ public sealed class LootTracker
     // Currency pickups (motes, wind runes) print their own form, confirmed:
     // "You looted a Mote of Minor Potential from a shin ghoul knight's corpse
     //  and stored it in your currency" — no trailing period.
+    // 28 Dec (rig log): a stack prints its count and a dungeon's chest is no corpse —
+    // "You looted 3 Fragment of Major Potential from Reward Chest and stored it in your currency".
     private static readonly Regex CurrencyRx = new(
-        @"^You looted (?:an?|the) (?<item>.+?) from (?<mob>.+?)'s corpse and stored it in your currency\.?$",
+        @"^You looted (?:(?<n>\d+) |an? |the )(?<item>.+?) from (?<mob>.+?)(?:'s corpse)? and stored it in your currency\.?$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex CoinRx = new(
@@ -180,6 +182,7 @@ public sealed class LootTracker
             kind = LootKind.Currency;
             item = m.Groups["item"].Value;
             mob = m.Groups["mob"].Value;
+            if (m.Groups["n"].Success) count = int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture);
             return true;
         }
 

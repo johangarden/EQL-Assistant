@@ -974,6 +974,13 @@ public partial class App : Application
                 && MoteFarm.GradeOf("Mote of Ascendant Potential") == 8
                 && MoteFarm.GradeOf("Mote of Infinite Potential") == 9
                 && MoteFarm.GradeOf("Wind Rune Meda") == -1
+                && MoteFarm.GradeOf("Fragment of Major Potential") == 4 && MoteFarm.GradeOf("Fragment of Potential") == 3
+                && MoteFarm.IsFragment("Fragment of Infinitesimal Potential") && !MoteFarm.IsFragment("Mote of Major Potential") && !MoteFarm.IsFragment("Fragment of Bone")
+                && LootTracker.TryParseLoot("You looted 3 Fragment of Major Potential from Reward Chest and stored it in your currency", out var chestKind, out var chestItem, out var chestMob, out _, out _, out int chestCount)
+                && chestKind == LootTracker.LootKind.Currency && chestItem == "Fragment of Major Potential" && chestMob == "Reward Chest" && chestCount == 3
+                && LootTracker.TryParseLoot("You looted a Mote of Minor Potential from a shin ghoul knight's corpse and stored it in your currency", out _, out var corpseItem, out var corpseMob, out _, out _, out int corpseCount)
+                && corpseItem == "Mote of Minor Potential" && corpseMob == "a shin ghoul knight" && corpseCount == 1
+                && new MoteFarm.ZoneRow("z", 0, new[] { 0, 0, 0, 0, 3, 0, 0, 0, 0, 0 }, 60, DateTime.Now, new(), new()) { Fragments = new[] { 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 } } is { Points: 64, FragmentTotal: 1 }
                 && MoteFarm.SpellPoints[9] == 512);
             var mb = new DateTime(2026, 9, 1, 20, 0, 0);
             var mEntries = new List<LootTracker.LootEntry>();
@@ -2478,7 +2485,10 @@ public partial class App : Application
                 Check("stats: mote tier extraction (incl. the tierless member)",
                     SessionStats.MoteTier("Mote of Minor Potential") == "Minor"
                     && SessionStats.MoteTier("Mote of Potential") == "Potential"
-                    && SessionStats.MoteTier("Mote of Infinite Potential") == "Infinite");
+                    && SessionStats.MoteTier("Mote of Infinite Potential") == "Infinite"
+                    && SessionStats.MoteTier("Fragment of Major Potential") == "Major frag" && SessionStats.MoteTier("Fragment of Potential") == "Potential frag"
+                    && SessionStats.MoteName("Major frag") == "Fragment of Major Potential" && SessionStats.MoteName("Potential frag") == "Fragment of Potential"
+                    && SessionStats.MoteName("Minor") == "Mote of Minor Potential" && SessionStats.MoteName("Potential") == "Mote of Potential");
                 Check("stats: zone name folds place, tier + instance away",
                     SessionStats.ZoneKey("Befallen 3 (Fused)") == "befallen"
                     && SessionStats.ZoneKey("Nagafen's Lair - Solo 4 (Refined)") == "nagafen's lair"
@@ -4854,7 +4864,7 @@ public partial class App : Application
             bool named = bv.WouldBeCount >= 1 && bv.BoardForTest.Children.OfType<TextBlock>().Any(t => t.Inlines.OfType<InlineUIContainer>().Any(c => ((c.Child as Border)?.Child as TextBlock)?.Text == "INSIDIOUS MANACLE WOULD BEAT IT AT +8"));
             bv.OpenForTest("WRIST2");
             bool chip = bv.BoardForTest.Children.OfType<Border>().Select(b => b.Child).OfType<StackPanel>().SelectMany(sp => sp.Children.OfType<Border>()).Any(b => (b.Child as TextBlock)?.Text == "BiS AT +8");
-            bool bill = bv.BoardForTest.Children.OfType<TextBlock>().Any(t => string.Concat(t.Inlines.OfType<Run>().Select(r => r.Text)) == "+2 → +8 costs 252 XP.  Motes: 6 Major to +5, then 6 Greater, 10 Superior, 16 Grand.  Duplicates: 63 more +2 copies, or 16 copies filled to +4 (3 Majors each from +0).");
+            bool bill = bv.BoardForTest.Children.OfType<TextBlock>().Any(t => string.Concat(t.Inlines.OfType<Run>().Select(r => r.Text)) == "+2 → +8 costs 252 XP.  Motes: 6 Major to +5, then 6 Greater, 10 Superior, 16 Grand.  Fragments: 4 Major to +5, then 3 Greater, 4 Superior, 6 Grand.  Duplicates: 63 more +2 copies, or 16 copies filled to +4 (3 Majors each from +0).");
             Check("bis: an owned item that would be BiS upgraded — the folded header names it with its tier, the verdict counts it, the open slot draws it with a BiS AT +N chip and the bill",
                 named && chip && bill);
             // The XP economy (eqlwiki Item Upgrade System + Mote Guide, 5 Oct): tier t → t+1 costs 2^t; a mote works up to its limit.
@@ -4869,6 +4879,11 @@ public partial class App : Application
                 ItemUpgrade.RouteMotes(2, 8) == "6 Major to +5, then 6 Greater, 10 Superior, 16 Grand" && ItemUpgrade.RouteMotes(0, 4) == "3 Major"
                 && ItemUpgrade.RouteMotes(0, 5) == "7 Major" && ItemUpgrade.RouteMotes(6, 8) == "10 Superior, 16 Grand" && ItemUpgrade.RouteMotes(9, 10) == "52 Infinite"
                 && ItemUpgrade.RouteCopies(2, 8) == "63 more +2 copies, or 16 copies filled to +4 (3 Majors each from +0)"
+                // Fragments (28 Dec, eqlwiki): 2·3·4·6·8·11·16·22·32·45 under the motes' limits — the same route, fewer pieces.
+                && ItemUpgrade.Fragments.Select(f => f.Points).SequenceEqual(new[] { 2, 3, 4, 6, 8, 11, 16, 22, 32, 45 })
+                && ItemUpgrade.Fragments.Select(f => f.Limit).SequenceEqual(ItemUpgrade.Motes.Select(m => m.Limit))
+                && ItemUpgrade.RouteFragments(2, 8) == "4 Major to +5, then 3 Greater, 4 Superior, 6 Grand" && ItemUpgrade.RouteFragments(0, 5) == "4 Major"
+                && ItemUpgrade.RouteFragments(9, 10) == "12 Infinite" && ItemUpgrade.RouteFragments(5, 5) == ""
                 && ItemUpgrade.RouteCopies(0, 3) == "7 more +0 copies" && ItemUpgrade.RouteCopies(6, 7) == "1 more +6 copy" && ItemUpgrade.RouteCopies(0, 10) == "1023 more +0 copies, or 64 copies filled to +4 (3 Majors each from +0)");
         }
         // SHOW ALL (17 Oct: Dagas sat fourth under the weapon picks and never showed): the slot header's badge lists

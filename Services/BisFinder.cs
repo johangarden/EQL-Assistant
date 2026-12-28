@@ -240,6 +240,7 @@ public static class BisFinder
         public int Xp => ItemUpgrade.XpBetween(Item.Tier, Tier);
         public string Climb => ItemUpgrade.ClimbText(Item.Tier, Tier);
         public string MoteRoute => ItemUpgrade.RouteMotes(Item.Tier, Tier);
+        public string FragmentRoute => ItemUpgrade.RouteFragments(Item.Tier, Tier);
         public string CopyRoute => ItemUpgrade.RouteCopies(Item.Tier, Tier);
     }
 

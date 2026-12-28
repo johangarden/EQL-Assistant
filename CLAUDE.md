@@ -700,6 +700,16 @@ these, so merged cross-machine history survives a reset).
   (`CombatParser`, `SessionStats`), and a typed Character name that is the same character as the followed log
   yields to the log's own name. Whether an alias really gets its own log file is NOT confirmed by a rig log
   (the newest one, to 27 Dec, has only Thorrak's dumps). The checks are in the ENGINE suite.
+- **Fragments of Potential** (28 Dec, eqlwiki Mote Guide + the rig log's 26 drops): the stronger mote —
+  same ten ranks, same item tier limits, item XP 2·3·4·6·8·11·16·22·32·45 (`ItemUpgrade.Fragments`), double
+  a mote for spells. `MoteFarm.GradeOf` reads "Fragment of X Potential" into its rank's column (`IsFragment`;
+  `ZoneRow.Fragments` = how many of the column were fragments, a line in the unfolded row; `Points` counts a
+  fragment twice); the session panel rows them as "MAJOR FRAG" (`SessionStats.MoteTier` / `MoteName`); the
+  BiS bill has a "Fragments:" route beside "Motes:" (`RouteFragments`, Majors first like the motes'). THE
+  CURRENCY LINE has a count and a chest: "You looted 3 Fragment of Major Potential from Reward Chest and
+  stored it in your currency" — no "'s corpse", mob = "Reward Chest" (`LootTracker.CurrencyRx`, the session
+  panel's too; 35 chest lines in the rig log had been unread). NOT IN: Void-Touched Potential (straight to
+  the next tier, three a week) and +11 gear (`ItemUpgrade.MaxTier` is still 10).
 - Kept fights live in ONE shared list (`ConfigService.SavedFights`) — the
   history window and raid auto-keep write through the same instance.
 - Every retroactive consumer (loot, kills, durations, sky) DEDUPES, so

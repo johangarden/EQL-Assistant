@@ -26,7 +26,7 @@ public static class MoteFarm
     public static readonly int[] SpellPoints = { 1, 2, 4, 8, 16, 32, 64, 128, 256, 512 };
 
     private static readonly Regex MoteRx = new(
-        @"^Mote of (?:(?<g>Infinitesimal|Minor|Lesser|Major|Greater|Superior|Grand|Ascendant|Infinite) )?Potential$",
+        @"^(?<kind>Mote|Fragment) of (?:(?<g>Infinitesimal|Minor|Lesser|Major|Greater|Superior|Grand|Ascendant|Infinite) )?Potential$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>Grade index of a mote item name, or -1 when it isn't a mote.</summary>
@@ -37,6 +37,10 @@ public static class MoteFarm
         string g = m.Groups["g"].Success ? m.Groups["g"].Value : "Potential";
         return Array.IndexOf(Grades, g);
     }
+
+    /// <summary>A FRAGMENT (28 Dec, eqlwiki Mote Guide): the stronger mote of the same rank and the
+    /// same item tier limit — it sits in its rank's column, worth double for spells.</summary>
+    public static bool IsFragment(string item) => item.TrimStart().StartsWith("Fragment of ", StringComparison.Ordinal) && GradeOf(item) >= 0;
 
     /// <summary>Drops in one zone with ≤15 min between them; the clock runs
     /// first drop → last drop, so AFK time never inflates a rate.</summary>
@@ -55,6 +59,8 @@ public static class MoteFarm
 
     public sealed record Stint(string Zone, DateTime Start, DateTime End, int[] ByGrade)
     {
+        /// <summary>How many of each rank's drops were fragments (they are counted in ByGrade too).</summary>
+        public int[] Fragments { get; init; } = new int[Grades.Length];
         public int Total => ByGrade.Sum();
         public double Minutes => (End - Start).TotalMinutes;
     }
@@ -63,6 +69,9 @@ public static class MoteFarm
         DateTime Last, List<(string Mob, int Count)> Droppers, List<Stint> Stints)
     {
         public int Total => ByGrade.Sum();
+        /// <summary>How many of each rank's drops were fragments (counted in ByGrade too).</summary>
+        public int[] Fragments { get; init; } = new int[Grades.Length];
+        public int FragmentTotal => Fragments.Sum();
 
         /// <summary>Motes/hour for one grade (or all with -1) — null below the
         /// sample floors, or when the filtered grade never dropped here.</summary>
@@ -84,7 +93,7 @@ public static class MoteFarm
             get
             {
                 int p = 0;
-                for (int i = 0; i < ByGrade.Length; i++) p += ByGrade[i] * SpellPoints[i];
+                for (int i = 0; i < ByGrade.Length; i++) p += (ByGrade[i] + Fragments[i]) * SpellPoints[i]; // a fragment = two motes for spells
                 return p;
             }
         }
@@ -137,6 +146,7 @@ public static class MoteFarm
                     new int[Grades.Length]));
             }
             last.ByGrade[x.Grade] += Math.Max(1, x.Entry.Count);
+            if (IsFragment(x.Entry.Item)) last.Fragments[x.Grade] += Math.Max(1, x.Entry.Count);
             stints[^1] = last with { End = x.Entry.When };
         }
 
@@ -144,8 +154,9 @@ public static class MoteFarm
         foreach (var g in stints.GroupBy(s => s.Zone, StringComparer.OrdinalIgnoreCase))
         {
             var byGrade = new int[Grades.Length];
+            var frags = new int[Grades.Length];
             foreach (var s in g)
-                for (int i = 0; i < Grades.Length; i++) byGrade[i] += s.ByGrade[i];
+                for (int i = 0; i < Grades.Length; i++) { byGrade[i] += s.ByGrade[i]; frags[i] += s.Fragments[i]; }
             var droppers = motes
                 .Where(x => x.Entry.Zone.Equals(g.Key, StringComparison.OrdinalIgnoreCase))
                 .GroupBy(x => x.Entry.Mob, StringComparer.OrdinalIgnoreCase)
@@ -154,7 +165,7 @@ public static class MoteFarm
                 .ToList();
             rows.Add(new ZoneRow(g.Key, CombatParser.ZoneTier(g.Key), byGrade,
                 g.Sum(s => s.Minutes), g.Max(s => s.End), droppers,
-                g.OrderByDescending(s => s.Start).ToList()));
+                g.OrderByDescending(s => s.Start).ToList()) { Fragments = frags });
         }
         return rows;
     }

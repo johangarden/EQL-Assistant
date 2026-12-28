@@ -610,6 +610,8 @@ public partial class BisFinderView : UserControl
                 cost.Inlines.Add(new Run(pj.Climb + ".  ") { Foreground = NameFg });
                 cost.Inlines.Add(new Run("Motes: ") { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
                 cost.Inlines.Add(new Run(pj.MoteRoute + ".  ") { Foreground = DimFg });
+                cost.Inlines.Add(new Run("Fragments: ") { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
+                cost.Inlines.Add(new Run(pj.FragmentRoute + ".  ") { Foreground = DimFg });
                 cost.Inlines.Add(new Run("Duplicates: ") { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
                 cost.Inlines.Add(new Run(pj.CopyRoute + ".") { Foreground = DimFg });
                 Grid.SetRow(cost, row); Grid.SetColumnSpan(cost, 8); Board.Children.Add(cost);
