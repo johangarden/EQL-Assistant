@@ -60,15 +60,15 @@ public sealed class LootTracker
     // ---- line formats (confirmed from the real EQ Legends log) ---------------
 
     private static readonly Regex UpgradeRx = new(
-        @"^You looted (?:an?|the) (?<item>.+?) from (?<mob>.+?)'s corpse to create (?:an?|the) (?<result>.+?)\.?$",
+        @"^You looted (?:an?|the) (?<item>.+?) from (?<mob>.+?)(?:'s corpse)? to create (?:an?|the) (?<result>.+?)\.?$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex SoldRx = new(
-        @"^You looted (?:an?|the) (?<item>.+?) from (?<mob>.+?)'s corpse and sold it for (?<money>.+?)\.$",
+        @"^You looted (?:(?<n>\d+) |an? |the )(?<item>.+?) from (?<mob>.+?)(?:'s corpse)? and sold it for (?<money>.+?)\.$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex KeptRx = new(
-        @"^--You have looted (?<item>.+?) from (?<mob>.+?)'s corpse\.--$",
+        @"^--You have looted (?<item>.+?) from (?<mob>.+?)(?:'s corpse)?\.--$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     // Currency pickups (motes, wind runes) print their own form, confirmed:
@@ -173,6 +173,7 @@ public sealed class LootTracker
             item = m.Groups["item"].Value;
             mob = m.Groups["mob"].Value;
             copper = ParseCoins(m.Groups["money"].Value);
+            if (m.Groups["n"].Success) count = int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture); // "You looted 6 Froglok Meat … and sold it for …"
             return true;
         }
 

@@ -231,6 +231,7 @@ public partial class MainWindow : Window
         _conditions.StateChanged += (kind, started, when) => _combat.NoteCondition(kind, started, when);
         _combat.LoadoutLookup = () => _config.ActiveLoadout;
         _combat.StanceChanged += s => _configService.SaveLastStance(ProfileKey(), s);
+        _crawl.Opened += OnCrawlCompleted;
         _combat.ClassesChanged += (c, l) => _configService.SaveLastClasses(ProfileKey(), c, l);
         _combat.LeveledUp += lvl =>
         {
@@ -1681,6 +1682,7 @@ public partial class MainWindow : Window
         _respawnLearner.ProcessLine(line); // live-only too: stale lines would mint stale sightings
         _skyHelper.ProcessLine(line);      // ibid. — quest-dropper sightings
         _cc.ProcessLine(line);             // ibid. — charm and mez you hold
+        _crawl.ProcessLine(line);          // ibid. — a finished Dungeon Crawl's Reward Chest
         _tradeskills.ProcessLine(line);    // combines, skill-ups, purchases — the tradeskill helper
         _races.ProcessLine(line);          // faction hits → race unlocks + the faction helper
         _yield.SelfName = _combat.SelfName;
@@ -2851,6 +2853,37 @@ public partial class MainWindow : Window
         if (_combat.CurrentLevel > 0) return _combat.CurrentLevel;
         var saved = _configService.LoadLastClasses(ProfileKey());
         return saved.Level;
+    }
+
+    // ---- the Dungeon Crawl's reward card (28 Dec) ---------------------------------
+
+    private readonly DungeonCrawl _crawl = new();
+    private Views.DungeonCrawlWindow? _crawlWin;
+    private System.Windows.Threading.DispatcherTimer? _crawlTimer;
+
+    /// <summary>The completion line came; the chest's loot lines follow in the same second or the
+    /// next — the card waits a moment so it opens whole.</summary>
+    private void OnCrawlCompleted()
+    {
+        if (_crawlTimer is null)
+        {
+            _crawlTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+            _crawlTimer.Tick += (_, _) =>
+            {
+                _crawlTimer!.Stop();
+                if (_crawl.Take() is not { } chest) return;
+                if (chest.Zone.Length == 0) chest.Zone = _combat.CurrentZone;
+                if (_crawlWin is null)
+                {
+                    _crawlWin = new Views.DungeonCrawlWindow();
+                    _crawlWin.Closed += (_, _) => _crawlWin = null;
+                }
+                _crawlWin.Show(chest);
+                Log.Info($"Dungeon Crawl card: {chest.Zone}, {chest.PieceCount} items, sold for {LootTracker.FormatCoins(chest.SoldCopper)}");
+            };
+        }
+        _crawlTimer.Stop();
+        _crawlTimer.Start();
     }
 
     private void ShowLevelUp(int level)

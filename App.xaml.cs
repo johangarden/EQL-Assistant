@@ -563,6 +563,33 @@ public partial class App : Application
                 cc.Close();
             }
 
+            // The Dungeon Crawl reward card (28 Dec): the chest by what became of it; a long sold list folds.
+            {
+                var crawlCard = new Views.DungeonCrawlWindow { Left = -9000, Top = -9000 };
+                crawlCard.Show(CrawlDemo(big: false));
+                crawlCard.UpdateLayout();
+                string[] wantSmall =
+                {
+                    "UPGRADED|1 item", "Cracked Femur +4 → Cracked Femur +9",
+                    "MOTES & CURRENCY|6 pieces", "4× Fragment of Major Potential [FRAGMENT]", "2× Mote of Lesser Potential",
+                    "KEPT|to your bags", "2× Bone Chips",
+                    "TRADESKILL DEPOT|2 items", "1× Iron Oxide", "1× Spiderling Silk",
+                    "SOLD|3 items · 6c", "Spiderling Legs 6c · Control Circlet +4 free · Frayed Silk Slippers +4 free",
+                };
+                if (!crawlCard.LinesForTest.SequenceEqual(wantSmall) || !crawlCard.FactsForTest.SequenceEqual(new[] { "REWARD XP", "INSTANCE CHARGE REFUNDED" })
+                    || crawlCard.SubForTest != "The City of Guk 4 (Refined) · 21:05 · 14 items from the Reward Chest")
+                    throw new Exception("crawl card: the owner's chest must read as the mock: " + crawlCard.SubForTest + " / " + string.Join(" | ", crawlCard.LinesForTest));
+                crawlCard.Show(CrawlDemo(big: true));
+                var bigLines = crawlCard.LinesForTest.ToList();
+                if (!bigLines.Contains("SOLD|24 items · 25p 4g 4s 6c") || !bigLines.Contains("Fine Steel Two Handed Sword +4 ×2 10p") || bigLines[^1] != "▸ 8 more for 8g 3c"
+                    || bigLines.Contains("UPGRADED|1 item") || !crawlCard.FactsForTest.SequenceEqual(new[] { "REWARD XP", "NO REFUND — OPPONENTS TOO LOW" }))
+                    throw new Exception("crawl card: a big chest shows its five best sales and folds the rest: " + string.Join(" | ", bigLines));
+                crawlCard.OpenSold();
+                if (crawlCard.LinesForTest.Count != bigLines.Count + 7 || crawlCard.LinesForTest.Any(l => l.StartsWith("▸", StringComparison.Ordinal)))
+                    throw new Exception("crawl card: the fold line opens every sale: " + string.Join(" | ", crawlCard.LinesForTest));
+                crawlCard.Close();
+            }
+
             // The level-up card renders and reports its rows.
             {
                 var libC = new SpellLibrary(new ConfigService());
@@ -982,6 +1009,49 @@ public partial class App : Application
                 && corpseItem == "Mote of Minor Potential" && corpseMob == "a shin ghoul knight" && corpseCount == 1
                 && new MoteFarm.ZoneRow("z", 0, new[] { 0, 0, 0, 0, 3, 0, 0, 0, 0, 0 }, 60, DateTime.Now, new(), new()) { Fragments = new[] { 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 } } is { Points: 64, FragmentTotal: 1 }
                 && MoteFarm.SpellPoints[9] == 512);
+            // The Dungeon Crawl's Reward Chest (28 Dec): one chest from the completion line and the loot lines after it.
+            {
+                var ownChest = CrawlDemo(big: false);
+                bool forms = DungeonCrawl.TryParse("You looted a Cracked Femur +4 from Reward Chest to create a Cracked Femur +9", out var cu) && cu is { Kind: DungeonCrawl.Kind.Upgraded, Name: "Cracked Femur +4", Result: "Cracked Femur +9", Count: 1 }
+                    && DungeonCrawl.TryParse("You looted 6 Froglok Meat from Reward Chest and sold it for 4 silver and 2 copper.", out var cs) && cs is { Kind: DungeonCrawl.Kind.Sold, Name: "Froglok Meat", Count: 6, Copper: 42 }
+                    && DungeonCrawl.TryParse("You looted a Control Circlet +4 from Reward Chest and sold it for free.", out var cf) && cf is { Kind: DungeonCrawl.Kind.Sold, Copper: 0 }
+                    && DungeonCrawl.TryParse("You looted an Iron Oxide from Reward Chest and stored it in your tradeskill depot", out var cd) && cd is { Kind: DungeonCrawl.Kind.Depot, Name: "Iron Oxide" }
+                    && DungeonCrawl.TryParse("--You have looted 2 Bone Chips from Reward Chest.--", out var ck) && ck is { Kind: DungeonCrawl.Kind.Kept, Name: "Bone Chips", Count: 2 }
+                    && !DungeonCrawl.TryParse("You looted 2 Spiderling Eye from a spiderling's corpse and sold it for 1 silver and 4 copper.", out _)
+                    && DungeonCrawl.SplitTier("Cracked Femur +4") == ("Cracked Femur", 4) && DungeonCrawl.SplitTier("Bone Chips") == ("Bone Chips", -1);
+                Check("crawl: the Reward Chest's five line forms — upgraded, sold (for coins or free), currency, tradeskill depot, kept — and never another corpse's loot",
+                    forms);
+                Check("crawl: the owner's chest — 14 items, reward XP, the charge refunded, the zone; another corpse's loot in the same second stays out",
+                    ownChest is { RewardXp: true, Refund: true, Zone: "The City of Guk 4 (Refined)", PieceCount: 14, SoldCopper: 6 }
+                    && ownChest.Pieces(DungeonCrawl.Kind.Currency) == 6 && ownChest.Pieces(DungeonCrawl.Kind.Depot) == 2 && ownChest.Pieces(DungeonCrawl.Kind.Sold) == 3
+                    && ownChest.Of(DungeonCrawl.Kind.Upgraded).Single() is { Name: "Cracked Femur +4", Result: "Cracked Femur +9" }
+                    && !ownChest.Items.Any(i => i.Name.Contains("Spiderling Eye", StringComparison.Ordinal)));
+                var bigChest = CrawlDemo(big: true);
+                var twoHanders = bigChest.Of(DungeonCrawl.Kind.Sold)[0];
+                Check("crawl: a big chest folds identical sales (two swords, 10p) and adds the coins up; 'too low-level' reads as no refund",
+                    bigChest is { Refund: false, RewardXp: true, SoldCopper: 25446 } && twoHanders is { Name: "Fine Steel Two Handed Sword +4", Count: 2, Copper: 10000 }
+                    && bigChest.Of(DungeonCrawl.Kind.Sold).Count == 13 && bigChest.Pieces(DungeonCrawl.Kind.Sold) == 24 && bigChest.Pieces(DungeonCrawl.Kind.Depot) == 7);
+                var late = new DungeonCrawl();
+                int opened = 0;
+                late.Opened += () => opened++;
+                late.ProcessLine("[Mon Dec 28 21:05:00 2026] You looted a Rusty Mace +4 from Reward Chest and sold it for 7 silver and 1 copper."); // no crawl completed: nothing
+                bool none = late.Take() is null;
+                late.ProcessLine("[Mon Dec 28 21:05:25 2026] You have completed the Dungeon Crawl and earned reward loot!");
+                late.ProcessLine("[Mon Dec 28 21:05:26 2026] You looted a Rusty Mace +4 from Reward Chest and sold it for 7 silver and 1 copper.");
+                late.ProcessLine("[Mon Dec 28 21:05:40 2026] You looted a Rusty Spear +4 from Reward Chest and sold it for 7 silver and 1 copper."); // 15 s later: not this chest
+                var lateChest = late.Take();
+                Check("crawl: a chest opens on the completion line only, takes lines for five seconds, and is handed over once",
+                    none && opened == 1 && lateChest is { PieceCount: 1, Refund: null, RewardXp: false } && late.Take() is null);
+                Check("loot: the loot history reads a Reward Chest's upgrades, sales and kept items too — the chest is the 'mob', a sold stack keeps its count",
+                    LootTracker.TryParseLoot("You looted a Cracked Femur +4 from Reward Chest to create a Cracked Femur +9", out var lk1, out var li1, out var lm1, out var lr1, out _, out _)
+                    && lk1 == LootTracker.LootKind.Upgrade && li1 == "Cracked Femur +4" && lm1 == "Reward Chest" && lr1 == "Cracked Femur +9"
+                    && LootTracker.TryParseLoot("You looted 6 Froglok Meat from Reward Chest and sold it for 4 silver and 2 copper.", out var lk2, out var li2, out var lm2, out _, out long lc2, out int ln2)
+                    && lk2 == LootTracker.LootKind.Sold && li2 == "Froglok Meat" && lm2 == "Reward Chest" && lc2 == 42 && ln2 == 6
+                    && LootTracker.TryParseLoot("--You have looted 2 Bone Chips from Reward Chest.--", out var lk3, out var li3, out var lm3, out _, out _, out int ln3)
+                    && lk3 == LootTracker.LootKind.Kept && li3 == "Bone Chips" && lm3 == "Reward Chest" && ln3 == 2
+                    && LootTracker.TryParseLoot("You looted a Rusty Mace from a froglok's corpse and sold it for 7 silver and 1 copper.", out _, out var li4, out var lm4, out _, out long lc4, out int ln4)
+                    && li4 == "Rusty Mace" && lm4 == "a froglok" && lc4 == 71 && ln4 == 1);
+            }
             var mb = new DateTime(2026, 9, 1, 20, 0, 0);
             var mEntries = new List<LootTracker.LootEntry>();
             // Old Paineel T4: 10 Greaters over 54 minutes — a PROVEN farm.
@@ -4312,6 +4382,56 @@ public partial class App : Application
     }
 
     /// <summary>A demo yield for the Efficiency tab's render and tests: real-log shapes.</summary>
+    /// <summary>A Reward Chest fed through the real reader — the owner's screenshot of 28 Dec, or
+    /// (big) the 19-item chest of the rig log, 24 Nov 17:35, with the "no refund" line instead.</summary>
+    internal static DungeonCrawl.Chest CrawlDemo(bool big)
+    {
+        var dc = new DungeonCrawl();
+        string stamp = big ? "[Tue Nov 24 17:35:14 2026] " : "[Mon Dec 28 21:05:26 2026] ";
+        dc.ProcessLine(stamp + "You have entered The City of Guk 4 (Refined).");
+        dc.ProcessLine(stamp + "You have completed the Dungeon Crawl and earned reward loot!");
+        dc.ProcessLine(stamp + "You gained reward experience from the Dungeon Crawl!");
+        string[] lines = big
+            ? new[]
+            {
+                "The Dungeon Crawl opponents were too low-level to earn a refund of your instance charge.",
+                "You looted a Rusty Spear +4 from Reward Chest and sold it for 1 gold, 4 silver and 3 copper.",
+                "You looted 2 Spider Silk from Reward Chest and stored it in your tradeskill depot",
+                "You looted 6 Froglok Meat from Reward Chest and sold it for 4 silver and 2 copper.",
+                "You looted a Cracked Staff +4 from Reward Chest and sold it for 8 gold, 5 silver and 7 copper.",
+                "You looted a Dark Elf Parts from Reward Chest and sold it for 7 copper.",
+                "You looted a Rusty Long Sword +4 from Reward Chest and sold it for 1 gold, 4 silver and 3 copper.",
+                "You looted a Rusty Mace +4 from Reward Chest and sold it for 7 silver and 1 copper.",
+                "You looted 5 Froglok Leg from Reward Chest and sold it for 9 silver.",
+                "You looted a Mesh Mask +4 from Reward Chest and sold it for 7 gold, 1 silver and 4 copper.",
+                "You looted a Fine Steel Morning Star +4 from Reward Chest and sold it for 4 platinum, 4 gold, 2 silver and 9 copper.",
+                "You looted an Ice of Velious from Reward Chest and sold it for 2 gold, 8 silver and 6 copper.",
+                "You looted a Mote of Major Potential from Reward Chest and stored it in your currency",
+                "You looted a Fine Steel Two Handed Sword +4 from Reward Chest and sold it for 5 platinum.",
+                "You looted a Fine Steel Rapier +4 from Reward Chest and sold it for 4 platinum, 2 gold, 1 silver and 4 copper.",
+                "You looted a Rusty Short Sword +4 from Reward Chest and sold it for 2 silver and 1 copper.",
+                "You looted a Fine Steel Morning Star +4 from Reward Chest and sold it for 4 platinum, 4 gold, 2 silver and 9 copper.",
+                "You looted a Fine Steel Two Handed Sword +4 from Reward Chest and sold it for 5 platinum.",
+                "You looted 5 Froglok Poison Gland from Reward Chest and stored it in your tradeskill depot",
+            }
+            : new[]
+            {
+                "You earned a refund of your instance charge.",
+                "You looted 2 Spiderling Eye from a spiderling's corpse and sold it for 1 silver and 4 copper.", // another corpse, same second: not the chest's
+                "You looted a Spiderling Legs from Reward Chest and sold it for 6 copper.",
+                "You looted a Spiderling Silk from Reward Chest and stored it in your tradeskill depot",
+                "You looted a Cracked Femur +4 from Reward Chest to create a Cracked Femur +9",
+                "You looted 2 Mote of Lesser Potential from Reward Chest and stored it in your currency",
+                "You looted a Control Circlet +4 from Reward Chest and sold it for free.",
+                "--You have looted 2 Bone Chips from Reward Chest.--",
+                "You looted a Frayed Silk Slippers +4 from Reward Chest and sold it for free.",
+                "You looted 4 Fragment of Major Potential from Reward Chest and stored it in your currency",
+                "You looted an Iron Oxide from Reward Chest and stored it in your tradeskill depot",
+            };
+        foreach (string l in lines) dc.ProcessLine(stamp + l);
+        return dc.Take()!;
+    }
+
     internal static SpellYield EfficiencyDemo()
     {
         var y = new SpellYield(null, null) { SelfName = "Thorrak" };
@@ -7703,6 +7823,17 @@ public partial class App : Application
             lw.Show();
             lw.SearchForTest(page["library:".Length..]);
             mgr = lw;
+        }
+        else if (page.Equals("crawl", StringComparison.OrdinalIgnoreCase) || page.Equals("crawl:big", StringComparison.OrdinalIgnoreCase))
+        {
+            // The Dungeon Crawl reward card: the owner's chest of 28 Dec / a 19-line chest with its sold list folded.
+            var win = new Views.DungeonCrawlWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+            };
+            win.Show(CrawlDemo(page.EndsWith(":big", StringComparison.OrdinalIgnoreCase)));
+            mgr = win;
         }
         else if (page.Equals("levelup", StringComparison.OrdinalIgnoreCase) || page.Equals("levelup:15", StringComparison.OrdinalIgnoreCase) || page.Equals("levelup:55", StringComparison.OrdinalIgnoreCase))
         {
