@@ -2038,8 +2038,18 @@ public partial class App : Application
                 var primal = lib2.FindByName("Primal Remedy");
                 var burn = lib2.FindByName("Burnout III");
                 var petBar = primal is null ? null : SpellLibrary.PetBarTrigger(primal, spokenWarning: false);
-                Check("sweep: 1,918 spells — Primal Remedy is a 30 s pet heal over time whose bar starts on the pet's landing, Burnout III a pet-only haste, Gate travel; a pet-only buff offers no bar on yourself",
-                    lib2.Spells.Count == 1918
+                // Frenzied Burnout (28 Dec — the magician's AA pet buff; rig log: 203 casts, "Kabobtik enters an accelerated frenzy.",
+                // "Your pet's Frenzied Burnout I spell has worn off."; 66 s is the game's own tooltip, the learner stretches it).
+                var frenzied = lib2.FindByName("Frenzied Burnout");
+                var frenziedBar = frenzied is null ? null : SpellLibrary.PetBarTrigger(frenzied, spokenWarning: false);
+                Check("library: Frenzied Burnout is a pet-only 66 s haste — its bar starts on the pet's \"enters an accelerated frenzy\" and ends on the pet's wear-off at any rank",
+                    frenzied is { Effect: "Haste", DurationSec: 66 } && SpellLibrary.PetOnly(frenzied)
+                    && frenziedBar is { OnPet: true, DurationSeconds: 66, EndPattern: not null }
+                    && new System.Text.RegularExpressions.Regex(frenziedBar.StartPattern).Match("Kabobtik enters an accelerated frenzy.").Groups["target"].Value == "Kabobtik"
+                    && new System.Text.RegularExpressions.Regex(frenziedBar.EndPattern).IsMatch("Your pet's Frenzied Burnout I spell has worn off.")
+                    && new System.Text.RegularExpressions.Regex(frenziedBar.EndPattern).IsMatch("Your pet's Frenzied Burnout spell has worn off."));
+                Check("sweep: 1,919 spells — Primal Remedy is a 30 s pet heal over time whose bar starts on the pet's landing, Burnout III a pet-only haste, Gate travel; a pet-only buff offers no bar on yourself",
+                    lib2.Spells.Count == 1919
                     && primal is { Effect: "Heal over time", DurationSec: 30, Tick: 120, Ticks: 5, Mana: 200, Classes: "MAG 44" }
                     && SpellLibrary.PetOnly(primal) && petBar is { OnPet: true, DurationSeconds: 30 }
                     && new System.Text.RegularExpressions.Regex(petBar.StartPattern).Match("Jentik is infused with the primal elements.") is { Success: true } pm && pm.Groups["target"].Value == "Jentik"
