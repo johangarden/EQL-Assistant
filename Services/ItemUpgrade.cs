@@ -42,6 +42,14 @@ public static class ItemUpgrade
         ("Greater", 6, 5), ("Superior", 7, 6), ("Grand", 8, 7), ("Ascendant", 9, 8), ("Infinite", 10, 9),
     };
 
+    /// <summary>FRAGMENTS (eqlwiki Mote Guide, 28 Dec): the stronger mote — same ranks, same item
+    /// tier limits, more item XP. They drop in place of motes from mobs over 35; raid bosses always.</summary>
+    public static readonly (string Name, int Points, int Limit)[] Fragments =
+    {
+        ("Infinitesimal", 2, 0), ("Minor", 3, 1), ("Lesser", 4, 2), ("Potential", 6, 3), ("Major", 8, 4),
+        ("Greater", 11, 5), ("Superior", 16, 6), ("Grand", 22, 7), ("Ascendant", 32, 8), ("Infinite", 45, 9),
+    };
+
     /// <summary>XP from tier <paramref name="from"/> to tier <paramref name="to"/>: 2^to − 2^from.</summary>
     public static int XpBetween(int from, int to) => from >= to ? 0 : (1 << Math.Clamp(to, 0, MaxTier)) - (1 << Math.Clamp(from, 0, MaxTier));
 
@@ -65,10 +73,15 @@ public static class ItemUpgrade
     /// <summary>The mote route, Majors first (owner, 5 Oct: "tier 5 motes are the most common"):
     /// every step a Major may pay (the item at +0..+4) in Majors, then each higher step in the
     /// lowest mote kind allowed there — "6 Major to +5, then 6 Greater, 10 Superior, 16 Grand".</summary>
-    public static string RouteMotes(int from, int to)
+    public static string RouteMotes(int from, int to) => Route(Motes, from, to);
+
+    /// <summary>The same route paid in fragments — "4 Major to +5, then 3 Greater, 4 Superior, 6 Grand".</summary>
+    public static string RouteFragments(int from, int to) => Route(Fragments, from, to);
+
+    private static string Route((string Name, int Points, int Limit)[] kinds, int from, int to)
     {
         if (from >= to) return "";
-        var major = Motes[MajorRank - 1];
+        var major = kinds[MajorRank - 1];
         var parts = new List<string>();
         int majorTo = Math.Min(to, major.Limit + 1);
         if (majorTo > from)
@@ -78,7 +91,7 @@ public static class ItemUpgrade
         }
         for (int t = Math.Max(from, majorTo); t < to; t++)
         {
-            var m = Motes.First(x => x.Limit >= t);
+            var m = kinds.First(x => x.Limit >= t);
             parts.Add($"{(int)Math.Ceiling((1 << t) / (double)m.Points)} {m.Name}");
         }
         return parts.Count > 1 && majorTo > from ? parts[0] + ", then " + string.Join(", ", parts.Skip(1)) : string.Join(", ", parts);
