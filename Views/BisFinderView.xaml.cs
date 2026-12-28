@@ -608,12 +608,13 @@ public partial class BisFinderView : UserControl
                 Board.RowDefinitions.Add(new RowDefinition());
                 var cost = new TextBlock { FontSize = 10.5, Margin = new Thickness(32, -2, 0, 5), TextWrapping = TextWrapping.Wrap };
                 cost.Inlines.Add(new Run(pj.Climb + ".  ") { Foreground = NameFg });
-                cost.Inlines.Add(new Run("Motes: ") { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
-                cost.Inlines.Add(new Run(pj.MoteRoute + ".  ") { Foreground = DimFg });
-                cost.Inlines.Add(new Run("Fragments: ") { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
-                cost.Inlines.Add(new Run(pj.FragmentRoute + ".  ") { Foreground = DimFg });
-                cost.Inlines.Add(new Run("Duplicates: ") { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
-                cost.Inlines.Add(new Run(pj.CopyRoute + ".") { Foreground = DimFg });
+                // A route with nothing to say (a +10 item on its way to +11: no mote works there) is left out.
+                foreach (var (label, route) in new[] { ("Motes: ", pj.MoteRoute), ("Fragments: ", pj.FragmentRoute), ("Duplicates: ", pj.CopyRoute), ("Void: ", pj.VoidRoute) })
+                {
+                    if (route.Length == 0) continue;
+                    cost.Inlines.Add(new Run(label) { Foreground = DimFg, FontWeight = FontWeights.SemiBold });
+                    cost.Inlines.Add(new Run(route + ".  ") { Foreground = DimFg });
+                }
                 Grid.SetRow(cost, row); Grid.SetColumnSpan(cost, 8); Board.Children.Add(cost);
                 row++;
             }

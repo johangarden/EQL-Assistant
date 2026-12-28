@@ -4984,7 +4984,7 @@ public partial class App : Application
             bool named = bv.WouldBeCount >= 1 && bv.BoardForTest.Children.OfType<TextBlock>().Any(t => t.Inlines.OfType<InlineUIContainer>().Any(c => ((c.Child as Border)?.Child as TextBlock)?.Text == "INSIDIOUS MANACLE WOULD BEAT IT AT +8"));
             bv.OpenForTest("WRIST2");
             bool chip = bv.BoardForTest.Children.OfType<Border>().Select(b => b.Child).OfType<StackPanel>().SelectMany(sp => sp.Children.OfType<Border>()).Any(b => (b.Child as TextBlock)?.Text == "BiS AT +8");
-            bool bill = bv.BoardForTest.Children.OfType<TextBlock>().Any(t => string.Concat(t.Inlines.OfType<Run>().Select(r => r.Text)) == "+2 → +8 costs 252 XP.  Motes: 6 Major to +5, then 6 Greater, 10 Superior, 16 Grand.  Fragments: 4 Major to +5, then 3 Greater, 4 Superior, 6 Grand.  Duplicates: 63 more +2 copies, or 16 copies filled to +4 (3 Majors each from +0).");
+            bool bill = bv.BoardForTest.Children.OfType<TextBlock>().Any(t => string.Concat(t.Inlines.OfType<Run>().Select(r => r.Text)) == "+2 → +8 costs 252 XP.  Motes: 6 Major to +5, then 6 Greater, 10 Superior, 16 Grand.  Fragments: 4 Major to +5, then 3 Greater, 4 Superior, 6 Grand.  Duplicates: 63 more +2 copies, or 16 copies filled to +4 (3 Majors each from +0).  Void: 6 Void-Touched Potential, one per tier.  ");
             Check("bis: an owned item that would be BiS upgraded — the folded header names it with its tier, the verdict counts it, the open slot draws it with a BiS AT +N chip and the bill",
                 named && chip && bill);
             // The XP economy (eqlwiki Item Upgrade System + Mote Guide, 5 Oct): tier t → t+1 costs 2^t; a mote works up to its limit.
@@ -5004,6 +5004,18 @@ public partial class App : Application
                 && ItemUpgrade.Fragments.Select(f => f.Limit).SequenceEqual(ItemUpgrade.Motes.Select(m => m.Limit))
                 && ItemUpgrade.RouteFragments(2, 8) == "4 Major to +5, then 3 Greater, 4 Superior, 6 Grand" && ItemUpgrade.RouteFragments(0, 5) == "4 Major"
                 && ItemUpgrade.RouteFragments(9, 10) == "12 Infinite" && ItemUpgrade.RouteFragments(5, 5) == ""
+                // +11 (Kunark, 28 Dec): the step past +10 costs 1,024 and only the Void items pay it — motes, fragments and copies stop at +10.
+                && ItemUpgrade.MaxTier == 11 && ItemUpgrade.MoteCap == 10 && ItemUpgrade.XpBetween(10, 11) == 1024 && ItemUpgrade.XpBetween(0, 11) == 2047
+                && ItemUpgrade.ClimbText(9, 11) == "+9 → +11 costs 1536 XP"
+                && ItemUpgrade.RouteMotes(9, 11) == "52 Infinite — that is +10" && ItemUpgrade.RouteMotes(10, 11) == "" && ItemUpgrade.RouteFragments(10, 11) == ""
+                && ItemUpgrade.RouteCopies(9, 11) == "1 more +9 copy — that is +10" && ItemUpgrade.RouteCopies(10, 11) == "" && ItemUpgrade.MotesBetween(10, 11) == ("", 0)
+                && ItemUpgrade.RouteVoid(2, 8) == "6 Void-Touched Potential, one per tier" && ItemUpgrade.RouteVoid(9, 10) == "1 Void-Touched Potential" && ItemUpgrade.RouteVoid(5, 5) == ""
+                && ItemUpgrade.RouteVoid(10, 11) == "1 Void-Touched Potential (fills 512 of 1,024) and 1 Void Fragment of the Beyond"
+                && ItemUpgrade.RouteVoid(8, 11) == "2 Void-Touched Potential to +10, then 1 Void-Touched Potential (fills 512 of 1,024) and 1 Void Fragment of the Beyond for +11"
+                // The stat rules run on unchanged (assumed): +110% at +11 — 30 AC → 63, 5 → 16, a 20-damage weapon → 42, regen +11.
+                && ItemUpgrade.EffectiveLevel(11) == 11 && ItemUpgrade.EffectiveLevel(10, 512) == 10.5 && ItemUpgrade.EffectiveLevel(12) == 11
+                && ItemUpgrade.ScalePrimary(30, 10) == 60 && ItemUpgrade.ScalePrimary(30, 11) == 63 && ItemUpgrade.ScalePrimary(5, 11) == 16
+                && ItemUpgrade.ScaleDamage(20, 10) == 40 && ItemUpgrade.ScaleDamage(20, 11) == 42 && ItemUpgrade.ScaleFlat(3, 11) == 14
                 && ItemUpgrade.RouteCopies(0, 3) == "7 more +0 copies" && ItemUpgrade.RouteCopies(6, 7) == "1 more +6 copy" && ItemUpgrade.RouteCopies(0, 10) == "1023 more +0 copies, or 64 copies filled to +4 (3 Majors each from +0)");
         }
         // SHOW ALL (17 Oct: Dagas sat fourth under the weapon picks and never showed): the slot header's badge lists

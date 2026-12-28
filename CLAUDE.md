@@ -708,8 +708,18 @@ these, so merged cross-machine history survives a reset).
   BiS bill has a "Fragments:" route beside "Motes:" (`RouteFragments`, Majors first like the motes'). THE
   CURRENCY LINE has a count and a chest: "You looted 3 Fragment of Major Potential from Reward Chest and
   stored it in your currency" — no "'s corpse", mob = "Reward Chest" (`LootTracker.CurrencyRx`, the session
-  panel's too; 35 chest lines in the rig log had been unread). NOT IN: Void-Touched Potential (straight to
-  the next tier, three a week) and +11 gear (`ItemUpgrade.MaxTier` is still 10).
+  panel's too; 35 chest lines in the rig log had been unread).
+- **+11 gear and Void-Touched Potential** (28 Dec — the owner wears three +11 items; rig log: "You have
+  successfully merged two items together to create a new item: Jagged Blade of War +11"): `ItemUpgrade.MaxTier`
+  = 11, `MoteCap` = 10. The step +10 → +11 costs 2^10 = 1,024 XP and NO mote, fragment or duplicate pays it
+  (a mote's limit ends at +9, a +10 copy merges for nothing) — those routes stop at +10 and say "— that is
+  +10"; a route with nothing to say is left off the bill. `RouteVoid` is the bill's fourth route: one
+  Void-Touched Potential per tier up to +10 (straight to the next tier whatever the progress; three a week
+  from raids, three held), and for +11 "1 Void-Touched Potential (fills 512 of 1,024) and 1 Void Fragment of
+  the Beyond" (eqlwiki's tested sequence, Daybreak's 10 Dec notes). THE STAT RULES ARE ASSUMED to run on
+  unchanged — +110% at +11 (30 AC → 63, regen +11) — no +11 figure has been checked against the game; the BiS
+  board now projects to +11 as well. Held Void-Touched Potential is not counted ("You have been given:
+  Void-Touched Potential" is the only line; a merge does not say what was used).
 - **Dungeon Crawl reward card** (28 Dec, mock agreed — `DungeonCrawl` + `DungeonCrawlWindow`, the level-up
   card's sibling: top-centre, never focused, fades after 90 s, a click pins, "Got it" closes). "You have completed
   the Dungeon Crawl and earned reward loot!" opens a chest; for 5 log seconds it takes "You gained reward
