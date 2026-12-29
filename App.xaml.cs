@@ -331,6 +331,20 @@ public partial class App : Application
                 var meter = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0,
                     Array.Empty<string>(), false, false, soloMode: true);
                 meter.Show();
+                // Minimized (29 Dec): the title, the clock and the one total bar — everything else hidden, and back again.
+                meter.SetMinimizedForTest(true);
+                if (meter.RowsForTest.Count != 0 || meter.TakenShownForTest || meter.EnemiesShownForTest || !meter.HeaderBarShownForTest
+                    || meter.SelfHeaderForTest != "Thorrak + pet | 350  (700)" || new Models.AppConfig().Overlay.MeterMinimized)
+                    throw new Exception("meter minimized: only the header bar should show, got " + meter.SelfHeaderForTest + " with " + meter.RowsForTest.Count + " rows");
+                meter.SetMinimizedForTest(false);
+                if (meter.RowsForTest.Count == 0 || !meter.TakenShownForTest) throw new Exception("meter minimized: opening it again should bring the rows and damage taken back");
+                var miniGroup = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0, Array.Empty<string>(), false, false, soloMode: false, minimized: true);
+                miniGroup.Show();
+                if (!miniGroup.MinimizedForTest) throw new Exception("meter minimized: minimized: true should open it minimized");
+                miniGroup.SetMinimizedForTest(true); // paints now, not on Loaded
+                if (!miniGroup.MinimizedForTest || miniGroup.RowsForTest.Count != 1 || miniGroup.RowsForTest[0].Name != "#1 Thorrak" || miniGroup.HeaderBarShownForTest)
+                    throw new Exception("meter minimized: GROUP should keep your own ranked row alone, got " + string.Join(", ", miniGroup.RowsForTest.Select(r => r.Name)));
+                miniGroup.Close();
                 // Folded by default (16 Oct) and remembered: the config says so, the window opens that way.
                 if (!meter.SelfFoldedForTest || !new Models.AppConfig().Overlay.MeterSelfFolded) throw new Exception("meter: the split should open folded by default");
                 var openMeter = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0, Array.Empty<string>(), false, false, soloMode: true, selfFolded: false);
@@ -7541,7 +7555,8 @@ public partial class App : Application
         }
         else if (page.Equals("meter:incoming", StringComparison.OrdinalIgnoreCase)
                  || page.Equals("meter:incoming:quiet", StringComparison.OrdinalIgnoreCase)
-                 || page.Equals("meter:ending", StringComparison.OrdinalIgnoreCase))
+                 || page.Equals("meter:ending", StringComparison.OrdinalIgnoreCase)
+                 || page.Equals("meter:mini", StringComparison.OrdinalIgnoreCase))
         {
             // The DPS meter with the incoming chart docked as its cap: a
             // spell-heavy window mid-fight, or folded to the header while quiet.
@@ -7578,6 +7593,7 @@ public partial class App : Application
             };
             meter.Show();
             meter.SetIncoming(iw, () => "defensive", 15, foldQuiet: true);
+            if (page.Equals("meter:mini", StringComparison.OrdinalIgnoreCase)) meter.SetMinimizedForTest(true); // the cap goes too
             mgr = meter;
         }
         else if (page.Equals("tradeskill", StringComparison.OrdinalIgnoreCase) || page.StartsWith("tradeskill:", StringComparison.OrdinalIgnoreCase))
@@ -7847,6 +7863,40 @@ public partial class App : Application
             lw.Show();
             lw.SearchForTest(page["library:".Length..]);
             mgr = lw;
+        }
+        else if (page.Equals("loot:motes", StringComparison.OrdinalIgnoreCase) || page.Equals("loot:motes:open", StringComparison.OrdinalIgnoreCase))
+        {
+            // The mote farming board on a scratch ledger: two proven farms with fragments among the
+            // motes ("38 ◆9"), one zone under the dial; ":open" unfolds the first farm.
+            string lp = Path.Combine(Path.GetTempPath(), "eql_render_motes.json");
+            try { File.Delete(lp); } catch { /* fresh */ }
+            var lt = new LootTracker(new ConfigService(), lp);
+            var at = new DateTime(2026, 12, 28, 19, 0, 0);
+            string Stamp(DateTime d) => "[" + d.ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture) + "] ";
+            void Farm(string zone, DateTime from, double everyMin, string mob, params string[] drops)
+            {
+                lt.ProcessLine(Stamp(from.AddMinutes(-1)) + "You have entered " + zone + ".", live: false);
+                for (int i = 0; i < drops.Length; i++)
+                    lt.ProcessLine(Stamp(from.AddMinutes(i * everyMin)) + "You looted a " + drops[i] + " from " + mob + "'s corpse and stored it in your currency", live: false);
+            }
+            string[] Mix(int n, params string[] kinds) => Enumerable.Range(0, n).Select(i => kinds[i % kinds.Length]).ToArray();
+            Farm("New Sebilis Expedition 4 (Refined)", at, 1.5, "a froglok ilis knight", Mix(54,
+                "Mote of Major Potential", "Mote of Lesser Potential", "Mote of Major Potential", "Mote of Minor Potential", "Fragment of Major Potential",
+                "Mote of Lesser Potential", "Mote of Potential", "Mote of Major Potential", "Mote of Infinitesimal Potential"));
+            Farm("The Crypt of Dalnir 4 (Refined)", at.AddHours(3), 2.6, "a coerced crusader", Mix(41,
+                "Mote of Major Potential", "Mote of Major Potential", "Fragment of Major Potential", "Mote of Major Potential", "Mote of Major Potential",
+                "Mote of Major Potential", "Mote of Greater Potential", "Mote of Major Potential", "Fragment of Superior Potential", "Mote of Major Potential", "Mote of Major Potential",
+                "Fragment of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential", "Mote of Major Potential"));
+            Farm("Kaesora 3 (Fused)", at.AddHours(6), 5, "a spectral librarian", Mix(4, "Mote of Potential", "Fragment of Potential"));
+            var win = new Views.LootWindow(lt)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+            };
+            win.Show();
+            win.ShowMotesForTest(page.EndsWith(":open", StringComparison.OrdinalIgnoreCase) ? "New Sebilis Expedition 4 (Refined)" : "");
+            try { File.Delete(lp); } catch { /* temp */ }
+            mgr = win;
         }
         else if (page.Equals("crawl", StringComparison.OrdinalIgnoreCase) || page.Equals("crawl:big", StringComparison.OrdinalIgnoreCase))
         {

@@ -68,6 +68,10 @@
                         Margin="6,0,0,0" FontFamily="Segoe MDL2 Assets" Content="&#xE894;"
                         AutomationProperties.AutomationId="MeterClearBtn"
                         ToolTip="Clear the current fight"/>
+                <Button x:Name="MinBtn" DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Click="OnMinimize"
+                        Margin="6,0,0,0" FontFamily="Segoe MDL2 Assets" Content="&#xE70E;"
+                        AutomationProperties.AutomationId="MeterMinimizeBtn"
+                        ToolTip="Minimize the meter to its top part — title, clock and your total bar"/>
                 <Button DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Click="OnHistory"
                         Margin="6,0,0,0" FontFamily="Segoe MDL2 Assets" Content="&#xE81C;"
                         AutomationProperties.AutomationId="MeterHistoryBtn"
@@ -109,6 +113,7 @@
             </DockPanel>
 
             <!-- Incoming damage taken by you (and your pet, when a pet name is set). -->
+            <StackPanel x:Name="TakenSection">
             <Border BorderBrush="#3A4560" BorderThickness="0,1,0,0" Margin="0,4,0,5"/>
             <TextBlock Text="DAMAGE TAKEN" Foreground="#5C6B82" FontSize="9" FontWeight="Bold" Margin="1,0,0,2"/>
             <DockPanel>
@@ -123,6 +128,7 @@
                 <TextBlock x:Name="IncomingPetLabel" Text="Pet" Foreground="#C9D4E3" FontSize="11"
                            TextTrimming="CharacterEllipsis"/>
             </DockPanel>
+            </StackPanel>
 
             <!-- Session skill tracker (optional; Manage → Skill tracker). -->
             <StackPanel x:Name="SkillsSection" Visibility="Collapsed">

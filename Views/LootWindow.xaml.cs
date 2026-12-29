@@ -50,6 +50,15 @@ public partial class LootWindow : Window
         Refresh();
     }
 
+    /// <summary>The mote farming board, a zone unfolded when named — the render page's way in.</summary>
+    public void ShowMotesForTest(string openZone)
+    {
+        if (openZone.Length > 0) _moteOpen.Add(openZone);
+        _view = "motes";
+        StylePills();
+        Refresh();
+    }
+
     private void OnLootChanged() => Dispatcher.BeginInvoke(Refresh);
 
     private void Filters_Changed(object sender, RoutedEventArgs e) => Refresh();
