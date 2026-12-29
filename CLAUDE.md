@@ -832,3 +832,11 @@ Spell library, Plane of Sky quest data, and the duration-learning +
 proc-detection designs come from
 [jmoyers/everquest-companion](https://github.com/jmoyers/everquest-companion)
 (MIT, © Josh Moyers) — keep the credit in README and release notes.
+
+COMPANION MOVED (owner, 29 Dec 2026): Josh Moyers has stopped his project; it lives on as the
+community fork [kaltinril/everquest-companion](https://github.com/kaltinril/everquest-companion)
+("EQ Legends Companion CE", branch `main_community`, releases tagged `community-X.Y.Z` — 0.1.77
+when he said so). FROM NOW ON that fork is the Companion we read — designs, data files, new
+ideas; jmoyers' repo is history (last push 26 Oct 2026). What we already converted stays
+credited to Josh Moyers; anything taken from the fork from here on is credited to the
+community edition beside him.
