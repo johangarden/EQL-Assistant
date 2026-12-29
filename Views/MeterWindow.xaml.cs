@@ -72,7 +72,7 @@ public partial class MeterWindow : Window
         _stance = stance;
         if (watch is not null) watch.WindowSec = windowSec;
         IncomingCap.FoldQuiet = foldQuiet;
-        IncomingCapHost.Visibility = watch is null ? Visibility.Collapsed : Visibility.Visible;
+        ApplyMinimized();
         RefreshCap();
     }
 
@@ -87,6 +87,44 @@ public partial class MeterWindow : Window
         if (_incomingWatch is null) return;
         IncomingCap.Paint(_incomingWatch.Take(DateTime.Now, _stance()));
     }
+
+    // MINIMIZED (owner, 29 Dec, mock agreed): the header's fold key leaves the title, the clock line
+    // and ONE bar — your total (SOLO) or your own ranked row (GROUP). Pets, abilities, other players,
+    // enemies, damage taken, skills, procs and the incoming cap are hidden, not stopped.
+    private bool _minimized;
+    private static readonly Brush MinGold = Freeze(Color.FromRgb(0xE8, 0xC1, 0x5A));
+
+    /// <summary>Raised when the fold key flips, so the choice persists.</summary>
+    public event Action<bool>? MinimizedChanged;
+
+    private void OnMinimize(object sender, RoutedEventArgs e)
+    {
+        _minimized = !_minimized;
+        Refresh();
+        MinimizedChanged?.Invoke(_minimized);
+    }
+
+    /// <summary>Every section's visibility in one place — Refresh and the setters all end here.</summary>
+    private void ApplyMinimized()
+    {
+        var rest = _minimized ? Visibility.Collapsed : Visibility.Visible;
+        TakenSection.Visibility = rest;
+        SkillsSection.Visibility = !_minimized && _skillsVisible ? Visibility.Visible : Visibility.Collapsed;
+        ProcsSection.Visibility = !_minimized && _procsVisible ? Visibility.Visible : Visibility.Collapsed;
+        IncomingCapHost.Visibility = !_minimized && _incomingWatch is not null ? Visibility.Visible : Visibility.Collapsed;
+        SelfHeaderChevron.Visibility = rest;
+        if (_minimized) EnemiesRow.Visibility = Visibility.Collapsed;
+        MinBtn.Content = _minimized ? "\uE70D" : "\uE70E";
+        MinBtn.ToolTip = _minimized ? "Open the meter again" : "Minimize the meter to its top part — title, clock and your total bar";
+        if (_minimized) { MinBtn.Foreground = MinGold; MinBtn.BorderBrush = MinGold; }
+        else { MinBtn.ClearValue(ForegroundProperty); MinBtn.ClearValue(BorderBrushProperty); }
+    }
+
+    internal void SetMinimizedForTest(bool minimized) { _minimized = minimized; Refresh(); }
+    internal bool MinimizedForTest => _minimized;
+    internal bool TakenShownForTest => TakenSection.Visibility == Visibility.Visible;
+    internal bool EnemiesShownForTest => EnemiesRow.Visibility == Visibility.Visible;
+    internal bool HeaderBarShownForTest => SelfHeaderRow.Visibility == Visibility.Visible;
 
     /// <summary>Raised when the SOLO/GROUP button flips, so the choice persists.</summary>
     public event Action<bool>? SoloModeChanged;
@@ -116,11 +154,12 @@ public partial class MeterWindow : Window
 
     public MeterWindow(ConfigService config, CombatParser parser, LootTracker loot,
         double opacity, IEnumerable<string> skills, bool skillsVisible,
-        bool procsVisible = false, bool soloMode = true, bool selfFolded = true)
+        bool procsVisible = false, bool soloMode = true, bool selfFolded = true, bool minimized = false)
     {
         InitializeComponent();
         _soloMode = soloMode;
         _selfExpanded = !selfFolded;
+        _minimized = minimized;
 
         _parser = parser;
         _config = config;
@@ -183,7 +222,7 @@ public partial class MeterWindow : Window
     public void SetProcsVisible(bool visible)
     {
         _procsVisible = visible;
-        ProcsSection.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        ApplyMinimized();
         if (visible) RefreshProcs();
     }
 
@@ -191,7 +230,7 @@ public partial class MeterWindow : Window
     public void SetSkillsVisible(bool visible)
     {
         _skillsVisible = visible;
-        SkillsSection.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        ApplyMinimized();
         if (visible) RefreshSkills();
     }
 
@@ -249,6 +288,7 @@ public partial class MeterWindow : Window
     private void SelfHeader_Click(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true; // don't start a window drag
+        if (_minimized) return; // nothing to fold while only the header shows
         _selfExpanded = !_selfExpanded;
         Refresh();
         SelfFoldChanged?.Invoke(!_selfExpanded);
@@ -324,6 +364,7 @@ public partial class MeterWindow : Window
             EnemiesRow.Visibility = Visibility.Collapsed;
             UpdateIncoming();
             RefreshSkills();
+            ApplyMinimized();
             return;
         }
 
@@ -356,6 +397,7 @@ public partial class MeterWindow : Window
         UpdateIncoming();
         RefreshSkills();
         RefreshProcs();
+        ApplyMinimized();
     }
 
     /// <summary>GROUP scope: rank players/pets; enemy-shaped sources collapse
@@ -368,6 +410,13 @@ public partial class MeterWindow : Window
         var friendly = _parser.GetRows(_showHealing).Where(r => !r.Enemy).ToList();
         int count = Math.Min(MaxRows, friendly.Count);
         double top = count > 0 ? friendly[0].Total : 0;
+        // Minimized: your own row alone, its rank in front ("#2 Thorrak"), its bar still against the top.
+        int mine = _minimized ? friendly.FindIndex(r => string.Equals(r.Name, _parser.SelfName.Trim(), StringComparison.OrdinalIgnoreCase)) : -1;
+        if (_minimized)
+        {
+            friendly = mine >= 0 ? new() { friendly[mine] } : new();
+            count = friendly.Count;
+        }
 
         while (_rows.Count > count) _rows.RemoveAt(_rows.Count - 1);
         while (_rows.Count < count) _rows.Add(new MeterRowViewModel());
@@ -376,7 +425,7 @@ public partial class MeterWindow : Window
         {
             var r = friendly[i];
             var row = _rows[i];
-            row.Name = r.Name;
+            row.Name = _minimized ? $"#{mine + 1} {r.Name}" : r.Name;
             row.Fraction = top > 0 ? r.Total / top : 0;
             row.ValueText = $"{FormatDps(r.Dps)}  ({FormatNum(r.Total)}, {r.Percent:0}%)";
             row.Detail = "";
@@ -432,6 +481,7 @@ public partial class MeterWindow : Window
         _selfHeaderVm.Fill = SelfBarFill;
         _selfHeaderVm.BarHeight = 22; // the totals stand taller than ability rows
         SelfHeaderChevron.Text = _selfExpanded ? "▼" : "▶";
+        if (_minimized) { RowsControl.Margin = new Thickness(0); _rows.Clear(); return; }
 
         var fills = new List<Action<MeterRowViewModel>>();
 

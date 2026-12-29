@@ -97,6 +97,10 @@ public sealed class OverlayConfig
     /// opens (owner, 16 Oct: "start in collapsed mode") and how you left it; a click flips it.</summary>
     public bool MeterSelfFolded { get; set; } = true;
 
+    /// <summary>The meter minimized to its top part — title, clock line, your total bar (owner, 29 Dec,
+    /// mock agreed); the header's fold key flips it, remembered.</summary>
+    public bool MeterMinimized { get; set; }
+
     /// <summary>Seconds without a hit before the meter ends the fight — 5, 10 or 15
     /// (the Manager's DPS page; owner, 25 Nov). The meter counts them down once it goes quiet.</summary>
     public int MeterIdleSeconds { get; set; } = 10;

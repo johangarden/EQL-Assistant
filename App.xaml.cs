@@ -331,6 +331,20 @@ public partial class App : Application
                 var meter = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0,
                     Array.Empty<string>(), false, false, soloMode: true);
                 meter.Show();
+                // Minimized (29 Dec): the title, the clock and the one total bar — everything else hidden, and back again.
+                meter.SetMinimizedForTest(true);
+                if (meter.RowsForTest.Count != 0 || meter.TakenShownForTest || meter.EnemiesShownForTest || !meter.HeaderBarShownForTest
+                    || meter.SelfHeaderForTest != "Thorrak + pet | 350  (700)" || new Models.AppConfig().Overlay.MeterMinimized)
+                    throw new Exception("meter minimized: only the header bar should show, got " + meter.SelfHeaderForTest + " with " + meter.RowsForTest.Count + " rows");
+                meter.SetMinimizedForTest(false);
+                if (meter.RowsForTest.Count == 0 || !meter.TakenShownForTest) throw new Exception("meter minimized: opening it again should bring the rows and damage taken back");
+                var miniGroup = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0, Array.Empty<string>(), false, false, soloMode: false, minimized: true);
+                miniGroup.Show();
+                if (!miniGroup.MinimizedForTest) throw new Exception("meter minimized: minimized: true should open it minimized");
+                miniGroup.SetMinimizedForTest(true); // paints now, not on Loaded
+                if (!miniGroup.MinimizedForTest || miniGroup.RowsForTest.Count != 1 || miniGroup.RowsForTest[0].Name != "#1 Thorrak" || miniGroup.HeaderBarShownForTest)
+                    throw new Exception("meter minimized: GROUP should keep your own ranked row alone, got " + string.Join(", ", miniGroup.RowsForTest.Select(r => r.Name)));
+                miniGroup.Close();
                 // Folded by default (16 Oct) and remembered: the config says so, the window opens that way.
                 if (!meter.SelfFoldedForTest || !new Models.AppConfig().Overlay.MeterSelfFolded) throw new Exception("meter: the split should open folded by default");
                 var openMeter = new Views.MeterWindow(new ConfigService(), mp, new LootTracker(new ConfigService()), 1.0, Array.Empty<string>(), false, false, soloMode: true, selfFolded: false);
@@ -7541,7 +7555,8 @@ public partial class App : Application
         }
         else if (page.Equals("meter:incoming", StringComparison.OrdinalIgnoreCase)
                  || page.Equals("meter:incoming:quiet", StringComparison.OrdinalIgnoreCase)
-                 || page.Equals("meter:ending", StringComparison.OrdinalIgnoreCase))
+                 || page.Equals("meter:ending", StringComparison.OrdinalIgnoreCase)
+                 || page.Equals("meter:mini", StringComparison.OrdinalIgnoreCase))
         {
             // The DPS meter with the incoming chart docked as its cap: a
             // spell-heavy window mid-fight, or folded to the header while quiet.
@@ -7578,6 +7593,7 @@ public partial class App : Application
             };
             meter.Show();
             meter.SetIncoming(iw, () => "defensive", 15, foldQuiet: true);
+            if (page.Equals("meter:mini", StringComparison.OrdinalIgnoreCase)) meter.SetMinimizedForTest(true); // the cap goes too
             mgr = meter;
         }
         else if (page.Equals("tradeskill", StringComparison.OrdinalIgnoreCase) || page.StartsWith("tradeskill:", StringComparison.OrdinalIgnoreCase))

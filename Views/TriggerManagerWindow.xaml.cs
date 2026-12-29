@@ -2013,6 +2013,7 @@ public partial class TriggerManagerWindow : Window
                 TimerVisible = TimerVisibleCheck.IsChecked == true,
                 MeterVisible = MeterVisibleCheck.IsChecked == true,
                 MeterIdleSeconds = _meterIdle,
+                MeterMinimized = _config.Overlay.MeterMinimized,         // meter-toggled
                 MeterSelfFolded = _config.Overlay.MeterSelfFolded,       // meter-toggled — carried through (a save used to re-fold it)
                 SkillTrackerVisible = SkillsVisibleCheck.IsChecked == true,
                 ProcWatcherVisible = ProcsVisibleCheck.IsChecked == true,
