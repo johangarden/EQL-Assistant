@@ -351,6 +351,7 @@ public partial class LootWindow : Window
         MCell("LAST", row, 4 + gradeCols, MoteHeadFg, right: true, size: 9.5, bold: true);
         row++;
 
+        bool anyFragments = false;
         void RenderZoneRow(MoteFarm.ZoneRow r, bool hint)
         {
             bool open = _moteOpen.Contains(r.Zone);
@@ -388,7 +389,11 @@ public partial class LootWindow : Window
                     r.ByGrade[i] > 0 && !hint
                         ? (i == _gradeIx || _gradeIx < 0 ? GradeFg[i] : MoteDimFg)
                         : MoteDimmerFg,
-                    right: true, noLine: open);
+                    right: true, noLine: open,
+                    // "38 ◆9" — 38 Majors, 9 of them fragments (owner, 29 Dec; mock agreed).
+                    mark: r.Fragments[i] > 0 ? "◆" + r.Fragments[i] : "",
+                    tip: r.Fragments[i] > 0 ? $"{r.Fragments[i]} of these {r.ByGrade[i]} were fragments — each worth two motes in VALUE/H" : null);
+                if (r.Fragments[i] > 0) anyFragments = true;
             }
             MCell(MoteFarm.FormatMinutes(r.Minutes), row, 1 + gradeCols, MoteDimFg,
                 right: true, noLine: open);
@@ -470,6 +475,17 @@ public partial class LootWindow : Window
                 foreach (var r in thin.OrderByDescending(t => t.Total))
                     RenderZoneRow(r, hint: true);
         }
+
+        if (anyFragments)
+        {
+            MoteTableHost.RowDefinitions.Add(new RowDefinition());
+            var legend = new TextBlock { FontSize = 11, Margin = new Thickness(2, 8, 2, 2) };
+            legend.Inlines.Add(new System.Windows.Documents.Run("◆ ") { Foreground = MoteGoldFg, FontWeight = FontWeights.Bold });
+            legend.Inlines.Add(new System.Windows.Documents.Run("fragments — counted in the number, worth two motes in VALUE/H") { Foreground = MoteDimFg });
+            Grid.SetRow(legend, row);
+            Grid.SetColumnSpan(legend, 5 + gradeCols);
+            MoteTableHost.Children.Add(legend);
+        }
     }
 
     private TextBlock DetailLine(string label, string text)
@@ -482,20 +498,29 @@ public partial class LootWindow : Window
     }
 
     private void MCell(string text, int row, int col, Brush fg, bool right,
-        double size = 12, bool bold = false, bool noLine = false)
+        double size = 12, bool bold = false, bool noLine = false, string mark = "", string? tip = null)
     {
+        var tb = new TextBlock
+        {
+            FontSize = size, Foreground = fg,
+            FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+            HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        if (mark.Length == 0) tb.Text = text;
+        else
+        {
+            tb.Inlines.Add(new System.Windows.Documents.Run(text));
+            tb.Inlines.Add(new System.Windows.Documents.Run(" " + mark) { FontSize = size - 3, FontWeight = FontWeights.Bold, Foreground = MoteGoldFg });
+        }
         var border = new Border
         {
             BorderBrush = MoteLine,
             BorderThickness = new Thickness(0, 0, 0, noLine ? 0 : 1),
             Padding = new Thickness(col == 0 ? 2 : 9, 4, 2, 3),
-            Child = new TextBlock
-            {
-                Text = text, FontSize = size, Foreground = fg,
-                FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
-                HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
+            Background = tip is null ? null : Brushes.Transparent,
+            ToolTip = tip,
+            Child = tb,
         };
         Grid.SetRow(border, row);
         Grid.SetColumn(border, col);

@@ -4903,6 +4903,8 @@ public partial class App : Application
             fp.MoveLinesForTest.Any(l => l.StartsWith("Head: shadowed by Mana Preservation II in Secondary", StringComparison.Ordinal))
             && plan.NeedsPlaced == 3 && plan.Needs == 4 && plan.Conflicts.Any(c => c.Socket.Label == "Face" && c.Wanting.Any(e => e.Family.Name == "Improved Healing"))
             && plan.Hunts.Any(h => h.Tier.Effect == "Spell Haste II") && plan.Hunts.Any(h => h.Tier.Effect == "Improved Damage III" && h.OpenSocket.Length == 0)
+            // Every carrier the combo can wear, not the table's first three (29 Dec): Kunark's, at the end of their tiers, are in.
+            && plan.Hunts.Count(h => h.Tier.Effect == "Spell Haste II") > 3 && plan.Hunts.Any(h => h.Item == "Mask of Efficiency") && plan.Hunts.Any(h => h.Item == "Thurible of Efficacy")
             && !plan.Families.First(f => f.Family.Name == "String Resonance").Shown);
         // An Any Slot item takes only its OWN slot's exaltations (2 Oct, the game's refusal): the
         // Talisman (Neck) in Any slot takes the Elven Charm Necklace, never the Face-only Emissary Mask.
