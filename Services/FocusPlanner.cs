@@ -341,7 +341,9 @@ public static class FocusPlanner
                 .OrderBy(t => t.TierNum).FirstOrDefault();
             if (next is null) continue;
             string why = fr.Best is null ? "you own none" : decays ? $"yours decays past level {fr.Best.Tier.LevelCap}" : $"a tier up from your {fr.Best.TierLabel}";
-            foreach (var item in next.Items.Where(i => !i.Name.StartsWith("Summoned:", StringComparison.OrdinalIgnoreCase)).Take(3))
+            // EVERY carrier your combo can wear (owner, 29 Dec: the Kunark carriers, added at the end of
+            // their tiers, never showed — the list stopped at three, cut BEFORE the class filter).
+            foreach (var item in next.Items.Where(i => !i.Name.StartsWith("Summoned:", StringComparison.OrdinalIgnoreCase)))
             {
                 var rec = stats.Lookup(item.Name);
                 var slots = rec is not null ? SlotFinder.SlotKeys(rec) : SlotFinder.SlotKeys(new ItemStats.Record { Slot = item.Slot });
