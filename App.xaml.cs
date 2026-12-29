@@ -6672,7 +6672,7 @@ public partial class App : Application
 
                 // The ways in (15 Dec): the owner's overview in /loc order, drawn as a strip over the bosses it leads to.
                 Check("raid ways: /loc order becomes /way X Y Z; a classic target has no way in and Veeshan's Peak no chip",
-                    RaidKills.EntranceOf("Faydedar") is { Voidling: true, Zone: "Lake of Ill Omen", Note: "under the water", Way: "/way -342 -374 36" }
+                    RaidKills.EntranceOf("Faydedar") is { Voidling: true, Zone: "Lake of Ill Omen", Note: "under the water", Way: "/way -321 -367 38" }
                     && RaidKills.EntranceOf("Drusella Sathir")!.Way == "/way -1853 485 27" && RaidKills.EntranceOf("Trakanon")!.Way == "/way 110 -1334 -176"
                     && RaidKills.EntranceOf("Queen Velazul Di'zok") is { Voidling: false, Way: "/way 824 -520 -136" }
                     && RaidKills.EntranceOf("Lady Vox") is null && RaidKills.VeeshansPeakEntrance.Way is null
@@ -6696,7 +6696,7 @@ public partial class App : Application
                     && kc[2].Rows[3].Name == "Drolvarg Scoundrel" && kc[2].Title.StartsWith("Veeshan's Peak  (0/7)", StringComparison.Ordinal));
                 rwin.MarkCopiedForTest("/way 2889 2714 -76");
                 Check("raid ways: a clicked chip reads copied — that one only",
-                    rwin.TiersForTest[0].Rows[1].Way!.ChipText.StartsWith("copied", StringComparison.Ordinal) && rwin.TiersForTest[0].Rows[0].Way!.ChipText == "/way -342 -374 36");
+                    rwin.TiersForTest[0].Rows[1].Way!.ChipText.StartsWith("copied", StringComparison.Ordinal) && rwin.TiersForTest[0].Rows[0].Way!.ChipText == "/way -321 -367 38");
                 rwin.Close();
                 kun3.ProcessLine("[x] Talendor has been slain by Thorrak!", DateTime.Now.AddMinutes(-5));
                 var rwin2 = new Views.RaidKillsWindow(kun3) { Left = -9000, Top = -9000, ShowActivated = false, ShowInTaskbar = false };

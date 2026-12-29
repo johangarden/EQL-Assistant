@@ -445,7 +445,7 @@ public sealed class RaidKills
 
     private static readonly Dictionary<string, Entrance> Entrances = new(ArticleBlind.Instance)
     {
-        ["Faydedar"] = new(true, "Lake of Ill Omen", "under the water", -374, -342, 36),
+        ["Faydedar"] = new(true, "Lake of Ill Omen", "under the water", -366.99, -320.89, 37.92),
         ["Gorenaire"] = SkyfireVoidling,
         ["Talendor"] = SkyfireVoidling,
         ["Severilous"] = SkyfireVoidling,

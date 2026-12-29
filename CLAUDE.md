@@ -677,7 +677,7 @@ these, so merged cross-machine history survives a reset).
   finds its loot already known — `BackfillLoot` gives the loot history to
   the kills WITHOUT drops, at startup and after every reparse.
   Entrances (owner's overview): a Voidling starts the raid — Faydedar's in
-  Lake of Ill Omen at -374, -342, 36 under the water; the three dragons' in
+  Lake of Ill Omen at -366.99, -320.89, 37.92 under the water (his own /loc, 29 Dec); the three dragons' in
   Skyfire Mountains at 2714, 2889, -76; Drusella's in Karnor's Castle at
   485.11, -1853.40, 26.88; Trakanon's in Old Sebilis at Juggs, -1334, 110,
   -176; Chardok has none, click a door at the castle, -520, 824, -136;
