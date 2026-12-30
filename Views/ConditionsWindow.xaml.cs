@@ -61,8 +61,8 @@ public partial class ConditionsWindow : Window
             "M12 21 C5 14 2 10.5 2 7.3 C2 4.4 4.2 2.5 6.8 2.5 C8.8 2.5 10.8 3.7 12 5.7 " +
             "C13.2 3.7 15.2 2.5 17.2 2.5 C19.8 2.5 22 4.4 22 7.3 C22 10.5 19 14 12 21 Z")),
         [ConditionWatcher.Mezzed] = (Freeze("#64B5F6"), Geometry.Parse(
-            // crescent moon
-            "M14.5 2 A10 10 0 1 0 14.5 22 A8 8 0 1 1 14.5 2 Z")),
+            // crescent moon — two DIFFERENT arcs (30 Dec: the old pair traced one line, no area, a blank badge)
+            "M21 12.79 A9 9 0 1 1 11.21 3 A7 7 0 0 0 21 12.79 Z")),
         [ConditionWatcher.Interrupted] = (Freeze("#FFB74D"), Geometry.Parse(
             // a cast bar snapped by a bolt
             "M1.5 10.5 L8.5 10.5 L8.5 13.5 L1.5 13.5 Z M15.5 10.5 L22.5 10.5 L22.5 13.5 L15.5 13.5 Z " +
