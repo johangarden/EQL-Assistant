@@ -487,7 +487,18 @@ public sealed class SpellLibrary
         foreach (var t in triggers)
         {
             if (!t.Id.StartsWith("lib-", StringComparison.Ordinal)) continue;
-            if (t.OnPet) continue; // pet triggers own their third-person patterns
+            if (t.OnPet)
+            {
+                // pet triggers own their third-person patterns — only the type is mended: a pet
+                // bar made before 30 Dec is "Pet" even when the spell is a heal over time.
+                if (t.Category is "Pet" or PetHots && FindByName(t.Name) is { } ps
+                    && PetCategory(ps) is var pc && pc != t.Category)
+                {
+                    t.Category = pc;
+                    changed++;
+                }
+                continue;
+            }
             if (FindByName(t.Name) is not { } s) continue;
             bool touched = false;
 
@@ -622,6 +633,12 @@ public sealed class SpellLibrary
         @"^Your pet's " + Regex.Escape(spellName.Trim())
         + @"(?: [IVX]{1,7})? spell has worn off\.";
 
+    public const string PetHots = "Pet HoTs";
+
+    /// <summary>A pet bar's type: "Pet" (orange), or "Pet HoTs" when the spell is a rotational heal
+    /// over time (Primal Remedy) — that one draws green and tall like your own HoTs.</summary>
+    public static string PetCategory(Spell s) => TriggerCategory(s) == "HoTs" ? PetHots : "Pet";
+
     /// <summary>Pet countdown bar: starts on the spell's third-person landing
     /// with the target captured ("Vekn growls with the spirit of the puma." →
     /// bar "Spirit of the Puma — Vekn"), cleared by the named pet wear-off
@@ -635,7 +652,7 @@ public sealed class SpellLibrary
         {
             Id = "lib-pet-" + Slug(s.Name),
             Name = s.Name,
-            Category = "Pet",
+            Category = PetCategory(s),
             OnPet = true,
             Panel = Panels.Bars,
             StartPattern = pattern,

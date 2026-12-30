@@ -2083,6 +2083,19 @@ public partial class App : Application
                     && lib2.FindByName("Gate") is { Effect: "Travel" } gate && !SpellLibrary.PetOnly(gate)
                     && lib2.FindByName("Beguile Undead") is { Effect: "Charm", Bucket: "Debuff", CastOnOther: "Someone moans." }
                     && lib2.FindByName("Spirit of Wolf") is { } sow && !SpellLibrary.PetOnly(sow));
+                // Owner, 30 Dec: "primal remedy (pet hot) should be green bar as a healing spell".
+                var oldPrimal = new Models.TriggerDefinition { Id = "lib-pet-primal-remedy", Name = "Primal Remedy", Category = "Pet", OnPet = true, StartPattern = petBar?.StartPattern ?? "", EndPattern = petBar?.EndPattern };
+                var oldBurn = new Models.TriggerDefinition { Id = "lib-pet-burnout-iii", Name = "Burnout III", Category = "Pet", OnPet = true, StartPattern = "x" };
+                int petMended = lib2.HealLibraryTriggers(new[] { oldPrimal, oldBurn });
+                Check("pet HoT: Primal Remedy's pet bar is a healing bar — green and 1.4× tall — a haste on the pet stays orange, and a bar made before is mended on load",
+                    petBar is { Category: "Pet HoTs", OnPet: true }
+                    && TriggerColors.For(petBar) == TriggerColors.Heal
+                    && TriggerColors.ForCategory("Pet") == TriggerColors.Pet
+                    && burn is not null && SpellLibrary.PetBarTrigger(burn, spokenWarning: false) is { Category: "Pet" }
+                    && petMended == 1 && oldPrimal.Category == "Pet HoTs" && oldBurn.Category == "Pet"
+                    && lib2.HealLibraryTriggers(new[] { oldPrimal, oldBurn }) == 0
+                    && ViewModels.TimerBarViewModel.CreateTimer("k", "Primal Remedy — Jentik", "Pet HoTs", 30, DateTime.Now.AddSeconds(30),
+                        new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Green), 0, false, null, null).HeightScale == 1.4);
                 var lava = new Models.TriggerDefinition { Id = "lib-shield-of-lava", Name = "Shield of Lava", Category = "Buffs", StartPattern = Esc("You are enveloped in lava."), EndPattern = Esc("The flames die down.") };
                 var harm = new Models.TriggerDefinition { Id = "lib-harmshield", Name = "Harmshield", Category = "Buffs", StartPattern = Esc("You no longer feel pain."), EndPattern = Esc("Your invulnerability fades. || where_to_obtain = Necromancer Spell Vendors Shadow Knight Spell Vendors") };
                 var mine = new Models.TriggerDefinition { Id = "lib-shield-of-flame", Name = "Shield of Flame", Category = "Buffs", StartPattern = "my own pattern" };
