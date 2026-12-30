@@ -1275,6 +1275,7 @@ public partial class MainWindow : Window
                 Dump = () => { var rows = DumpRows(out var st); return (rows, st, rows is null ? null : _dumpCache?.Dump); },
                 Charms = _charms,
                 Session = _session,
+                Travel = _travelMem ??= TravelGuide.Memory.Load(Path.Combine(_configService.ConfigDirectory, "travel-view.json")),
                 Character = () =>
                 {
                     string lp = _watcher?.CurrentPath ?? "";
@@ -1689,6 +1690,7 @@ public partial class MainWindow : Window
         _skyHelper.ProcessLine(line);      // ibid. — quest-dropper sightings
         _cc.ProcessLine(line);             // ibid. — charm and mez you hold
         _crawl.ProcessLine(line);          // ibid. — a finished Dungeon Crawl's Reward Chest
+        (_travelMem ??= TravelGuide.Memory.Load(Path.Combine(_configService.ConfigDirectory, "travel-view.json"))).ProcessLine(line, _combat.CurrentZone); // "Bind Point: X" / "You feel yourself bind to the area."
         _tradeskills.ProcessLine(line);    // combines, skill-ups, purchases — the tradeskill helper
         _races.ProcessLine(line);          // faction hits → race unlocks + the faction helper
         _yield.SelfName = _combat.SelfName;
@@ -2864,6 +2866,8 @@ public partial class MainWindow : Window
     // ---- the Dungeon Crawl's reward card (28 Dec) ---------------------------------
 
     private readonly DungeonCrawl _crawl = new();
+    /// <summary>The travel guide's bind zone, recents and switches (travel-view.json) — the bind zone is read off live lines.</summary>
+    private TravelGuide.Memory? _travelMem;
     private Views.DungeonCrawlWindow? _crawlWin;
     private System.Windows.Threading.DispatcherTimer? _crawlTimer;
 

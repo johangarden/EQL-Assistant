@@ -468,6 +468,17 @@ Melee, spells/DoTs and procs get distinct colors per lane; crits render big
 with a "!". Big-hit threshold, number size and lane sizes are on the Combat
 text page. Master toggle: Ctrl+Alt+C.
 
+## Travel guide
+
+Tools → **Travel**: type a destination zone (its name, a word of it, or what
+players call it — "Lower Guk", "KC", "Sol B") and get the way there from the
+zone your log says you are in, step by step: the port your classes cast, the
+translocators at the docks, each zone line with a `/way` chip to copy into the
+game, and a time estimate. **Quickest** or **Fewest zones**; ports,
+translocators and Gate (to the bind point your log last named) switch on and
+off. Steps tick themselves off as you zone, and the route is planned again if
+you leave it. Other ways — another port, no ports at all — sit beside it.
+
 ## Updates
 
 The app checks [GitHub Releases](https://github.com/johangarden/EQL-Assistant/releases)
@@ -506,6 +517,6 @@ from
 (MIT License, Copyright 2026 Josh Moyers) — continued since December 2026 by the community as
 [EQ Legends Companion CE](https://github.com/kaltinril/everquest-companion) —
 whose data was in turn sourced from
-eqlwiki.com and wiki.project1999.com; spell effect categories come from eqlwiki.com spell pages; the tradeskill helper's leveling ladders, recipes, vendors and drop tables are eqlwiki.com's Skill and item pages; the crafting-station locations it shows (forge, oven, brew barrel, pottery wheel, kiln, loom, per zone with /loc) come from wiki.project1999.com's container pages; the class epic quests in the Quests window are transcribed from eqlwiki.com's class epic pages and from [eqprogression.com](https://www.eqprogression.com/everquest-1-0-epics/)'s 1.0 epic guides (the Beastlord epic and the item names eqlwiki leaves out); the Trials of Cabilis in the same window (Kunark's six Cabilis class quest lines) are transcribed from eqlwiki.com's Cabilis quest pages; the reincarnation XP rule behind the Tools window's planner as [Witty Waypoint's reincarnation planner](https://witty-waypoint.pages.dev/reincarnation/) reports it from the Kunark FAQ, and what each class's and race's reincarnation ranks give from eqlwiki.com's Alternate Advancement page. The character sheet's +N tier math is
+eqlwiki.com and wiki.project1999.com; spell effect categories come from eqlwiki.com spell pages; the tradeskill helper's leveling ladders, recipes, vendors and drop tables are eqlwiki.com's Skill and item pages; the crafting-station locations it shows (forge, oven, brew barrel, pottery wheel, kiln, loom, per zone with /loc) come from wiki.project1999.com's container pages; the class epic quests in the Quests window are transcribed from eqlwiki.com's class epic pages and from [eqprogression.com](https://www.eqprogression.com/everquest-1-0-epics/)'s 1.0 epic guides (the Beastlord epic and the item names eqlwiki leaves out); the Trials of Cabilis in the same window (Kunark's six Cabilis class quest lines) are transcribed from eqlwiki.com's Cabilis quest pages; the reincarnation XP rule behind the Tools window's planner as [Witty Waypoint's reincarnation planner](https://witty-waypoint.pages.dev/reincarnation/) reports it from the Kunark FAQ, and what each class's and race's reincarnation ranks give from eqlwiki.com's Alternate Advancement page. the travel guide's zone lines, docks and port landings are read from the game client's own map files and spell file, with corrections for Timorous Deep and the docks after [EQ Legends Companion CE](https://github.com/kaltinril/everquest-companion) (the community edition, MIT). The character sheet's +N tier math is
 the wiki's own item-level slider algorithm, via Companion's verified port.
 Thanks!

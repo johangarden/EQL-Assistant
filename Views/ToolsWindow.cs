@@ -52,6 +52,8 @@ public sealed class ToolsWindow : Window
         /// <summary>The Focus effects page hosts the Character window's audit board on its own: it reads the dump itself.</summary>
         public Func<(string EqRoot, string Name, string Server)> Character { get; init; } = () => ("", "", "");
         public SessionStats? Session { get; init; }
+        /// <summary>The travel guide's memory (bind zone, recent destinations, switches) — the main window feeds it the log.</summary>
+        public TravelGuide.Memory? Travel { get; init; }
     }
 
     private static Brush F(string hex) { var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); b.Freeze(); return b; }
@@ -73,6 +75,7 @@ public sealed class ToolsWindow : Window
         ("charms", "Charmed pets", "M12 21 C7 16.5 3 13.5 3 9 A4.5 4.5 0 0 1 12 6.5 A4.5 4.5 0 0 1 21 9 C21 13.5 17 16.5 12 21 Z"),
         ("res", "Resists", "M12 3 C15 7 18 9 18 13 A6 6 0 0 1 6 13 C6 9 9 7 12 3 Z"),
         ("ts", "Tradeskills", "M5 21 L4 20 L13 11 L14 12 Z M11.5 6.5 L14.5 3.5 L20.5 9.5 L17.5 12.5 Z"),
+        ("travel", "Travel", "M12 2 C8 2 5 5 5 9 C5 14 12 22 12 22 C12 22 19 14 19 9 C19 5 16 2 12 2 Z M12 6.2 A2.8 2.8 0 1 0 12.01 6.2 Z"),
         // Statistics last on the rail (owner, 4 Oct: "move statistics down at the bottom").
         ("stats", "Statistics", "M3 21 L3 19 L21 19 L21 21 Z M5 17 L5 11 L8 11 L8 17 Z M10.5 17 L10.5 4 L13.5 4 L13.5 17 Z M16 17 L16 8 L19 8 L19 17 Z"),
     };
@@ -94,6 +97,9 @@ public sealed class ToolsWindow : Window
     private InventoryPanel? _fx;          // the focus audit board — the Character window's panel on its focus tab alone
     private (string, string, string) _fxFor;
     private CharmsView? _charms;
+    private TravelView? _travel;
+    private readonly Lazy<TravelGuide> _travelData = new(() => new TravelGuide());
+    private TravelGuide.Memory? _travelMem;
     // One wiki item table for the BiS finder, the slot finder and the focus planner.
     private readonly Lazy<ItemStats> _stats = new(() => new ItemStats());
     private readonly Lazy<FocusEffects> _focusData = new(() => new FocusEffects());
@@ -155,6 +161,7 @@ public sealed class ToolsWindow : Window
             "charms" => CharmsPage(),
             "res" => ResistsPage(),
             "ts" => TradeskillPage(),
+            "travel" => TravelPage(),
             _ => HomePage(),
         };
     }
@@ -301,6 +308,15 @@ public sealed class ToolsWindow : Window
                     if (rows is null) return (purpose, "Type /outputfile inventory in game for your gear.");
                     var audit = _focusData.Value.Audit(rows).Where(a => a.Family.Group != "summoned").ToList();
                     return (purpose, $"{audit.Count(a => a.Status == 2)} of {audit.Count} focus families worn at their best · {audit.Count(a => a.BestTier == 0)} not owned");
+                }
+                case "travel":
+                {
+                    var g = _travelData.Value;
+                    var here = g.ZoneOf(_c.Zone());
+                    var mine = System.Text.RegularExpressions.Regex.Matches(_c.Classes() ?? "", @"\b[A-Z]{3}\b").Select(m => m.Value).ToList();
+                    int ports = g.PortsFor(mine, _c.Level()).Count;
+                    return ("The way from where you stand to any zone — ports, translocators and zone lines.",
+                        (here is null ? "Your zone is not read yet" : "You are in " + here.Name) + (ports > 0 ? $" · {ports} ports in your combo" : " · no ports in your combo"));
                 }
                 case "charms":
                 {
@@ -604,6 +620,20 @@ public sealed class ToolsWindow : Window
     }
 
     internal CharmsView? CharmsForTest => _charms;
+
+    private UIElement TravelPage()
+    {
+        if (_travel is null)
+        {
+            _travel = new TravelView();
+            _travel.Init(_travelData.Value, _travelMem ??= _c.Travel ?? new TravelGuide.Memory(), _c.Zone, _c.Classes, _c.Level);
+        }
+        else _travel.Build();
+        return Framed("Travel", "Zone to zone, with the ports your classes cast and the translocators at the docks. Steps tick themselves off as you zone.", _travel);
+    }
+
+    /// <summary>Selftest: the travel page once built.</summary>
+    internal TravelView? TravelForTest => _travel;
 
     private UIElement ResistsPage()
     {

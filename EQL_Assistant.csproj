@@ -89,6 +89,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <EmbeddedResource Include="data\stations.json" />
+    <!-- The travel guide's zone graph and port landings (the client's map files + spells_us.txt, tools/data-sweeps/build-travel.py). -->
+    <EmbeddedResource Include="data\travel.json" />
     <!-- The wiki's 40×40 item icons (eqlwiki/p99 art shipped by Companion),
          keyed item-<iconId>.png — WPF resources, looked up via pack URI. -->
     <Resource Include="data\item-icons\*.png" />

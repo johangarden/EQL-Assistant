@@ -4794,13 +4794,104 @@ public partial class App : Application
     });
 
     /// <summary>The Tools window (29 Sep): every page builds, the home says something per tool.</summary>
+    /// <summary>The travel guide: the graph read off the game's maps, the ports, the routes, the page that follows you.</summary>
+    private static void TravelChecks(Action<string, bool> Check, Views.ToolsWindow tw)
+    {
+        var g = new TravelGuide();
+        Check("travel: the graph has every classic and Kunark zone, and the log's instance names fold onto them (" + g.Zones.Count + " zones, " + g.Links.Count + " links, " + g.Ports.Count + " ports)",
+            g.Zones.Count >= 100 && g.Links.Count >= 240 && g.Ports.Count >= 20
+            && g.ZoneOf("The Ruins of Old Guk 3 (Fused)")?.Id == "gukbottom" && g.ZoneOf("Veeshan's Peak - Solo")?.Id == "veeshan"
+            && g.ZoneOf("The Ruins of Sebilis - Solo 2 (Adaptive)")?.Id == "sebilis" && g.ZoneOf("Tomar's Terrorfields")?.Id == "firiona" && g.ZoneOf("an area where Bind Affinity is allowed") is null);
+        Check("travel: the search finds a zone by its name, a word of it, or what players call it",
+            g.Search("guk").Take(2).Select(z => z.Id).OrderBy(x => x).SequenceEqual(new[] { "gukbottom", "guktop" })
+            && g.Search("KC").FirstOrDefault()?.Id == "karnor" && g.Search("sol b").FirstOrDefault()?.Id == "soldungb"
+            && g.Search("lower guk").FirstOrDefault()?.Id == "gukbottom" && g.Search("firiona").FirstOrDefault()?.Id == "firiona" && g.Search("zzz").Count == 0);
+
+        TravelGuide.Zone Z(string id) => g.ById(id)!;
+        var walk = g.Plan(Z("innothule"), Z("gukbottom"), new TravelGuide.Options());
+        Check("travel: Innothule Swamp to Lower Guk is two zone lines, each with its /way (" + (walk.Count > 0 ? string.Join(" > ", walk[0].Steps.Select(s => s.To.Id + " " + s.Way)) : "none") + ")",
+            walk.Count == 1 && walk[0].Steps.Select(s => s.To.Id).SequenceEqual(new[] { "guktop", "gukbottom" })
+            && walk[0].Steps.All(s => s.Kind == "walk" && s.Way is { } w && w.StartsWith("/way ", StringComparison.Ordinal)) && walk[0].Seconds is > 30 and < 1200);
+
+        var dru = new TravelGuide.Options { Classes = new[] { "DRU", "BRD", "WIZ" }, Level = 50 };
+        var ported = g.Plan(Z("lakeofillomen"), Z("gukbottom"), dru);
+        var noPorts = ported.FirstOrDefault(r => r.Ports == 0);
+        Check("travel: a druid ports to The Feerrott first; the walk from Kunark is listed too, by translocator (" + (ported.Count > 0 ? ported[0].Title + " " + TravelGuide.TimeText(ported[0].Seconds) : "none") + " / " + (noPorts is null ? "none" : noPorts.Hops + " hops, " + noPorts.Docks + " docks") + ")",
+            ported.Count >= 2 && ported[0].Steps[0].Kind == "port" && ported[0].Steps[0].To.Id == "feerrott" && ported[0].Steps[0].How.Contains("Ring of Feerrott · DRU 22", StringComparison.Ordinal)
+            && ported[0].Steps.Skip(1).Select(s => s.To.Id).SequenceEqual(new[] { "innothule", "guktop", "gukbottom" })
+            && noPorts is not null && noPorts.Docks >= 1 && noPorts.Seconds > ported[0].Seconds && noPorts.Title == "No ports"
+            && ported.Select(r => r.Seconds).SequenceEqual(ported.Select(r => r.Seconds).OrderBy(x => x)));
+        Check("travel: a port above your level is not yours, and with no port class there is only the walk",
+            g.PortsFor(new[] { "DRU" }, 16).All(p => p.Level <= 16) && g.PortsFor(new[] { "DRU" }, 16).Count is > 0 and < 6
+            && g.Plan(Z("lakeofillomen"), Z("gukbottom"), new TravelGuide.Options { Classes = new[] { "SHD", "SHM", "ENC" }, Level = 50 }).All(r => r.Ports == 0));
+        Check("travel: without translocators and ports there is no way off Kunark — and with them Freeport reaches Karnor's Castle over Timorous Deep",
+            g.Plan(Z("lakeofillomen"), Z("gukbottom"), new TravelGuide.Options { UseDocks = false }).Count == 0
+            && g.Plan(Z("freporte"), Z("karnor"), new TravelGuide.Options()) is [{ } kc] && kc.Steps.Any(s => s.To.Id == "timorous") && kc.Steps.Count(s => s.Kind == "dock") >= 2
+            && kc.Steps[^1].To.Id == "karnor");
+        var out1 = g.Plan(Z("skyfire"), Z("freporte"), new TravelGuide.Options());
+        var fire = g.Plan(Z("timorous"), Z("halas"), new TravelGuide.Options());
+        Check("travel: a raid zone is never a shortcut, a firepot is one way out of Timorous Deep",
+            out1.Count == 1 && out1[0].Steps.All(s => s.To.Id != "veeshan")
+            && fire.Count == 1 && fire[0].Steps is [{ Kind: "portal", To.Id: "halas" }] && fire[0].Steps[0].How.Contains("firepot", StringComparison.Ordinal)
+            && g.Plan(Z("halas"), Z("timorous"), new TravelGuide.Options())[0].Hops > 3);
+        var quick = g.Plan(Z("qeynos"), Z("soldungb"), new TravelGuide.Options())[0];
+        var few = g.Plan(Z("qeynos"), Z("soldungb"), new TravelGuide.Options { Quickest = false })[0];
+        var gate = g.Plan(Z("lakeofillomen"), Z("freportw"), new TravelGuide.Options { GateZone = "freporte" });
+        Check("travel: fewest zones never takes more crossings than quickest, and Gate is a jump to your bind zone (" + quick.Hops + "/" + few.Hops + ")",
+            few.Hops <= quick.Hops && quick.Seconds <= few.Seconds + 0.5
+            && gate[0].Steps[0] is { Kind: "gate", To.Id: "freporte" } && gate[0].Steps.Count == 2 && gate[0].Title == "Gate to East Freeport");
+        Check("travel: times read as minutes, short ones as seconds",
+            TravelGuide.TimeText(480) == "≈ 8 min" && TravelGuide.TimeText(38) == "≈ 40 s" && TravelGuide.TimeText(70) == "≈ 1 min");
+
+        var mem = new TravelGuide.Memory();
+        bool b1 = mem.ProcessLine("[Mon Dec 14 22:19:51 2026] Bind Point: East Freeport", "Paineel");
+        bool b2 = mem.ProcessLine("[Mon Dec 14 22:19:52 2026] Bind Point: East Freeport", "Paineel");
+        bool b3 = mem.ProcessLine("[Mon Dec 14 22:25:00 2026] You feel yourself bind to the area.", "Paineel");
+        mem.Visit("karnor"); mem.Visit("gukbottom"); mem.Visit("karnor");
+        Check("travel: the log names your bind point, and the last destinations are remembered once each, newest first",
+            b1 && !b2 && b3 && mem.BindZone == "Paineel" && mem.Recent.SequenceEqual(new[] { "karnor", "gukbottom" }));
+
+        // The page: it follows the log — a step done, then the destination.
+        tw.ShowPage("travel");
+        var tv = tw.TravelForTest!;
+        string at = "Innothule Swamp";
+        tv.DemoForTest(() => at, "DRU/BRD/WIZ", 50);
+        string empty = tv.MessageForTest;
+        tv.GoForTest("lower guk");
+        int steps0 = tv.RouteForTest?.Steps.Count ?? -1;
+        at = "The City of Guk"; tv.FollowForTest();
+        int walked1 = tv.WalkedForTest, steps1 = tv.RouteForTest?.Steps.Count ?? -1;
+        at = "The Ruins of Old Guk 1 (Awakened)"; tv.FollowForTest();
+        string there = tv.MessageForTest; int walked2 = tv.WalkedForTest;
+        at = "East Commonlands"; tv.FollowForTest();
+        Check("travel: the page asks where to, then ticks the steps off as you zone and says when you are there; off the route it starts over (" + steps0 + "/" + walked1 + "/" + steps1 + "/" + there + "/" + tv.WalkedForTest + ")",
+            empty == "Where to?" && steps0 == 2 && walked1 == 1 && steps1 == 1 && there == "You are there" && walked2 == 2
+            && tv.WalkedForTest == 0 && tv.RouteForTest is { } back && back.Steps[^1].To.Id == "gukbottom" && tv.OtherWaysForTest.Count >= 2);
+        // The search box: typing opens the list under it, Enter takes the first, an emptied box clears the route.
+        at = "East Freeport"; tv.FollowForTest();
+        var typed = tv.TypeToForTest("karn");
+        tv.EnterToForTest();
+        var picked = tv.RouteForTest;
+        var cleared = tv.TypeToForTest("");
+        Check("travel: typing in TO opens the matches, Enter plans the first, emptying the box clears it (" + typed.Open + " " + string.Join(",", typed.Names) + ")",
+            typed.Open && typed.Names.Count >= 1 && typed.Names[0] == "Karnor's Castle" && picked is not null && picked.Steps[^1].To.Id == "karnor"
+            && !cleared.Open && tv.RouteForTest is null && tv.MessageForTest == "Where to?");
+        tv.GoForTest("lower guk");
+        at = "The Permafrost Caverns - Solo"; tv.FollowForTest();
+        Check("travel: in a raid instance the page asks for a start instead of guessing", tv.MessageForTest == "Where from?" && tv.RouteForTest is null);
+        tw.ShowPage("home");
+    }
+
     private static void ToolsChecks(Action<string, bool> Check)
     {
         var tw = ToolsDemo(out var shown);
         tw.Left = -9000; tw.Top = -9000; tw.ShowActivated = false; tw.ShowInTaskbar = false;
         tw.Show();
-        Check("tools: home opens first, with a live line for each of the eleven tools",
-            tw.PageShown == "home" && tw.HomeLines.Count == 11 && tw.HomeLines.All(l => l.Length > 0)
+        TravelChecks(Check, tw);
+        tw.ShowPage("home");
+        Check("tools: home opens first, with a live line for each of the twelve tools (" + tw.HomeLines.Count + ")",
+            tw.PageShown == "home" && tw.HomeLines.Count == 12 && tw.HomeLines.All(l => l.Length > 0)
+            && tw.HomeLines[10] == "Your zone is not read yet · no ports in your combo"
             && tw.HomeLines[0].StartsWith("Best per mana at 41–50", StringComparison.Ordinal)
             && tw.HomeLines[3].StartsWith("Wrist is the fullest: 5 items, 3 your combo can wear", StringComparison.Ordinal)
             && tw.HomeLines[4].StartsWith("2 moves would socket 3 of 4 needs", StringComparison.Ordinal)
@@ -4810,7 +4901,7 @@ public partial class App : Application
             && tw.HomeLines[8] == "3 charms on 2 mobs · last: a wan ghoul knight (Beguile)"
             && tw.HomeLines[9].Contains("sphinx", StringComparison.Ordinal)
             // Statistics sits last on the rail and the home grid (4 Oct).
-            && tw.HomeLines[10].StartsWith("30 kills · 93 casts", StringComparison.Ordinal) && tw.HomeLines[10].Contains("most killed: a zol ghoul knight", StringComparison.Ordinal)
+            && tw.HomeLines[11].StartsWith("30 kills · 93 casts", StringComparison.Ordinal) && tw.HomeLines[11].Contains("most killed: a zol ghoul knight", StringComparison.Ordinal)
             && Views.ToolsWindow.Pages[^1].Id == "stats" && tw.HasPinForTest);
         // Focus effects and Charmed pets (3 Oct): the Character window's audit board hosted on its own, the charm ledger as a page.
         tw.ShowPage("charms");
@@ -7842,6 +7933,23 @@ public partial class App : Application
             else if (sub.Equals("reinc:pick", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.PickSlotForTest(5, 1, "MAG"); tw.ReincForTest?.OpenPickerForTest(2, 1); } // a slot of row 6 pinned, the class strip open under row 3
             else if (sub.Equals("reinc:walkwide", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.SetWalkForTest("wide"); } // the rows walked wide
             else if (sub.Equals("reinc:now", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.ShowRightForTest("now"); } // the right card's other face
+            else if (sub.StartsWith("travel", StringComparison.OrdinalIgnoreCase))
+            {
+                // "tools:travel" a DRU/BRD/WIZ one step into Lake of Ill Omen → Lower Guk · ":walk" the same with ports off ·
+                // ":kunark" a shadow knight from East Freeport to Karnor's Castle · ":empty" before a destination is typed.
+                tw.ShowPage("travel");
+                var tv = tw.TravelForTest!;
+                if (sub.EndsWith(":kunark", StringComparison.OrdinalIgnoreCase)) { tv.DemoForTest(() => "East Freeport", "SHD/SHM/ENC", 55, "Paineel"); tv.GoForTest("Karnor's Castle"); }
+                else if (sub.EndsWith(":empty", StringComparison.OrdinalIgnoreCase)) tv.DemoForTest(() => "Lake of Ill Omen", "DRU/BRD/WIZ", 50, "Paineel");
+                else if (sub.EndsWith(":walk", StringComparison.OrdinalIgnoreCase)) { tv.DemoForTest(() => "Lake of Ill Omen", "DRU/BRD/WIZ", 50, "", ports: false); tv.GoForTest("Lower Guk"); }
+                else
+                {
+                    string at = "Lake of Ill Omen";
+                    tv.DemoForTest(() => at, "DRU/BRD/WIZ", 50);
+                    tv.GoForTest("Lower Guk");
+                    at = "The Feerrott"; tv.FollowForTest();
+                }
+            }
             else if (sub.Length > 0) tw.ShowPage(sub);
             if (Environment.GetEnvironmentVariable("EQL_FOCUS_OPEN") is { Length: > 0 }) tw.FocusForTest?.OpenWantsForTest(); // the marks unfolded
             if (Environment.GetEnvironmentVariable("EQL_BIS_OPEN") is { Length: > 0 } bisOpen) tw.BisForTest?.OpenForTest(bisOpen); // a BiS slot unfolded ("WRIST2")
