@@ -243,6 +243,19 @@ public sealed class OverlayConfig
     public string ResistNoticeSpeak { get; set; } = "";
     public string ResistNoticeSound { get; set; } = @"C:\Windows\Media\Windows Ding.wav";
 
+    // ---- damage shield warning (30 Dec): a mob whose shield hits you for this much or more per
+    // hit gets a badge in the Conditions panel; the notice is spoken or played once per mob.
+
+    public bool ShieldWarnEnabled { get; set; } = true;
+    public int ShieldWarnDamage { get; set; } = 20;
+    /// <summary>Count the hits your pets take as well.</summary>
+    public bool ShieldWarnPets { get; set; }
+    public bool ShieldNoticeEnabled { get; set; } = true;
+    /// <summary>"sound" | "speak".</summary>
+    public string ShieldNoticeMode { get; set; } = "speak";
+    public string ShieldNoticeSpeak { get; set; } = "";
+    public string ShieldNoticeSound { get; set; } = @"C:\Windows\Media\Windows Exclamation.wav";
+
     // ---- spawn-timer notices, GLOBAL (one setting for every watched mob;
     // "{mob}" in a phrase becomes the mob's name — see RespawnNotice).
 

@@ -1043,6 +1043,41 @@
                             <CheckBox x:Name="ConditionsVisibleCheck" Content="Show the panel" Margin="0,12,0,0"/>
 
                             <Border Style="{StaticResource PageSep}"/>
+                            <TextBlock Text="Damage shield warning" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="A mob whose damage shield hurts you every time you hit it gets a badge: the number is what the shield does per hit, with the mob's name and who takes it under it. It stays while the shield keeps hitting and goes when the mob dies, or after 10 quiet seconds."/>
+
+                            <CheckBox x:Name="ShieldOnCheck" Content="Warn when a mob's damage shield hits me"
+                                      FontWeight="SemiBold" Margin="0,8,0,0"
+                                      Checked="MomentNotice_Changed" Unchecked="MomentNotice_Changed"/>
+                            <StackPanel x:Name="ShieldBlock" Margin="24,6,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="for" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Content="−" Width="30" Click="ShieldLess_Click"
+                                            ToolTip="5 less"/>
+                                    <TextBox x:Name="ShieldDamageBox" Width="52" Margin="4,0" TextAlignment="Center"
+                                             ToolTip="A shield hit of this much or more opens the badge"/>
+                                    <Button Content="+" Width="30" Click="ShieldMore_Click"
+                                            ToolTip="5 more"/>
+                                    <TextBlock Text="damage or more per hit" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="ShieldPetsCheck" Content="Also warn for my pets' hits" Margin="0,10,0,0"/>
+                                <CheckBox x:Name="ShieldNoticeCheck" Content="Add a notice, once per mob" Margin="0,8,0,0"
+                                          Checked="MomentNotice_Changed" Unchecked="MomentNotice_Changed"/>
+                                <StackPanel x:Name="ShieldRow" Orientation="Horizontal" Margin="24,6,0,0">
+                                    <ComboBox x:Name="ShieldModeBox" Width="90" SelectedValuePath="Tag"
+                                              SelectionChanged="MomentNotice_Changed">
+                                        <ComboBoxItem Content="Sound" Tag="sound"/>
+                                        <ComboBoxItem Content="Phrase" Tag="speak"/>
+                                    </ComboBox>
+                                    <ComboBox x:Name="ShieldSoundBox" Width="200" MinHeight="30" Margin="8,0,0,0"/>
+                                    <TextBox x:Name="ShieldSpeakBox" Width="200" Margin="8,0,0,0"
+                                             ToolTip="Spoken via text-to-speech — empty speaks 'Damage shield'"/>
+                                    <Button Content="Test" Width="50" Margin="8,0,0,0" Click="ShieldTest_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Border Style="{StaticResource PageSep}"/>
                             <TextBlock Text="Interrupt &amp; resist notices" Style="{StaticResource SectionTitle}"/>
                             <TextBlock Style="{StaticResource Hint}"
                                        Text="The badge flashes regardless — these add a notice. Sound is the default: a short ding cuts through without adding voice clutter; switch to Phrase to hear 'Interrupted!' / 'Resisted!' spoken instead."/>

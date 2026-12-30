@@ -18,9 +18,24 @@ namespace EQLOverlay.Views;
 /// </summary>
 public partial class ConditionsWindow : Window
 {
-    private sealed record BadgeVm(string Kind, string Elapsed, Brush Stroke, Geometry Glyph);
+    private sealed record BadgeVm(string Kind, string Elapsed, Brush Stroke, Geometry Glyph,
+        string Number = "", double GlyphOpacity = 1, string Who = "",
+        Visibility WhoVisibility = Visibility.Collapsed, double Width = 96);
 
     private readonly ConditionWatcher _watcher;
+    private readonly DamageShieldWatch? _shields;
+
+    // A mob's damage shield: the number over a faded shield, tinted by what burns you.
+    private static readonly Geometry ShieldGlyph = Geometry.Parse(
+        "M12 1.5 L20.5 4.8 L20.5 11 C20.5 17 17 20.7 12 22.500 C7 20.7 3.5 17 3.5 11 L3.5 4.8 Z");
+    private static readonly Brush FlamesInk = Freeze("#FF8A4C"), ThornsInk = Freeze("#6FCF7A"), FrostInk = Freeze("#6FB7FF");
+
+    private static Brush ShieldInk(string kind) => kind switch
+    {
+        "thorns" => ThornsInk,
+        "frost" => FrostInk,
+        _ => FlamesInk,
+    };
     private readonly PanelPlacement _placement;
     private readonly DispatcherTimer _tick;
     private nint _hwnd;
@@ -64,10 +79,17 @@ public partial class ConditionsWindow : Window
             "L8.6 16.8 L7.2 15.4 L10.6 12 L7.2 8.6 Z")),
     };
 
-    public ConditionsWindow(ConditionWatcher watcher, ConfigService configService, double opacity)
+    public ConditionsWindow(ConditionWatcher watcher, ConfigService configService, double opacity,
+        DamageShieldWatch? shields = null)
     {
         InitializeComponent();
         _watcher = watcher;
+        _shields = shields;
+        if (_shields is not null)
+        {
+            _shields.Changed += OnShieldsChanged;
+            Closed += (_, _) => _shields.Changed -= OnShieldsChanged;
+        }
         Title = "EQL Assistant — Conditions";
         Opacity = Math.Clamp(opacity <= 0 ? 1.0 : opacity, 0.1, 1.0);
         // Default near screen centre — a stun badge must land where you look.
@@ -101,6 +123,15 @@ public partial class ConditionsWindow : Window
         else Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Send);
     }
 
+    private void OnShieldsChanged()
+    {
+        if (Dispatcher.CheckAccess()) Refresh();
+        else Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Send);
+    }
+
+    /// <summary>Repaint now (the render pages).</summary>
+    public void RefreshNow() => Refresh();
+
     public void SetHidden(bool hidden)
     {
         _hidden = hidden;
@@ -121,7 +152,7 @@ public partial class ConditionsWindow : Window
     private void Refresh()
     {
         var active = _watcher.Active(DateTime.Now);
-        BadgesControl.ItemsSource = active
+        var badges = active
             .Where(v => Badges.ContainsKey(v.Kind))
             // Moment badges (interrupt/resist) name the SPELL where a state
             // badge counts its seconds.
@@ -129,11 +160,18 @@ public partial class ConditionsWindow : Window
                 v.Detail.Length > 0 ? v.Detail : $"+{v.ElapsedSeconds:0}s",
                 Badges[v.Kind].Stroke, Badges[v.Kind].Glyph))
             .ToList();
+        // Damage shields after the conditions, the hardest first: the number, the mob, who takes it.
+        if (_shields is not null)
+            foreach (var s in _shields.Active(DateTime.Now))
+                badges.Add(new BadgeVm("DMG SHIELD", s.Mob, ShieldInk(s.Kind), ShieldGlyph,
+                    s.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), 0.22,
+                    s.Who, Visibility.Visible, 122));
+        BadgesControl.ItemsSource = badges;
 
-        Placeholder.Visibility = !_locked && active.Count == 0
+        Placeholder.Visibility = !_locked && badges.Count == 0
             ? Visibility.Visible : Visibility.Collapsed;
 
-        bool show = !_hidden && (active.Count > 0 || !_locked);
+        bool show = !_hidden && (badges.Count > 0 || !_locked);
         if (show && Visibility != Visibility.Visible) Show();
         else if (!show && Visibility == Visibility.Visible) Hide();
     }

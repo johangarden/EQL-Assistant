@@ -2213,6 +2213,44 @@ public partial class App : Application
                 cw.Active(new DateTime(2026, 8, 10, 23, 1, 51)) is
                     [{ Kind: ConditionWatcher.Resisted, Detail: "Ignite" }]
                 && cw.Active(new DateTime(2026, 8, 10, 23, 1, 55)).Count == 0);
+            // Damage shield warning (30 Dec): a mob's shield on you — and, when asked, on your pets.
+            {
+                var ds = new DamageShieldWatch { Threshold = 20, IsPet = n => n == "Thorrak`s warder" };
+                var said = new List<string>();
+                ds.Warned += v => said.Add($"{v.Mob} {v.Damage} {v.Who}");
+                DateTime DT(int s) => new DateTime(2026, 8, 10, 23, 0, 0).AddSeconds(s);
+                ds.ProcessLine($"[{AT(200)}] YOU are pierced by a Teir`Dal ranger's thorns for 10 points of non-melee damage!");
+                ds.ProcessLine($"[{AT(200)}] a lava guardian is burned by YOUR flames for 60 points of non-melee damage.");
+                ds.ProcessLine($"[{AT(200)}] Thorrak`s warder is burned by a kobold's flames for 30 points of non-melee damage.");
+                ds.ProcessLine($"[{AT(200)}] a lava guardian is burned by Thorrak`s warder's flames for 44 points of non-melee damage.");
+                Check("damage shield: a hit under the trigger value, your own shield on a mob, a pet's hit while pets are off and a pet's shield open nothing",
+                    ds.Active(DT(200)).Count == 0 && said.Count == 0);
+                ds.ProcessLine($"[{AT(201)}] YOU are burned by a lava guardian's flames for 36 points of non-melee damage!");
+                ds.ProcessLine($"[{AT(202)}] YOU are burned by a lava guardian's flames for 50 points of non-melee damage!");
+                ds.ProcessLine($"[{AT(203)}] YOU are burned by a lava guardian's flames for 41 points of non-melee damage!");
+                Check("damage shield: a mob's shield at the trigger value or more is a badge with its biggest hit — and ONE notice, not one per swing",
+                    ds.Active(DT(203)) is [{ Mob: "a lava guardian", Damage: 50, Kind: "flames", Who: "you" }]
+                    && said is ["a lava guardian 36 you"]);
+                ds.Pets = true;
+                ds.ProcessLine($"[{AT(204)}] Thorrak`s warder is burned by a lava guardian's flames for 50 points of non-melee damage.");
+                ds.ProcessLine($"[{AT(204)}] Thorrak`s warder is pierced by Lord of Ire's thorns for 24 points of non-melee damage.");
+                ds.ProcessLine($"[{AT(204)}] Kibarn is pierced by Lord of Ire's thorns for 99 points of non-melee damage.");
+                Check("damage shield: with pets on the badge says who — you + pet on one mob, pet on another, the hardest shield first; someone else's pet counts for nothing",
+                    ds.Active(DT(205)) is [{ Mob: "a lava guardian", Who: "you + pet" }, { Mob: "Lord of Ire", Damage: 24, Kind: "thorns", Who: "pet" }]
+                    && said.Count == 2 && said[1] == "Lord of Ire 24 pet");
+                ds.ProcessLine($"[{AT(206)}] You have slain a lava guardian!");
+                Check("damage shield: the mob's death takes its badge, 10 quiet seconds take the other",
+                    ds.Active(DT(206)) is [{ Mob: "Lord of Ire" }] && ds.Active(DT(215)).Count == 0);
+                ds.ProcessLine($"[{AT(220)}] YOU are pierced by Lord of Ire's thorns for 24 points of non-melee damage!");
+                ds.ProcessLine($"[{AT(290)}] YOU are pierced by Lord of Ire's thorns for 24 points of non-melee damage!");
+                Check("damage shield: the same mob back within a minute shows its badge without a second notice, a minute later it speaks again; zoning clears",
+                    said.Count == 3 && ds.Active(DT(290)).Count == 1);
+                ds.ProcessLine($"[{AT(291)}] You have entered Nagafen's Lair.");
+                ds.Enabled = false;
+                ds.ProcessLine($"[{AT(292)}] YOU are burned by a lava guardian's flames for 50 points of non-melee damage!");
+                Check("damage shield: switched off it reads nothing", ds.Active(DT(292)).Count == 0 && said.Count == 3);
+            }
+
             var dur = new SpellDurations(new ConfigService(), lib2, durPath);
             Check("durations: rank suffix pools",
                 SpellDurations.BaseKey("Mesmerization VII") == "mesmerization"
@@ -8075,6 +8113,25 @@ public partial class App : Application
             win.SetLocked(true);
             win.Show();
             win.Refresh();
+            mgr = win;
+        }
+        else if (page.Equals("conditions", StringComparison.OrdinalIgnoreCase)
+                 || page.Equals("conditions:ds", StringComparison.OrdinalIgnoreCase))
+        {
+            // The condition badges: every badge with three damage shields beside them / the shields alone
+            // (flames on you and the pet, thorns on you, frost on the pet).
+            var watcher = new ConditionWatcher(new SpellLibrary(new ConfigService()));
+            if (page.Equals("conditions", StringComparison.OrdinalIgnoreCase)) watcher.AddDemo();
+            var shields = new DamageShieldWatch();
+            shields.AddDemo(DateTime.Now);
+            var win = new Views.ConditionsWindow(watcher, new ConfigService(), 1.0, shields)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+            };
+            win.SetLocked(true);
+            win.Show();
+            win.RefreshNow();
             mgr = win;
         }
         else if (page.Equals("charm", StringComparison.OrdinalIgnoreCase)
