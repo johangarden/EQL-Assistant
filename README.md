@@ -315,6 +315,16 @@ cap covers a missed wear-off. Toggle under tray → Panels → **Condition
 badges**; place it by unlocking (Ctrl+Alt+L) and dragging — Ctrl+Alt+T shows
 demo badges.
 
+**Damage shield warning.** A mob whose damage shield hurts you every time you
+hit it gets a badge in the same panel: the big number is what the shield does
+per hit (the biggest hit seen), with the mob's name and who takes it — you,
+pet, or you + pet — under it. Orange for flames, green for thorns, blue for
+frost. Set the trigger value under Manager → **Condition badges** ("for 20
+damage or more per hit"), tick "Also warn for my pets' hits" to count your
+pets, and pick a sound or phrase for the notice — once per mob, never per
+swing. The badge goes when the mob dies, when you zone or die, or after 10
+seconds without its shield hitting.
+
 **The overrun state (everywhere bars have a fade line):** when a bar's
 learned/estimated timer runs out *before* the real fade message arrives, it
 doesn't vanish — it **grays out and counts up** (auto-learn bars say

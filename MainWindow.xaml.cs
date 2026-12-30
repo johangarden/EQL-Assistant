@@ -59,6 +59,7 @@ public partial class MainWindow : Window
     private SessionStatsWindow? _sessionWin;
     private RemindersWindow? _remindersWin;
     private ConditionWatcher _conditions = null!;
+    private readonly DamageShieldWatch _shields = new();
     private readonly SessionStats _session = new();
     private readonly CombatParser _combat = new();
     private RaidKills _raids = null!;
@@ -186,6 +187,9 @@ public partial class MainWindow : Window
         _yield = new SpellYield(_configService); // what your spells really do per cast — the Efficiency tab
         _conditions = new ConditionWatcher(_spellLib);
         _conditions.Moment += (kind, _) => OnConditionMoment(kind);
+        _shields.IsPet = name => _combat.IsPet(name);
+        _shields.Warned += OnShieldWarned;
+        ApplyShieldSettings();
         // Crowd control on mobs (14 Sep): charm card + mez panel. Live-only —
         // fed from the live line feed and the parser's damage lines, never
         // on catch-up or reparse.
@@ -1519,7 +1523,7 @@ public partial class MainWindow : Window
     {
         if (_conditionsWin is not null) { try { _conditionsWin.Close(); } catch { /* ignore */ } _conditionsWin = null; }
         if (!_config.Overlay.ConditionsVisible) return;
-        _conditionsWin = new ConditionsWindow(_conditions, _configService, _config.Overlay.Opacity);
+        _conditionsWin = new ConditionsWindow(_conditions, _configService, _config.Overlay.Opacity, _shields);
         _conditionsWin.Show();
         _conditionsWin.SetLocked(_vm.Locked);
         _conditionsWin.SetHidden(_hidden);
@@ -1698,6 +1702,7 @@ public partial class MainWindow : Window
         _spellLib.MarkSeenFromLine(line);
         _durations.ProcessLine(line);
         _conditions.ProcessLine(line); // live CC state — not fed on catch-up
+        _shields.ProcessLine(line);    // ibid. — a mob's damage shield on you / your pet
         _respawnLearner.ProcessLine(line); // live-only too: stale lines would mint stale sightings
         _skyHelper.ProcessLine(line);      // ibid. — quest-dropper sightings
         _cc.ProcessLine(line);             // ibid. — charm and mez you hold
@@ -2324,6 +2329,7 @@ public partial class MainWindow : Window
 
         RebuildFlashWindow();
         RebuildSctLanes();
+        ApplyShieldSettings();
         RebuildConditionsWindow(); // its page owns visibility now
         RebuildSkyHelperWindow();  // ditto — the Sky helper page arrived
         RebuildFactionHelperWindow();
@@ -2619,6 +2625,27 @@ public partial class MainWindow : Window
     /// <summary>"Switch to {stance}" → "Switch to mage hunter"; an empty template speaks the default.</summary>
     public static string StancePhrase(string template, string target) =>
         (string.IsNullOrWhiteSpace(template) ? "Switch to {stance}" : template).Replace("{stance}", target, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The Manager's damage shield block → the watcher (start-up and every save).</summary>
+    private void ApplyShieldSettings()
+    {
+        var o = _config.Overlay;
+        _shields.Enabled = o.ShieldWarnEnabled;
+        _shields.Threshold = o.ShieldWarnDamage > 0 ? o.ShieldWarnDamage : DamageShieldWatch.DefaultDamage;
+        _shields.Pets = o.ShieldWarnPets;
+        if (!o.ShieldWarnEnabled) _shields.Clear();
+    }
+
+    /// <summary>A shielded mob's badge just opened: the one notice for that mob.</summary>
+    private void OnShieldWarned(DamageShieldWatch.View shield)
+    {
+        var o = _config.Overlay;
+        if (!o.ShieldNoticeEnabled) return;
+        if (o.ShieldNoticeMode == "speak")
+            _alerts.Fire(string.IsNullOrWhiteSpace(o.ShieldNoticeSpeak) ? "Damage shield" : o.ShieldNoticeSpeak, null);
+        else if (!string.IsNullOrWhiteSpace(o.ShieldNoticeSound))
+            _alerts.Fire(null, o.ShieldNoticeSound);
+    }
 
     private void OnConditionMoment(string kind)
     {

@@ -928,6 +928,7 @@ public partial class TriggerManagerWindow : Window
         RespawnSpawnSoundBox.ItemsSource = LoadSoundPresets();
         InterruptSoundBox.ItemsSource = LoadSoundPresets();
         ResistSoundBox.ItemsSource = LoadSoundPresets();
+        ShieldSoundBox.ItemsSource = LoadSoundPresets();
         StanceSoundBox.ItemsSource = LoadSoundPresets();
     }
 
@@ -1433,6 +1434,15 @@ public partial class TriggerManagerWindow : Window
         ResistSpeakBox.Text = string.IsNullOrWhiteSpace(_config.Overlay.ResistNoticeSpeak)
             ? "Resisted!" : _config.Overlay.ResistNoticeSpeak;
         SyncSoundCombo(ResistSoundBox, _config.Overlay.ResistNoticeSound);
+        ShieldOnCheck.IsChecked = _config.Overlay.ShieldWarnEnabled;
+        ShieldDamageBox.Text = (_config.Overlay.ShieldWarnDamage > 0
+            ? _config.Overlay.ShieldWarnDamage : DamageShieldWatch.DefaultDamage).ToString(CultureInfo.InvariantCulture);
+        ShieldPetsCheck.IsChecked = _config.Overlay.ShieldWarnPets;
+        ShieldNoticeCheck.IsChecked = _config.Overlay.ShieldNoticeEnabled;
+        ShieldModeBox.SelectedValue = _config.Overlay.ShieldNoticeMode;
+        ShieldSpeakBox.Text = string.IsNullOrWhiteSpace(_config.Overlay.ShieldNoticeSpeak)
+            ? "Damage shield" : _config.Overlay.ShieldNoticeSpeak;
+        SyncSoundCombo(ShieldSoundBox, _config.Overlay.ShieldNoticeSound);
         _soundUxLoading = false;
         UpdateMomentNoticeUx();
 
@@ -1616,6 +1626,14 @@ public partial class TriggerManagerWindow : Window
         bool rSound = ResistModeBox.SelectedValue as string != "speak";
         ResistSoundBox.Visibility = rSound ? Visibility.Visible : Visibility.Collapsed;
         ResistSpeakBox.Visibility = rSound ? Visibility.Collapsed : Visibility.Visible;
+        if (ShieldBlock is not null && ShieldRow is not null && ShieldSoundBox is not null && ShieldSpeakBox is not null)
+        {
+            ShieldBlock.IsEnabled = ShieldOnCheck.IsChecked == true;
+            ShieldRow.IsEnabled = ShieldNoticeCheck.IsChecked == true;
+            bool dSound = ShieldModeBox.SelectedValue as string != "speak";
+            ShieldSoundBox.Visibility = dSound ? Visibility.Visible : Visibility.Collapsed;
+            ShieldSpeakBox.Visibility = dSound ? Visibility.Collapsed : Visibility.Visible;
+        }
         if (StanceRow is null) return;
         StanceRow.IsEnabled = StanceOnCheck.IsChecked == true;
         bool sSound = StanceModeBox.SelectedValue as string != "speak";
@@ -1683,6 +1701,20 @@ public partial class TriggerManagerWindow : Window
         else if (StanceSoundBox.SelectedItem is SoundPreset p && p.Path.Length > 0)
             _alerts.Fire(null, p.Path);
     }
+
+    /// <summary>The damage shield trigger value as typed: a whole number 1 … 9,999, else the default.</summary>
+    private int ShieldDamage() =>
+        int.TryParse(ShieldDamageBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) && v > 0
+            ? Math.Min(v, 9999) : DamageShieldWatch.DefaultDamage;
+
+    private void ShieldLess_Click(object sender, RoutedEventArgs e) =>
+        ShieldDamageBox.Text = Math.Max(1, ShieldDamage() - 5).ToString(CultureInfo.InvariantCulture);
+
+    private void ShieldMore_Click(object sender, RoutedEventArgs e) =>
+        ShieldDamageBox.Text = Math.Min(9999, ShieldDamage() + 5).ToString(CultureInfo.InvariantCulture);
+
+    private void ShieldTest_Click(object sender, RoutedEventArgs e) =>
+        TestMomentNotice(ShieldModeBox, ShieldSpeakBox, ShieldSoundBox, "Damage shield");
 
     private void InterruptTest_Click(object sender, RoutedEventArgs e) =>
         TestMomentNotice(InterruptModeBox, InterruptSpeakBox, InterruptSoundBox, "Interrupted!");
@@ -1986,6 +2018,14 @@ public partial class TriggerManagerWindow : Window
                 InterruptNoticeSpeak = InterruptSpeakBox.Text.Trim(),
                 InterruptNoticeSound = (InterruptSoundBox.SelectedItem as SoundPreset)?.Path
                     ?? _config.Overlay.InterruptNoticeSound,
+                ShieldWarnEnabled = ShieldOnCheck.IsChecked == true,
+                ShieldWarnDamage = ShieldDamage(),
+                ShieldWarnPets = ShieldPetsCheck.IsChecked == true,
+                ShieldNoticeEnabled = ShieldNoticeCheck.IsChecked == true,
+                ShieldNoticeMode = ShieldModeBox.SelectedValue as string ?? "speak",
+                ShieldNoticeSpeak = ShieldSpeakBox.Text.Trim(),
+                ShieldNoticeSound = (ShieldSoundBox.SelectedItem as SoundPreset)?.Path
+                    ?? _config.Overlay.ShieldNoticeSound,
                 ResistNoticeEnabled = ResistOnCheck.IsChecked == true,
                 ResistNoticeMode = ResistModeBox.SelectedValue as string ?? "sound",
                 ResistNoticeSpeak = ResistSpeakBox.Text.Trim(),
