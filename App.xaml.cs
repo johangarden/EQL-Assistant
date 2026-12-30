@@ -2251,6 +2251,54 @@ public partial class App : Application
                 Check("damage shield: switched off it reads nothing", ds.Active(DT(292)).Count == 0 && said.Count == 3);
             }
 
+            // Catch-up starts at today's first line (30 Dec): found by halving, never past it.
+            {
+                string dayLog = Path.Combine(Path.GetTempPath(), "eql_logday_" + Guid.NewGuid().ToString("N") + ".txt");
+                try
+                {
+                    var sbDay = new System.Text.StringBuilder();
+                    long trueStart = 0;
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    for (int d = 0; d < 3; d++)
+                    {
+                        var day0 = new DateTime(2026, 12, 28 + d, 18, 0, 0);
+                        if (d == 2) trueStart = System.Text.Encoding.UTF8.GetByteCount(sbDay.ToString());
+                        for (int i = 0; i < 4000; i++)
+                        {
+                            sbDay.Append('[').Append(day0.AddSeconds(i).ToString("ddd MMM dd HH:mm:ss yyyy", inv))
+                                 .Append("] You slash a kobold for ").Append(i).Append(" points of damage.\n");
+                            if (i % 500 == 0) sbDay.Append("a line with no clock at all\n");
+                        }
+                    }
+                    File.WriteAllText(dayLog, sbDay.ToString());
+                    int CountFrom(long from, DateTime day)
+                    {
+                        using var f = new FileStream(dayLog, FileMode.Open, FileAccess.Read);
+                        f.Seek(from, SeekOrigin.Begin);
+                        using var r = new StreamReader(f);
+                        if (from > 0) r.ReadLine();
+                        int c = 0; string? l;
+                        while ((l = r.ReadLine()) is not null)
+                            if (EQLOverlay.MainWindow.TryParseLineTime(l, out var lt) && lt.Date == day) c++;
+                        return c;
+                    }
+                    long found, early, never;
+                    using (var f = new FileStream(dayLog, FileMode.Open, FileAccess.Read))
+                    {
+                        found = LogDay.StartOf(f, new DateTime(2026, 12, 30), EQLOverlay.MainWindow.TryParseLineTime);
+                        early = LogDay.StartOf(f, new DateTime(2026, 12, 28), EQLOverlay.MainWindow.TryParseLineTime);
+                        never = LogDay.StartOf(f, new DateTime(2026, 12, 31), EQLOverlay.MainWindow.TryParseLineTime);
+                    }
+                    Check("catch-up: today's first line is found by halving — at or just before it, never past it, and every line of the day is read from there",
+                        found > 0 && found < trueStart && trueStart - found <= LogDay.Window + 1
+                        && CountFrom(found, new DateTime(2026, 12, 30)) == 4000);
+                    Check("catch-up: a log that begins on the day is read from its top; a day the log has not reached leaves only its tail to read",
+                        early == 0 && CountFrom(early, new DateTime(2026, 12, 28)) == 4000
+                        && new FileInfo(dayLog).Length - never <= LogDay.Window + 1);
+                }
+                finally { try { File.Delete(dayLog); } catch { } }
+            }
+
             var dur = new SpellDurations(new ConfigService(), lib2, durPath);
             Check("durations: rank suffix pools",
                 SpellDurations.BaseKey("Mesmerization VII") == "mesmerization"

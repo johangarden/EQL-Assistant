@@ -466,8 +466,8 @@ public partial class MainWindow : Window
     /// Replay today's lines from the followed log into the combat history,
     /// raid kills and seen spells — for when the app was started late.
     /// Triggers/alerts and combat text are NOT fired for old lines.
-    /// Yields every 2000 lines so the toolbar's progress card paints (the
-    /// whole file is scanned for today's lines, so a big log takes a while);
+    /// Yields every 2000 lines so the toolbar's progress card paints; the read
+    /// starts at today's first line (<see cref="LogDay"/>), not at the file's;
     /// live lines landing in the gaps queue up and replay after — the same
     /// order the old blocking read produced.
     /// </summary>
@@ -497,16 +497,20 @@ public partial class MainWindow : Window
         {
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete);
-            long total = fs.Length;
-            using var reader = new StreamReader(fs, System.Text.Encoding.UTF8, true, 1 << 16);
             var today = DateTime.Today;
+            // Straight to today's first line (LogDay): the days before it are not read at all.
+            long start = LogDay.StartOf(fs, today, TryParseLineTime);
+            fs.Seek(start, SeekOrigin.Begin);
+            long total = fs.Length - start;
+            using var reader = new StreamReader(fs, System.Text.Encoding.UTF8, true, 1 << 16);
+            if (start > 0) reader.ReadLine(); // the rest of the line the search landed in
             string? line;
             _vm.Progress = new ReparseProgress(name, 1, 1, 0, total, 0, Verb: "Catching up");
             while ((line = reader.ReadLine()) is not null)
             {
                 if (++read % 2000 == 0)
                 {
-                    _vm.Progress = new ReparseProgress(name, 1, 1, fs.Position, total, lines, Verb: "Catching up");
+                    _vm.Progress = new ReparseProgress(name, 1, 1, fs.Position - start, total, lines, Verb: "Catching up");
                     await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
                 }
                 if (!TryParseLineTime(line, out var t) || t.Date != today) continue;
@@ -793,7 +797,7 @@ public partial class MainWindow : Window
         "ddd MMM dd HH:mm:ss yyyy",
     };
 
-    private static bool TryParseLineTime(string line, out DateTime time)
+    internal static bool TryParseLineTime(string line, out DateTime time)
     {
         time = default;
         int close = line.IndexOf(']');
