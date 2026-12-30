@@ -94,7 +94,7 @@ def build():
             if r.get(f) != o.get(f):
                 drift[f] += 1
                 examples.setdefault(f, []).append((k, o.get(f), r.get(f)))
-    table = OrderedDict([("source", "eqlwiki.com item pages (Category:Items, every page re-read " + time.strftime("%Y-%m-%d") + ") — originally via jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)"), ("items", OrderedDict(sorted(new.items())))])
+    table = OrderedDict([("source", "eqlwiki.com item pages (Category:Items, every page re-read " + time.strftime("%Y-%m-%d") + ") — originally via jmoyers/everquest-companion items.json (FSL-1.1-MIT, (c) Josh Moyers)"), ("items", OrderedDict(sorted(new.items())))])
     io.open(OUT, "w", encoding="utf-8", newline="\n").write(json.dumps(table, ensure_ascii=False, separators=(",", ":")))
     print("pages", len(pages), "no page", nopage, "stubs", len(stubs), "aliases", aliases, "old keys kept", kept, "table", len(new))
     print("drift:", drift.most_common())

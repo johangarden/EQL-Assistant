@@ -7,7 +7,7 @@ namespace EQLOverlay.Services;
 
 /// <summary>
 /// Observed-duration learner (design borrowed from jmoyers/everquest-companion,
-/// MIT): a sample is the span from a CAST-ANCHORED landing to its wear-off line,
+/// FSL-1.1-MIT): a sample is the span from a CAST-ANCHORED landing to its wear-off line,
 /// so only your own spells teach — landing lines are broadcasts and never name
 /// a caster, but only you get a "You begin casting X." line. The estimate used
 /// by the bars is max(configured floor, max over the recent samples): early

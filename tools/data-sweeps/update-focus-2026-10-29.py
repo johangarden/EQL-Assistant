@@ -98,7 +98,7 @@ idx = next(i for i, f in enumerate(d["families"]) if f["family"] == "Jedah's Con
 d["families"].insert(idx, iv)
 
 d["source"] = ("eqlwiki.com Category:Focus_Effects pages (fetched 2026-08-17, new-zone gear re-swept 2026-10-29) "
-               "+ jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)")
+               "+ jmoyers/everquest-companion items.json (FSL-1.1-MIT, (c) Josh Moyers)")
 
 out = json.dumps(d, indent=2, ensure_ascii=False)
 io.open(P, "w", encoding="utf-8-sig", newline="\n").write(out + "\n")

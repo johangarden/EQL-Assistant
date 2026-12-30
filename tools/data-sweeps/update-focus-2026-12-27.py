@@ -71,7 +71,7 @@ for effect in sorted(wiki):
         t["levelCap"] = w["levelCap"]; texts.append(effect + " cap " + str(w["levelCap"]))
 
 d["source"] = ("eqlwiki.com Category:Focus_Effects pages (fetched 2026-08-17, new-zone gear re-swept 2026-10-29, Kunark gear 2026-12-27) "
-               "+ jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers)")
+               "+ jmoyers/everquest-companion items.json (FSL-1.1-MIT, (c) Josh Moyers)")
 io.open(P, "w", encoding="utf-8-sig", newline="\n").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
 print("families", len(d["families"]), "tiers", sum(len(f["tiers"]) for f in d["families"]), "items", sum(len(t["items"]) for f in d["families"] for t in f["tiers"]))
 print("added", len(added))

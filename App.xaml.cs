@@ -4824,6 +4824,16 @@ public partial class App : Application
         Check("travel: a port above your level is not yours, and with no port class there is only the walk",
             g.PortsFor(new[] { "DRU" }, 16).All(p => p.Level <= 16) && g.PortsFor(new[] { "DRU" }, 16).Count is > 0 and < 6
             && g.Plan(Z("lakeofillomen"), Z("gukbottom"), new TravelGuide.Options { Classes = new[] { "SHD", "SHM", "ENC" }, Level = 50 }).All(r => r.Ports == 0));
+
+        // A levelled druid's ports are cast in every combo (owner, 30 Dec): /who teaches the class at its highest level.
+        var lm = TravelGuide.Memory.Load(null);
+        bool l1 = lm.Learn(new[] { "DRU", "BRD", "WIZ" }, 30), l2 = lm.Learn(new[] { "DRU", "BRD", "WIZ" }, 24), l3 = lm.Learn(new[] { "SHD", "SHM", "ENC" }, 55);
+        var asKnight = g.Plan(Z("lakeofillomen"), Z("gukbottom"), new TravelGuide.Options { Classes = new[] { "SHD", "SHM", "ENC" }, Level = 55, Leveled = lm.Leveled });
+        Check("travel: a class you levelled keeps its ports in another combo, up to the level it reached (" + (asKnight.Count > 0 ? asKnight[0].Title : "none") + ")",
+            l1 && !l2 && l3 && lm.Leveled["DRU"] == 30 && lm.Leveled["wiz"] == 30
+            && asKnight.Count >= 2 && asKnight[0].Steps[0].Kind == "port" && asKnight[0].Steps[0].To.Id == "feerrott"
+            && g.PortsFor(new[] { "SHD" }, 55, lm.Leveled).All(p => p.Level <= 30) && g.PortsFor(new[] { "SHD" }, 55, lm.Leveled).Count > 0
+            && g.PortsFor(new[] { "SHD" }, 55, new Dictionary<string, int> { ["DRU"] = TravelGuide.Memory.ByHand }).Count >= g.PortsFor(new[] { "DRU" }, 0).Count);
         Check("travel: without translocators and ports there is no way off Kunark — and with them Freeport reaches Karnor's Castle over Timorous Deep",
             g.Plan(Z("lakeofillomen"), Z("gukbottom"), new TravelGuide.Options { UseDocks = false }).Count == 0
             && g.Plan(Z("freporte"), Z("karnor"), new TravelGuide.Options()) is [{ } kc] && kc.Steps.Any(s => s.To.Id == "timorous") && kc.Steps.Count(s => s.Kind == "dock") >= 2
@@ -4876,6 +4886,15 @@ public partial class App : Application
         Check("travel: typing in TO opens the matches, Enter plans the first, emptying the box clears it (" + typed.Open + " " + string.Join(",", typed.Names) + ")",
             typed.Open && typed.Names.Count >= 1 && typed.Names[0] == "Karnor's Castle" && picked is not null && picked.Steps[^1].To.Id == "karnor"
             && !cleared.Open && tv.RouteForTest is null && tv.MessageForTest == "Where to?");
+        // Outside the combo a port class is a chip: ticked by hand, its ports count.
+        tv.DemoForTest(() => at, "SHD/SHM/ENC", 55);
+        var none = tv.PortClassesForTest;
+        tv.TickLeveledForTest("DRU"); tv.GoForTest("lower guk");
+        var ticked = tv.PortClassesForTest; bool byPort = tv.RouteForTest is { Ports: > 0 } || tv.OtherWaysForTest.Any(t => t.Contains("DRU", StringComparison.Ordinal));
+        tv.TickLeveledForTest("DRU");
+        Check("travel: a shadow knight ticks DRU as levelled and gets the druid's ports; a second click takes them back",
+            none.Count == 0 && ticked.SequenceEqual(new[] { "DRU" }) && byPort && tv.PortClassesForTest.Count == 0);
+        tv.DemoForTest(() => at, "DRU/BRD/WIZ", 50);
         tv.GoForTest("lower guk");
         at = "The Permafrost Caverns - Solo"; tv.FollowForTest();
         Check("travel: in a raid instance the page asks for a start instead of guessing", tv.MessageForTest == "Where from?" && tv.RouteForTest is null);
@@ -7940,6 +7959,7 @@ public partial class App : Application
                 tw.ShowPage("travel");
                 var tv = tw.TravelForTest!;
                 if (sub.EndsWith(":kunark", StringComparison.OrdinalIgnoreCase)) { tv.DemoForTest(() => "East Freeport", "SHD/SHM/ENC", 55, "Paineel"); tv.GoForTest("Karnor's Castle"); }
+                else if (sub.EndsWith(":leveled", StringComparison.OrdinalIgnoreCase)) { tv.DemoForTest(() => "East Freeport", "SHD/SHM/ENC", 55, "Paineel", leveled: "DRU:50"); tv.GoForTest("Karnor's Castle"); }
                 else if (sub.EndsWith(":empty", StringComparison.OrdinalIgnoreCase)) tv.DemoForTest(() => "Lake of Ill Omen", "DRU/BRD/WIZ", 50, "Paineel");
                 else if (sub.EndsWith(":walk", StringComparison.OrdinalIgnoreCase)) { tv.DemoForTest(() => "Lake of Ill Omen", "DRU/BRD/WIZ", 50, "", ports: false); tv.GoForTest("Lower Guk"); }
                 else

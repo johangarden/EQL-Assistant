@@ -9,7 +9,7 @@ namespace EQLOverlay.Services;
 /// carry each tier — the data behind the Inventory window's Focus effects
 /// audit ("do I own the best tier of each effect, and where is it?").
 /// Data: data\focus-effects.json, built from eqlwiki.com Category:Focus_Effects
-/// pages plus jmoyers/everquest-companion items.json (MIT). Tier ORDER inside
+/// pages plus jmoyers/everquest-companion items.json (FSL-1.1-MIT). Tier ORDER inside
 /// a family is the observed decay-clause level cap (the percent is identical
 /// across a family's tiers); Jedah's states no caps and rides the
 /// Lesser &lt; base &lt; Greater &lt; Superior convention its three sibling

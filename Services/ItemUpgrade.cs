@@ -2,7 +2,7 @@
 
 /// <summary>
 /// What an item's stat block reads at a ` +N` upgrade tier. Ported verbatim
-/// from Companion's shared/itemUpgrade.ts (MIT, © Josh Moyers), which is
+/// from Companion's shared/itemUpgrade.ts (FSL-1.1-MIT, © Josh Moyers), which is
 /// itself the exact extraction of eqlwiki.com's own ItemLevelSlider module —
 /// the script driving the item-level slider on every item page. Nothing here
 /// is invented arithmetic; where the reference disagrees with clean decimal
