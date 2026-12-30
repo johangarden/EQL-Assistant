@@ -8,7 +8,7 @@ namespace EQLOverlay.Services;
 /// Item stats for the character sheet: AC, structured stat/save pairs, weapon
 /// numbers, flags, classes, effect lines and the wiki icon id per item, keyed
 /// by normalized base name. Data: data\item-stats.json — eqlwiki item pages
-/// via Companion's scrape (MIT), ~11,400 items. Values are the wiki's BASE
+/// via Companion's scrape (FSL-1.1-MIT), ~11,400 items. Values are the wiki's BASE
 /// item; ItemUpgrade scales them to a worn +N tier with the wiki's own
 /// slider rules.
 /// </summary>

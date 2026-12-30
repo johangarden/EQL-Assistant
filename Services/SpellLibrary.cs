@@ -10,7 +10,7 @@ namespace EQLOverlay.Services;
 /// log messages, class levels and buff durations, used to generate ready-made
 /// triggers with one click. Also tracks which spells have appeared in YOUR
 /// log ("seen"), via exact-message lookup on every line.
-/// Data: data\spell-library.json, converted from jmoyers/everquest-companion (MIT).
+/// Data: data\spell-library.json, converted from jmoyers/everquest-companion (FSL-1.1-MIT).
 /// </summary>
 public sealed class SpellLibrary
 {

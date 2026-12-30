@@ -47,7 +47,7 @@ Push when you stop on one machine, pull when you start on the other.
   checks live in the ENGINE suite (`ToolsChecks`), not the main one.
 - **Report facts, short.** After a cut: the release link, the ritual steps
   that went green with suite counts, and what the notes say.
-- **Credits stay** in README and release notes: Josh Moyers (MIT) and eqlwiki.
+- **Credits stay** in README and release notes: Josh Moyers (FSL-1.1-MIT) and eqlwiki.
 
 ## Build, test, run
 
@@ -861,7 +861,7 @@ log has shown go there (the wiki's Snail's / Sloth's Healing are entries of thei
 Spell library, Plane of Sky quest data, and the duration-learning +
 proc-detection designs come from
 [jmoyers/everquest-companion](https://github.com/jmoyers/everquest-companion)
-(MIT, © Josh Moyers) — keep the credit in README and release notes.
+(FSL-1.1-MIT, © Josh Moyers) — keep the credit in README and release notes.
 
 COMPANION MOVED (owner, 29 Dec 2026): Josh Moyers has stopped his project; it lives on as the
 community fork [kaltinril/everquest-companion](https://github.com/kaltinril/everquest-companion)

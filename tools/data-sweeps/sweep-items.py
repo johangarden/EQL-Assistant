@@ -226,7 +226,7 @@ def main():
         if nm and key(nm) != k and key(nm) not in items: items[key(nm)] = rec; aliases += 1
         if len(sample) < 12 and rec.get("slot"): sample.append(rec)
     table["items"] = OrderedDict(sorted(items.items()))
-    table["source"] = ("eqlwiki.com item pages via jmoyers/everquest-companion items.json (MIT, (c) Josh Moyers); "
+    table["source"] = ("eqlwiki.com item pages via jmoyers/everquest-companion items.json (FSL-1.1-MIT, (c) Josh Moyers); "
                        "pages the scrape lacked swept from eqlwiki.com Template:Itempage on 2026-10-29")
     io.open(OUT, "w", encoding="utf-8", newline="\n").write(json.dumps(table, ensure_ascii=False, separators=(",", ":")))
     print("added", added, "aliases", aliases, "stubs (no stats block)", len(stubs), "table now", len(table["items"]))

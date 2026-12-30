@@ -338,7 +338,7 @@ An optional **PROCS section on the DPS meter** (Manage → DPS & Skills) that
 fills itself in — no configuration. A proc is a spell effect of yours that
 lands with **no cast of yours behind it** (detection design from
 [everquest-companion](https://github.com/jmoyers/everquest-companion)'s
-proc-analytics plan, MIT): "You begin casting X." within 12 seconds marks X
+proc-analytics plan, FSL-1.1-MIT): "You begin casting X." within 12 seconds marks X
 as hand-cast; anything else that lands — weapon procs, poison strikes, buff
 procs like Reaving Strike or Blood Siphon Strike — counts. Each lane shows
 session count, **procs per minute of active combat**, and **procs per 100
@@ -514,7 +514,7 @@ the item stat table (`data\item-stats.json` — ~11,400 wiki item pages) and
 the item icons (`data\item-icons\` — the wikis' 40×40 game art) are converted
 from
 [jmoyers/everquest-companion](https://github.com/jmoyers/everquest-companion)
-(MIT License, Copyright 2026 Josh Moyers) — continued since December 2026 by the community as
+(FSL-1.1-MIT License, Copyright 2026 Josh Moyers) — continued since December 2026 by the community as
 [EQ Legends Companion CE](https://github.com/kaltinril/everquest-companion) —
 whose data was in turn sourced from
 eqlwiki.com and wiki.project1999.com; spell effect categories come from eqlwiki.com spell pages; the tradeskill helper's leveling ladders, recipes, vendors and drop tables are eqlwiki.com's Skill and item pages; the crafting-station locations it shows (forge, oven, brew barrel, pottery wheel, kiln, loom, per zone with /loc) come from wiki.project1999.com's container pages; the class epic quests in the Quests window are transcribed from eqlwiki.com's class epic pages and from [eqprogression.com](https://www.eqprogression.com/everquest-1-0-epics/)'s 1.0 epic guides (the Beastlord epic and the item names eqlwiki leaves out); the Trials of Cabilis in the same window (Kunark's six Cabilis class quest lines) are transcribed from eqlwiki.com's Cabilis quest pages; the reincarnation XP rule behind the Tools window's planner as [Witty Waypoint's reincarnation planner](https://witty-waypoint.pages.dev/reincarnation/) reports it from the Kunark FAQ, and what each class's and race's reincarnation ranks give from eqlwiki.com's Alternate Advancement page. the travel guide's zone lines, docks and port landings are read from the game client's own map files and spell file, with corrections for Timorous Deep and the docks after [EQ Legends Companion CE](https://github.com/kaltinril/everquest-companion) (the community edition, MIT). The character sheet's +N tier math is
