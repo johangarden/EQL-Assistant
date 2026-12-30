@@ -54,6 +54,8 @@ public sealed class ToolsWindow : Window
         public SessionStats? Session { get; init; }
         /// <summary>The travel guide's memory (bind zone, recent destinations, switches) — the main window feeds it the log.</summary>
         public TravelGuide.Memory? Travel { get; init; }
+        /// <summary>Where you level fastest, counted from the log — the Leveling page.</summary>
+        public LevelingBook? Leveling { get; init; }
     }
 
     private static Brush F(string hex) { var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); b.Freeze(); return b; }
@@ -76,6 +78,7 @@ public sealed class ToolsWindow : Window
         ("res", "Resists", "M12 3 C15 7 18 9 18 13 A6 6 0 0 1 6 13 C6 9 9 7 12 3 Z"),
         ("ts", "Tradeskills", "M5 21 L4 20 L13 11 L14 12 Z M11.5 6.5 L14.5 3.5 L20.5 9.5 L17.5 12.5 Z"),
         ("travel", "Travel", "M12 2 C8 2 5 5 5 9 C5 14 12 22 12 22 C12 22 19 14 19 9 C19 5 16 2 12 2 Z M12 6.2 A2.8 2.8 0 1 0 12.01 6.2 Z"),
+        ("level", "Leveling", "M4 20 L4 14 L8 14 L8 20 Z M10 20 L10 9 L14 9 L14 20 Z M16 20 L16 4 L20 4 L20 20 Z M3 9 L7 5 L7 7.5 L11 3.5 L12.4 4.9 L8.4 8.9 L11 9 Z"),
         // Statistics last on the rail (owner, 4 Oct: "move statistics down at the bottom").
         ("stats", "Statistics", "M3 21 L3 19 L21 19 L21 21 Z M5 17 L5 11 L8 11 L8 17 Z M10.5 17 L10.5 4 L13.5 4 L13.5 17 Z M16 17 L16 8 L19 8 L19 17 Z"),
     };
@@ -100,6 +103,7 @@ public sealed class ToolsWindow : Window
     private TravelView? _travel;
     private readonly Lazy<TravelGuide> _travelData = new(() => new TravelGuide());
     private TravelGuide.Memory? _travelMem;
+    private LevelingView? _leveling;
     // One wiki item table for the BiS finder, the slot finder and the focus planner.
     private readonly Lazy<ItemStats> _stats = new(() => new ItemStats());
     private readonly Lazy<FocusEffects> _focusData = new(() => new FocusEffects());
@@ -162,6 +166,7 @@ public sealed class ToolsWindow : Window
             "res" => ResistsPage(),
             "ts" => TradeskillPage(),
             "travel" => TravelPage(),
+            "level" => LevelingPage(),
             _ => HomePage(),
         };
     }
@@ -317,6 +322,17 @@ public sealed class ToolsWindow : Window
                     int ports = g.PortsFor(mine, _c.Level()).Count;
                     return ("The way from where you stand to any zone — ports, translocators and zone lines.",
                         (here is null ? "Your zone is not read yet" : "You are in " + here.Name) + (ports > 0 ? $" · {ports} ports in your combo" : " · no ports in your combo"));
+                }
+                case "level":
+                {
+                    const string purpose = "Where your own log says you level fastest — per zone and level range.";
+                    var book = _c.Leveling;
+                    if (book is null || book.Stretches.Count == 0) return (purpose, "Nothing counted yet — it fills as you play, Reparse reads your old logs.");
+                    var best = LevelingBook.Best(book.Table(LevelingBook.Metric.Levels, LevelingBook.Mode.Best, LevelingBook.Side.Either, null));
+                    int band = LevelingBook.BandOf(_c.Level());
+                    if (band >= 0 && best[band] is { } b)
+                        return (purpose, FormattableString.Invariant($"Levels {LevelingBook.BandText(band)}: {b.Zone} is your fastest, {b.Cell.Rate:0.0} levels an hour"));
+                    return (purpose, $"{best.Count(x => x is not null)} of {LevelingBook.Bands.Length} level ranges have a fastest zone");
                 }
                 case "charms":
                 {
@@ -631,6 +647,16 @@ public sealed class ToolsWindow : Window
         else _travel.Build();
         return Framed("Travel", "Zone to zone, with the ports your classes cast and the translocators at the docks. Steps tick themselves off as you zone.", _travel);
     }
+
+    private UIElement LevelingPage()
+    {
+        _leveling ??= new LevelingView();
+        _leveling.Init(_c.Leveling ?? new LevelingBook(null), _c.Classes, _c.Level,
+            z => _travelData.Value.ZoneOf(z)?.Era is "kunark" ? "Kunark" : "");
+        return Framed("Leveling", "Where your own log says you level fastest — per zone and level range, counted from every visit. Reparse fills it from your old logs.", _leveling);
+    }
+
+    internal LevelingView? LevelingForTest => _leveling;
 
     /// <summary>Selftest: the travel page once built.</summary>
     internal TravelView? TravelForTest => _travel;

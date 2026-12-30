@@ -73,6 +73,17 @@ public partial class App : Application
             return;
         }
 
+        // Gated: `--leveling-audit <log> [more logs…]` — the logs cut into leveling stretches on a scratch
+        // book, reported to %TEMP%\eql_leveling.txt: the table per metric, the route, every stretch.
+        int la = Array.IndexOf(e.Args, "--leveling-audit");
+        if (la >= 0 && la + 1 < e.Args.Length)
+        {
+            try { RunLevelingAudit(e.Args.Skip(la + 1).ToArray()); }
+            catch (Exception ex) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "eql_leveling.txt"), ex.ToString()); }
+            Shutdown();
+            return;
+        }
+
         // Gated: render one Manager page to a PNG (`--render-manager <page> <out.png>`)
         // — lets a build be eyeballed against a design mock without a human.
         int rm = Array.IndexOf(e.Args, "--render-manager");
@@ -4691,6 +4702,7 @@ public partial class App : Application
         {
             ReincarnationPath = reincPath,
             Stats = stats,
+            Leveling = LevelingDemo(),
             Raids = raidsDemo,
             Charms = charmsDemo,
             Character = () => (invDir, "Demo", "paineel"),
@@ -4792,6 +4804,202 @@ public partial class App : Application
         "Augmentation\tElven Charm Necklace (Exaltation)\t10701",
         "Equipment\tBoots of the Long Road +1\t177708",
     });
+
+    private static void RunLevelingAudit(string[] logs)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        var book = new LevelingBook(null);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        long lines = 0;
+        foreach (string log in logs)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(log), @"^eqlog_([^_]+)_");
+            var pass = book.Replayer();
+            pass.SelfName = m.Success ? m.Groups[1].Value : "";
+            using var fs = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(fs, System.Text.Encoding.UTF8, true, 1 << 16);
+            string? line;
+            while ((line = reader.ReadLine()) is not null) { pass.ProcessLine(line); lines++; }
+            pass.Flush();
+        }
+        sw.Stop();
+        var all = book.Stretches;
+        sb.AppendLine(string.Format(inv, "{0:N0} lines in {1:0.0} s · {2} stretches · {3:0} active hours · {4} Dungeon Crawls", lines, sw.Elapsed.TotalSeconds, all.Count, all.Sum(s => s.ActiveSec) / 3600, book.Crawls.Count));
+        sb.AppendLine(string.Format(inv, "level unknown: {0} stretches, {1:0} h · at the cap: {2} stretches, {3:0} h", all.Count(s => s.Band < 0), all.Where(s => s.Band < 0).Sum(s => s.ActiveSec) / 3600, all.Count(s => s.AtCap), all.Where(s => s.AtCap).Sum(s => s.ActiveSec) / 3600));
+        foreach (var metric in new[] { LevelingBook.Metric.Levels, LevelingBook.Metric.Gold, LevelingBook.Metric.Majors })
+            foreach (var mode in new[] { LevelingBook.Mode.Best, LevelingBook.Mode.Typical, LevelingBook.Mode.Every })
+            {
+                var table = book.Table(metric, mode, LevelingBook.Side.Either, null);
+                sb.AppendLine().AppendLine($"== {metric} / hour · {mode} · {table.Count} zones");
+                foreach (var row in table.OrderBy(r => Array.FindIndex(r.Value, c => c is not null)).ThenByDescending(r => r.Value.First(c => c is not null)!.Rate))
+                    sb.AppendLine(row.Key.PadRight(34) + string.Join(" ", row.Value.Select(c => (c is null ? "." : c.Rate.ToString("0.00", inv) + (c.Group ? "G" : "S")).PadLeft(9))));
+                sb.AppendLine("best: " + string.Join(" · ", LevelingBook.Best(table).Select((x, i) => LevelingBook.BandText(i) + " " + (x is { } v ? v.Zone : "-"))));
+            }
+        sb.AppendLine().AppendLine("== trios");
+        foreach (var trio in all.Where(s => s.Trio.Length > 0).Select(s => LevelingBook.TrioKey(s.Trio)).Distinct())
+            if (book.ClimbOf(trio) is { } c) sb.AppendLine(string.Format(inv, "{0}: climb since {1:yyyy-MM-dd}, {2}, level {3}, token crawls {4}", trio, c.Start, LevelingBook.HoursText(c.TotalSec), c.Level, book.TokenCrawls(c.Start).Count));
+        sb.AppendLine().AppendLine("== stretches");
+        foreach (var s in all)
+            sb.AppendLine(string.Format(inv, "{0:yyyy-MM-dd HH:mm} {1,-30} L{2,-2} {3,7} {4,6:0.00} lv {5,6:0} pp {6,3} maj {7}{8} {9}", s.Start, s.Zone, s.Level, LevelingBook.HoursText(s.ActiveSec), s.Levels, s.Copper / 1000.0, s.Majors, s.Group ? "G" : "S", s.AtCap ? " CAP" : "", s.Trio));
+        File.WriteAllText(Path.Combine(Path.GetTempPath(), "eql_leveling.txt"), sb.ToString());
+    }
+
+    private static string LevelingStamp(DateTime t) => "[" + t.ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture) + "] ";
+
+    /// <summary>
+    /// A stretch of play written as log lines: your /who row, the zone, then a kill a minute — a swing, the
+    /// experience line, coin — with dings as the percent runs over, and now and then a Major mote.
+    /// </summary>
+    private static DateTime LevelingFarm(LevelingBook b, DateTime at, string zone, string trio, int level, int minutes, double pct, bool party = false, int majorEvery = 0, bool enter = true)
+    {
+        var t = at;
+        b.ProcessLine(LevelingStamp(t) + $"[{level} {trio}] Thorrak (Ogre) <The Chosen Alliance> ZONE: somewhere");
+        if (enter) b.ProcessLine(LevelingStamp(t) + $"You have entered {zone}.");
+        double into = 0;
+        for (int i = 0; i < minutes; i++)
+        {
+            t = t.AddSeconds(60);
+            b.ProcessLine(LevelingStamp(t) + "You slash a froglok for 41 points of damage.");
+            b.ProcessLine(LevelingStamp(t) + (pct > 0 ? $"You gain {(party ? "party " : "")}experience! ({pct.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}%)" : "You gain experience!"));
+            b.ProcessLine(LevelingStamp(t) + "You receive 2 platinum and 5 gold from the corpse.");
+            if (majorEvery > 0 && i % majorEvery == 0) b.ProcessLine(LevelingStamp(t) + "You looted a Mote of Major Potential from a froglok's corpse and stored it in your currency");
+            into += pct;
+            if (into >= 100) { into -= 100; level++; b.ProcessLine(LevelingStamp(t) + $"You have gained a level! Welcome to level {level}!"); }
+        }
+        return t;
+    }
+
+    /// <summary>The Leveling page's demo: one trio's climb through nine zones, a second trio, three Dungeon Crawls.</summary>
+    private static LevelingBook LevelingDemo()
+    {
+        var b = new LevelingBook(null) { SelfName = "Thorrak" };
+        var d = new DateTime(2026, 12, 21, 18, 0, 0);
+        const string trio = "SHD/SHM/ENC";
+        LevelingFarm(b, d, "The Field of Bone", trio, 3, 60, 6.8);
+        LevelingFarm(b, d.AddHours(3), "Blackburrow", trio, 7, 50, 6.0);
+        LevelingFarm(b, d.AddDays(1), "The Field of Bone", trio, 12, 60, 3.6);
+        LevelingFarm(b, d.AddDays(1).AddHours(3), "Blackburrow", trio, 14, 70, 4.3);
+        LevelingFarm(b, d.AddDays(1).AddHours(6), "Lake of Ill Omen", trio, 17, 45, 3.5);
+        LevelingFarm(b, d.AddDays(2), "The City of Guk", trio, 18, 40, 2.3);
+        LevelingFarm(b, d.AddDays(2).AddHours(2), "Lake of Ill Omen", trio, 22, 120, 2.6);
+        LevelingFarm(b, d.AddDays(2).AddHours(6), "The City of Guk", trio, 25, 60, 2.1, party: true);
+        LevelingFarm(b, d.AddDays(3), "The Overthere", trio, 27, 60, 1.8);
+        LevelingFarm(b, d.AddDays(3).AddHours(3), "The Overthere", trio, 32, 150, 2.0);
+        LevelingFarm(b, d.AddDays(3).AddHours(8), "Lake of Ill Omen", trio, 34, 40, 1.0);
+        LevelingFarm(b, d.AddDays(4), "The Ruins of Old Guk 2 (Awakened)", trio, 36, 90, 1.6, party: true, majorEvery: 9);
+        b.ProcessLine(LevelingStamp(d.AddDays(4).AddMinutes(91)) + "You have completed the Dungeon Crawl and earned reward loot!");
+        LevelingFarm(b, d.AddDays(4).AddHours(4), "The Dreadlands", trio, 38, 80, 1.3, majorEvery: 20);
+        LevelingFarm(b, d.AddDays(5), "The Overthere", trio, 41, 60, 0.7);
+        LevelingFarm(b, d.AddDays(5).AddHours(3), "The Ruins of Old Guk", trio, 41, 70, 1.1, party: true, majorEvery: 7);
+        LevelingFarm(b, d.AddDays(5).AddHours(6), "The Dreadlands", trio, 42, 140, 1.5, majorEvery: 14);
+        LevelingFarm(b, d.AddDays(6), "Karnor's Castle - Solo", trio, 43, 90, 1.3, party: true, majorEvery: 6);
+        b.ProcessLine(LevelingStamp(d.AddDays(6).AddMinutes(91)) + "You have completed the Dungeon Crawl and earned reward loot!");
+        LevelingFarm(b, d.AddDays(6).AddHours(4), "Nagafen's Lair", trio, 44, 45, 0.9, majorEvery: 5);
+        b.ProcessLine(LevelingStamp(d.AddDays(6).AddHours(4).AddMinutes(46)) + "You have completed the Dungeon Crawl and earned reward loot!");
+        // an older trio, at the cap and past 50
+        LevelingFarm(b, d.AddDays(-12), "The Dreadlands", "DRU/BRD/WIZ", 52, 80, 0.5);
+        LevelingFarm(b, d.AddDays(-11), "Karnor's Castle", "DRU/BRD/WIZ", 52, 100, 0.8, party: true, majorEvery: 8);
+        LevelingFarm(b, d.AddDays(-10), "Old Sebilis", "DRU/BRD/WIZ", 53, 60, 0.7, party: true, majorEvery: 4);
+        LevelingFarm(b, d.AddDays(-9), "Old Sebilis", "DRU/BRD/WIZ", 55, 60, 0, party: false, majorEvery: 3);
+        b.Flush();
+        return b;
+    }
+
+    /// <summary>Leveling (30 Dec): the log cut into stretches per zone and level range, replay-safe, and the page over them.</summary>
+    private static void LevelingChecks(Action<string, bool> Check, Views.ToolsWindow tw)
+    {
+        var b = new LevelingBook(null) { SelfName = "Thorrak" };
+        var d = new DateTime(2026, 12, 1, 18, 0, 0);
+        LevelingFarm(b, d, "Lake of Ill Omen", "SHD/SHM/ENC", 29, 90, 2.5);         // dings 30, then 31 → a new range
+        b.Flush();
+        var st = b.Stretches;
+        Check("leveling: an hour and a half in one zone is one stretch per level range — active time, levels, coin (" + string.Join(" | ", st.Select(s => $"{s.Zone} {s.Level} {s.ActiveSec:0}s {s.Levels:0.00}")) + ")",
+            st.Count == 2 && st[0].Zone == "Lake of Ill Omen" && st[0].Level == 29 && st[0].Band == 2 && st[1].Level == 31 && st[1].Band == 3
+            && Math.Abs(st.Sum(s => s.Levels) - 2.25) < 1e-6 && st.Sum(s => s.ActiveSec) is > 5200 and <= 5400 && st.Sum(s => s.Copper) == 90 * 2500 && st.All(s => s.Trio == "SHD/SHM/ENC" && !s.Group));
+
+        // A replay lands on the same stretches; a second reader does not disturb the first; a visit seen from its middle is replaced by the whole one.
+        int before = st.Count;
+        var again = b.Replayer();
+        LevelingFarm(again, d, "Lake of Ill Omen", "SHD/SHM/ENC", 29, 90, 2.5);
+        again.Flush();
+        var half = new LevelingBook(null) { SelfName = "Thorrak" };
+        half.ProcessLine(LevelingStamp(d.AddDays(1).AddMinutes(30)) + "You slash a rat for 3 points of damage.", "The Overthere"); // the app starts mid-visit: the zone is a hint
+        LevelingFarm(half, d.AddDays(1).AddMinutes(30), "The Overthere", "SHD/SHM/ENC", 31, 30, 1.0, enter: false);
+        half.Flush();
+        int halfCount = half.Stretches.Count; double halfSec = half.Stretches.Sum(s => s.ActiveSec);
+        var whole = half.Replayer();
+        LevelingFarm(whole, d.AddDays(1), "The Overthere", "SHD/SHM/ENC", 31, 61, 1.0);
+        whole.Flush();
+        Check("leveling: a replay adds nothing, and a visit first seen from its middle is replaced by the whole visit (" + before + "/" + b.Stretches.Count + " · " + halfCount + " " + halfSec.ToString("0") + "s → " + half.Stretches.Count + " " + half.Stretches.Sum(s => s.ActiveSec).ToString("0") + "s)",
+            b.Stretches.Count == before && halfCount == 1 && half.Stretches.Count == 1 && half.Stretches[0].ActiveSec > halfSec + 1500 && half.Stretches[0].Zone == "The Overthere");
+
+        // Levels are statements: a ding that does not follow the believed level relabels the stretch; the cap counts for coin, not for levels.
+        var sw = new LevelingBook(null) { SelfName = "Thorrak" };
+        LevelingFarm(sw, d, "The Overthere", "SHD/SHM/ENC", 44, 20, 1.0);
+        sw.ProcessLine(LevelingStamp(d.AddMinutes(40)) + "You have entered Blackburrow.");
+        for (int i = 0; i < 20; i++)
+        {
+            sw.ProcessLine(LevelingStamp(d.AddMinutes(41 + i)) + "You slash a gnoll for 9 points of damage.");
+            sw.ProcessLine(LevelingStamp(d.AddMinutes(41 + i)) + "You gain experience! (5.000%)");
+        }
+        sw.ProcessLine(LevelingStamp(d.AddMinutes(61)) + "You have gained a level! Welcome to level 13!");
+        LevelingFarm(sw, d.AddDays(10), "Old Sebilis", "SHD/SHM/ENC", 55, 30, 0);
+        sw.Flush();
+        var bb = sw.Stretches.First(s => s.Zone == "Blackburrow"); var cap = sw.Stretches.First(s => s.Zone == "Old Sebilis");
+        var capLevels = sw.Table(LevelingBook.Metric.Levels, LevelingBook.Mode.Best, LevelingBook.Side.Either, null);
+        var capGold = sw.Table(LevelingBook.Metric.Gold, LevelingBook.Mode.Best, LevelingBook.Side.Either, null);
+        Check("leveling: a ding to 13 says the stretch was level 12 whatever the last /who said; play at the cap counts for gold, never for levels per hour",
+            bb.Level == 12 && bb.Band == 1 && cap.AtCap && !capLevels.ContainsKey("Old Sebilis") && capGold.ContainsKey("Old Sebilis") && Math.Abs(capGold["Old Sebilis"][5]!.Rate - 150) < 6);
+
+        // A stale /who (another loadout was on) is corrected by the cap: the sitting's stretches are walked back from 50.
+        var stale = new LevelingBook(null) { SelfName = "Thorrak" };
+        var sd = new DateTime(2026, 8, 18, 20, 0, 0);
+        stale.ProcessLine(LevelingStamp(sd) + "[16 SHD/SHM/NEC] Thorrak (Ogre) <The Chosen Alliance> ZONE: somewhere");
+        stale.ProcessLine(LevelingStamp(sd) + "You have entered The Plane of Hate - Solo.");
+        for (int i = 1; i <= 30; i++) { stale.ProcessLine(LevelingStamp(sd.AddMinutes(i)) + "You slash a rat for 3 points of damage."); stale.ProcessLine(LevelingStamp(sd.AddMinutes(i)) + "You gain experience! (2.000%)"); }
+        stale.ProcessLine(LevelingStamp(sd.AddMinutes(31)) + "You have entered The Oasis of Marr.");
+        stale.ProcessLine(LevelingStamp(sd.AddMinutes(32)) + "You have entered The Plane of Hate - Solo 1 (Awakened).");
+        for (int i = 33; i <= 60; i++) { stale.ProcessLine(LevelingStamp(sd.AddMinutes(i)) + "You slash a rat for 3 points of damage."); stale.ProcessLine(LevelingStamp(sd.AddMinutes(i)) + (i < 55 ? "You gain experience! (2.500%)" : "You gain experience!")); }
+        stale.Flush();
+        Check("leveling: experience without a percent is the cap — a stale level from another loadout is walked back from 50 over the sitting (" + string.Join(" | ", stale.Stretches.Select(x => x.Zone + " " + x.Level + (x.AtCap ? " cap" : ""))) + ")",
+            stale.Stretches.Count == 2 && stale.Stretches.All(x => x.Zone == "The Plane of Hate" && x.Level is 49 or 50) && stale.Stretches[0].Level == 49
+            && LevelingBook.CapAt(new DateTime(2026, 12, 7)) == 50 && LevelingBook.CapAt(new DateTime(2026, 12, 8)) == 55);
+
+        var demo = LevelingDemo();
+        var levels = demo.Table(LevelingBook.Metric.Levels, LevelingBook.Mode.Best, LevelingBook.Side.Either, null);
+        var best = LevelingBook.Best(levels);
+        var solo = LevelingBook.Best(demo.Table(LevelingBook.Metric.Levels, LevelingBook.Mode.Best, LevelingBook.Side.Solo, null));
+        var every = demo.Table(LevelingBook.Metric.Levels, LevelingBook.Mode.Every, LevelingBook.Side.Either, null);
+        Check("leveling: the table folds instances onto their zone, marks group visits, and names the best zone of each level range (" + string.Join(" · ", best.Select(x => x is { } v ? v.Zone + " " + v.Cell.Rate.ToString("0.0") + (v.Cell.Group ? "G" : "S") : "-")) + ")",
+            levels.ContainsKey("The Ruins of Old Guk") && !levels.Keys.Any(k => k.Contains("Awakened") || k.Contains("Solo")) && levels.ContainsKey("Karnor's Castle")
+            && best[0]!.Value.Zone == "The Field of Bone" && best[1]!.Value.Zone == "Blackburrow" && best[2]!.Value.Zone == "Lake of Ill Omen" && best[3]!.Value.Zone == "The Overthere"
+            && best[4]!.Value.Zone == "The Dreadlands" && !best[4]!.Value.Cell.Group && best[5]!.Value.Zone == "Karnor's Castle" && best[5]!.Value.Cell.Group
+            && solo[5]!.Value.Zone == "The Dreadlands" && levels["The Ruins of Old Guk"][3]!.Group
+            && every["Lake of Ill Omen"][1]!.Rate <= levels["Lake of Ill Omen"][1]!.Rate + 1e-9
+            && LevelingBook.LevelsLeft(4, 44) == 7 && LevelingBook.LevelsLeft(5, 0) == 4 && LevelingBook.LevelsLeft(5, 55) == 0);
+
+        var climb = demo.ClimbOf("ENC/SHD/SHM");
+        var crawls = demo.TokenCrawls(climb?.Start ?? DateTime.MaxValue);
+        Check("leveling: the trio's climb adds its active time per level range, and Dungeon Crawls count once per zone toward the token (" + (climb is null ? "none" : LevelingBook.HoursText(climb.TotalSec)) + " · " + string.Join(",", crawls.Select(c => c.Zone)) + ")",
+            climb is not null && climb.Start == new DateTime(2026, 12, 21, 18, 1, 0) && climb.BandSec[0] > 3000 && climb.BandSec[5] == 0 && climb.TotalSec > 20 * 3600
+            && crawls.Select(c => c.Zone).SequenceEqual(new[] { "The Ruins of Old Guk", "Karnor's Castle", "Nagafen's Lair" })
+            && demo.ClimbOf("WAR/CLR/ROG") is null && LevelingBook.HoursText(6 * 3600 + 40 * 60) == "6 h 40" && LevelingBook.HoursText(1500) == "25 min");
+
+        tw.ShowPage("level");
+        var lv = tw.LevelingForTest!;
+        var zones = lv.ZonesForTest.ToList(); var route = lv.RouteForTest.ToList();
+        lv.PickForTest(LevelingBook.Metric.Majors, LevelingBook.Mode.Every, LevelingBook.Side.Either);
+        var majorRoute = lv.RouteForTest.ToList();
+        bool none = demo.Table(LevelingBook.Metric.Levels, LevelingBook.Mode.Best, LevelingBook.Side.Either, new DateTime(2027, 6, 1)).Count == 0;
+        lv.PickForTest(LevelingBook.Metric.Levels, LevelingBook.Mode.Best, LevelingBook.Side.Either);
+        Check("leveling: the page lists the zones, the route with hours to go from your level, the token and the climb (" + zones.Count + " zones · " + string.Join(" / ", route) + " · " + lv.TokenForTest + " · " + lv.ClimbForTest + ")",
+            zones.Count >= 9 && zones[0] == "The Field of Bone" && route.Count == 6 && route[4].StartsWith("41–50 The Dreadlands", StringComparison.Ordinal) && route[4].Contains(" h ", StringComparison.Ordinal)
+            && !route[0].Contains(" h ", StringComparison.Ordinal) && route[5].StartsWith("51–55 Karnor's Castle", StringComparison.Ordinal)
+            && lv.TokenForTest.StartsWith("3/5 ", StringComparison.Ordinal) && lv.ClimbForTest.StartsWith("SHD/SHM/ENC ", StringComparison.Ordinal) && lv.ClimbForTest.Contains("41–50", StringComparison.Ordinal)
+            && majorRoute[5].StartsWith("51–55 Old Sebilis", StringComparison.Ordinal) && none && lv.MessageForTest == "");
+        tw.ShowPage("home");
+    }
 
     /// <summary>The Tools window (29 Sep): every page builds, the home says something per tool.</summary>
     /// <summary>The travel guide: the graph read off the game's maps, the ports, the routes, the page that follows you.</summary>
@@ -4907,9 +5115,11 @@ public partial class App : Application
         tw.Left = -9000; tw.Top = -9000; tw.ShowActivated = false; tw.ShowInTaskbar = false;
         tw.Show();
         TravelChecks(Check, tw);
+        LevelingChecks(Check, tw);
         tw.ShowPage("home");
-        Check("tools: home opens first, with a live line for each of the twelve tools (" + tw.HomeLines.Count + ")",
-            tw.PageShown == "home" && tw.HomeLines.Count == 12 && tw.HomeLines.All(l => l.Length > 0)
+        Check("tools: home opens first, with a live line for each of the thirteen tools (" + tw.HomeLines.Count + ")",
+            tw.PageShown == "home" && tw.HomeLines.Count == 13
+            && tw.HomeLines[11] == "Levels 41–50: The Dreadlands is your fastest, 0.9 levels an hour" && tw.HomeLines.All(l => l.Length > 0)
             && tw.HomeLines[10] == "Your zone is not read yet · no ports in your combo"
             && tw.HomeLines[0].StartsWith("Best per mana at 41–50", StringComparison.Ordinal)
             && tw.HomeLines[3].StartsWith("Wrist is the fullest: 5 items, 3 your combo can wear", StringComparison.Ordinal)
@@ -4920,7 +5130,7 @@ public partial class App : Application
             && tw.HomeLines[8] == "3 charms on 2 mobs · last: a wan ghoul knight (Beguile)"
             && tw.HomeLines[9].Contains("sphinx", StringComparison.Ordinal)
             // Statistics sits last on the rail and the home grid (4 Oct).
-            && tw.HomeLines[11].StartsWith("30 kills · 93 casts", StringComparison.Ordinal) && tw.HomeLines[11].Contains("most killed: a zol ghoul knight", StringComparison.Ordinal)
+            && tw.HomeLines[12].StartsWith("30 kills · 93 casts", StringComparison.Ordinal) && tw.HomeLines[12].Contains("most killed: a zol ghoul knight", StringComparison.Ordinal)
             && Views.ToolsWindow.Pages[^1].Id == "stats" && tw.HasPinForTest);
         // Focus effects and Charmed pets (3 Oct): the Character window's audit board hosted on its own, the charm ledger as a page.
         tw.ShowPage("charms");
@@ -7952,6 +8162,13 @@ public partial class App : Application
             else if (sub.Equals("reinc:pick", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.PickSlotForTest(5, 1, "MAG"); tw.ReincForTest?.OpenPickerForTest(2, 1); } // a slot of row 6 pinned, the class strip open under row 3
             else if (sub.Equals("reinc:walkwide", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.SetWalkForTest("wide"); } // the rows walked wide
             else if (sub.Equals("reinc:now", StringComparison.OrdinalIgnoreCase)) { tw.ShowPage("reinc"); tw.ReincForTest?.ShowRightForTest("now"); } // the right card's other face
+            else if (sub.StartsWith("level", StringComparison.OrdinalIgnoreCase))
+            {
+                // "tools:level" the demo climb at level 44 · ":gold" platinum per hour · ":majors" Major motes per hour, every visit.
+                tw.ShowPage("level");
+                if (sub.EndsWith(":gold", StringComparison.OrdinalIgnoreCase)) tw.LevelingForTest!.PickForTest(LevelingBook.Metric.Gold, LevelingBook.Mode.Best, LevelingBook.Side.Either);
+                else if (sub.EndsWith(":majors", StringComparison.OrdinalIgnoreCase)) tw.LevelingForTest!.PickForTest(LevelingBook.Metric.Majors, LevelingBook.Mode.Every, LevelingBook.Side.Either);
+            }
             else if (sub.StartsWith("travel", StringComparison.OrdinalIgnoreCase))
             {
                 // "tools:travel" a DRU/BRD/WIZ one step into Lake of Ill Omen → Lower Guk · ":walk" the same with ports off ·

@@ -45,6 +45,8 @@ public partial class MainWindow : Window
     private bool _yieldBusy;
     private FactionHelperWindow? _factionWin;
     private ToolsWindow? _toolsWin;
+    private LevelingBook _leveling = null!; // where you level fastest — the Tools → Leveling page
+    private LevelingBook? _levelingReplay;  // the reparse's own reader over the same book
     private Statistics _stats = null!; // built with the other books, not in the constructor
     private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows, InventoryStore.Dump Dump)? _dumpCache;
     // Toolbar news badges (21 Sep): live drops / raid kills since their window was last opened.
@@ -143,6 +145,7 @@ public partial class MainWindow : Window
         _questLines = new QuestLines(_configService, _loot);
         _resists = new ResistBook(_configService, _combat);
         _stats = new Statistics(Path.Combine(_configService.ConfigDirectory, "stats.json"));
+        _leveling = new LevelingBook(Path.Combine(_configService.ConfigDirectory, "leveling.json"));
         _resists.Conned += (mob, lvl) =>
         {
             if (_suppressSct || _hidden || !_config.Overlay.ConCardVisible) return; // replays, hidden overlay, switched off
@@ -273,6 +276,7 @@ public partial class MainWindow : Window
         _combat.PlayerDied += OnPlayerDied;
         _combat.FightArchived += OnFightArchived;
         _combat.KnownEnemy = _raids.IsTarget;
+        Closed += (_, _) => _leveling.Save();
         Closed += (_, _) => _stats.Save(); // one-word raid bosses (Dread) are mobs
         _engine = new TriggerEngine(_config, _alerts);
         _engine.LearnedDuration = name => _durations.LearnedMaxSeconds(name);
@@ -509,6 +513,7 @@ public partial class MainWindow : Window
                 _questLines.ProcessLine(line);
                 _resists.ProcessLine(line);
                 _stats.ProcessLine(line);
+                _leveling.ProcessLine(line);
                 _spellLib.MarkSeenFromLine(line);
                 _durations.ProcessLine(line);
                 _session.ProcessLine(line);
@@ -586,6 +591,8 @@ public partial class MainWindow : Window
         string statsSelf = _stats.SelfName;
         string fileChar = ExtractCharacterName(path);
         if (fileChar.Length > 0 && CharacterProfile.Current.SameCharacter(fileChar, _detectedName)) _stats.SelfName = fileChar;
+        _levelingReplay = _leveling.Replayer();   // its own place in its own file: the live feed goes on meanwhile
+        _levelingReplay.SelfName = fileChar.Length > 0 ? fileChar : _leveling.SelfName;
         try
         {
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read,
@@ -608,6 +615,7 @@ public partial class MainWindow : Window
                 _questLines.ProcessLine(line);
                 _resists.ProcessLine(line);
                 _stats.ProcessLine(line);
+                _levelingReplay.ProcessLine(line);
                 _spellLib.MarkSeenFromLine(line);
                 _durations.ProcessLine(line);
                 _tradeskills.ProcessLine(line, live: false); // skill values + vendors from history
@@ -628,6 +636,7 @@ public partial class MainWindow : Window
         finally
         {
             _stats.SelfName = statsSelf;
+            _levelingReplay?.Flush(); _levelingReplay = null;
             _suppressSct = false;
             _raids.KillRecorded -= onKill;
             _durations.SampleLearned -= onSample;
@@ -755,6 +764,7 @@ public partial class MainWindow : Window
         _questLines.ResetProgress();
         _resists.ResetAll();
         _stats.Reset();
+        _leveling.Reset();
         _spellLib.ResetSeen();
         _durations.ResetAll();
 
@@ -1262,6 +1272,7 @@ public partial class MainWindow : Window
                 ToolPrefsPath = Path.Combine(_configService.ConfigDirectory, "tools-prefs.json"),
                 ReincarnationPath = Path.Combine(_configService.ConfigDirectory, "reincarnation.json"),
                 Stats = _stats,
+                Leveling = _leveling,
                 Raids = _raids,
                 Races = _races,
                 Resists = _resists,
@@ -1683,6 +1694,7 @@ public partial class MainWindow : Window
         _questLines.ProcessLine(line);
         _resists.ProcessLine(line);
         _stats.ProcessLine(line);
+        _leveling.ProcessLine(line, _combat.CurrentZone);
         _spellLib.MarkSeenFromLine(line);
         _durations.ProcessLine(line);
         _conditions.ProcessLine(line); // live CC state — not fed on catch-up
@@ -1803,6 +1815,7 @@ public partial class MainWindow : Window
     private void ApplySelfName()
     {
         _stats.SelfName = _detectedName is { Length: > 0 } dn ? dn : "You";
+        _leveling.SelfName = _detectedName ?? "";
         // A typed name that is the SAME character as the followed log yields to the log's own: the
         // lines inside say the alias (pet possessive, "slain by", /who).
         string name = !string.IsNullOrWhiteSpace(_config.CharacterName)

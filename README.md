@@ -479,6 +479,19 @@ translocators and Gate (to the bind point your log last named) switch on and
 off. Steps tick themselves off as you zone, and the route is planned again if
 you leave it. Other ways — another port, no ports at all — sit beside it.
 
+## Leveling
+
+Tools → **Leveling**: where your own log says you level fastest. One row per
+zone, one column per level range (1–10 … 51–55), each cell your levels per
+hour of active play there — or platinum, or Major motes per hour. The best
+zone of each range has a gold frame; mouse over a cell for the visits behind
+it. Pick your best visit, a typical one or every visit, all time or the last
+90 / 30 / 7 days, solo or group. Beside it: the fastest route to 55 with the
+hours left, your Dungeon Crawls toward a reincarnation token, and the played
+time of the trio you are levelling. It fills as you play; Manager → Data →
+Reparse reads your old logs into it. The idea comes from the Leveling guide in
+[EQ Legends Companion CE](https://github.com/kaltinril/everquest-companion).
+
 ## Updates
 
 The app checks [GitHub Releases](https://github.com/johangarden/EQL-Assistant/releases)
