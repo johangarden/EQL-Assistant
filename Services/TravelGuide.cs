@@ -76,6 +76,11 @@ public sealed class TravelGuide
         public IReadOnlyCollection<string> Classes { get; init; } = Array.Empty<string>();
         /// <summary>Your level, 0 = unknown (every port of your classes counts).</summary>
         public int Level { get; init; }
+        /// <summary>
+        /// Port classes you levelled EARLIER, with the level each reached — their port spells stay
+        /// yours in every combo (owner, 30 Dec 2026).
+        /// </summary>
+        public IReadOnlyDictionary<string, int>? Leveled { get; init; }
         public bool UsePorts { get; init; } = true;
         public bool UseDocks { get; init; } = true;
         /// <summary>Your bind zone's id when Gate is on, else "".</summary>
@@ -198,8 +203,9 @@ public sealed class TravelGuide
     }
 
     /// <summary>The port spells these classes cast at this level, one per landing zone (the earliest of each).</summary>
-    public List<Port> PortsFor(IReadOnlyCollection<string> classes, int level) =>
-        Ports.Where(p => classes.Contains(p.Cls, StringComparer.OrdinalIgnoreCase) && (level <= 0 || p.Level <= level))
+    public List<Port> PortsFor(IReadOnlyCollection<string> classes, int level, IReadOnlyDictionary<string, int>? leveled = null) =>
+        Ports.Where(p => (classes.Contains(p.Cls, StringComparer.OrdinalIgnoreCase) && (level <= 0 || p.Level <= level))
+                || (leveled is not null && leveled.TryGetValue(p.Cls, out int was) && p.Level <= was))
             .GroupBy(p => p.Zone, StringComparer.OrdinalIgnoreCase).Select(g => g.OrderBy(p => p.CastSec).ThenBy(p => p.Level).First()).ToList();
 
     // ---- the walk -------------------------------------------------------------------------------
@@ -291,7 +297,7 @@ public sealed class TravelGuide
             routes.Add(new Route(steps, castSec + ZoneSec + rest.Seconds));
         }
         if (o.UsePorts)
-            foreach (var p in PortsFor(o.Classes, o.Level))
+            foreach (var p in PortsFor(o.Classes, o.Level, o.Leveled))
                 if (ById(p.Zone) is { } land) Jump("port", land, (p.X, p.Y), $"cast {p.Spell} · {p.Cls} {p.Level}", p.CastSec);
         if (o.GateZone.Length > 0 && ById(o.GateZone) is { } bind) Jump("gate", bind, null, "cast Gate — your bind point", 5);
 
@@ -318,8 +324,27 @@ public sealed class TravelGuide
         public bool UseDocks { get; set; } = true;
         public bool UseGate { get; set; }
         public bool Quickest { get; set; } = true;
+        /// <summary>
+        /// Class → the highest level it was seen at (a /who in that combo), or <see cref="ByHand"/> when
+        /// the owner ticked it on the page. A levelled druid's or wizard's ports are cast in every combo.
+        /// </summary>
+        public Dictionary<string, int> Leveled { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>A class ticked by hand: every port of it counts.</summary>
+        public const int ByHand = 99;
 
         private string? _path;
+
+        /// <summary>What /who says you are now: each class is remembered at its highest level. True when something was new.</summary>
+        public bool Learn(IEnumerable<string> classes, int level)
+        {
+            if (level <= 0) return false;
+            bool changed = false;
+            foreach (string c in classes)
+                if (c.Length == 3 && (!Leveled.TryGetValue(c, out int was) || was < level)) { Leveled[c.ToUpperInvariant()] = level; changed = true; }
+            if (changed) Save();
+            return changed;
+        }
 
         public static Memory Load(string? path)
         {
@@ -327,6 +352,7 @@ public sealed class TravelGuide
             try { if (path is not null && File.Exists(path)) m = JsonSerializer.Deserialize<Memory>(File.ReadAllText(path)) ?? new Memory(); }
             catch (Exception ex) { Log.Warn("travel-view.json unreadable: " + ex.Message); }
             m._path = path;
+            m.Leveled = new Dictionary<string, int>(m.Leveled ?? new(), StringComparer.OrdinalIgnoreCase);
             return m;
         }
 

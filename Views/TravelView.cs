@@ -56,6 +56,7 @@ public sealed class TravelView : DockPanel
     public void Init(TravelGuide guide, TravelGuide.Memory memory, Func<string> zone, Func<string> classes, Func<int> level)
     {
         _guide = guide; _mem = memory; _zone = zone; _classes = classes; _level = level;
+        LearnClasses();
         _lastZone = Here()?.Id ?? "";
         BuildTop();
         Build();
@@ -74,14 +75,18 @@ public sealed class TravelView : DockPanel
         BuildTop(); Build();
     }
     internal void FollowForTest() => Follow();
+    /// <summary>Selftest: the port classes the page counts, and a click on a class chip outside the combo.</summary>
+    internal List<string> PortClassesForTest => PortClasses();
+    internal void TickLeveledForTest(string cls) { if (!_mem.Leveled.Remove(cls)) _mem.Leveled[cls] = TravelGuide.Memory.ByHand; BuildTop(); Build(); }
     /// <summary>Selftest: type into the TO box — the list under it (open?, its zone names), then Enter on the first.</summary>
     internal (bool Open, List<string> Names) TypeToForTest(string text) => _toField!.TypeForTest(text);
     internal void EnterToForTest() => _toField!.EnterForTest();
     /// <summary>Render pages and the suite: another character standing somewhere else.</summary>
-    internal void DemoForTest(Func<string> zone, string classes, int level, string bind = "", bool ports = true, bool docks = true)
+    internal void DemoForTest(Func<string> zone, string classes, int level, string bind = "", bool ports = true, bool docks = true, string leveled = "")
     {
         _zone = zone; _classes = () => classes; _level = () => level;
         _mem = new TravelGuide.Memory { BindZone = bind, UseGate = bind.Length > 0, UsePorts = ports, UseDocks = docks };
+        foreach (string part in leveled.Split(',', StringSplitOptions.RemoveEmptyEntries)) { var kv = part.Split(':'); _mem.Leveled[kv[0]] = int.Parse(kv[1]); }
         _fromPick = null; _to = null; _walked.Clear(); _choice = ""; _lastZone = Here()?.Id ?? "";
         BuildTop(); Build();
     }
@@ -93,13 +98,19 @@ public sealed class TravelView : DockPanel
 
     private List<string> MyClasses() => Regex.Matches(_classes() ?? "", @"\b[A-Z]{3}\b").Select(m => m.Value).Distinct().ToList();
 
-    private List<string> PortClasses() => MyClasses().Where(c => _guide.Ports.Any(p => p.Cls == c && (_level() <= 0 || p.Level <= _level()))).ToList();
+    /// <summary>The classes whose ports are yours: the combo's at your level, and every one levelled before.</summary>
+    private List<string> PortClasses() => _guide.PortsFor(MyClasses(), _level(), _mem.Leveled).Select(p => p.Cls).Distinct().OrderBy(c => c).ToList();
+
+    /// <summary>Every class the map has a port for.</summary>
+    private List<string> PortGivers() => _guide.Ports.Select(p => p.Cls).Distinct().OrderBy(c => c).ToList();
+
+    private void LearnClasses() { if (_classes() is { Length: > 0 }) _mem.Learn(MyClasses(), _level()); }
 
     private TravelGuide.Zone? Bind() => _guide.ZoneOf(_mem.BindZone);
 
     private TravelGuide.Options Opts() => new()
     {
-        Classes = MyClasses(), Level = _level(), UsePorts = _mem.UsePorts, UseDocks = _mem.UseDocks,
+        Classes = MyClasses(), Level = _level(), Leveled = _mem.Leveled, UsePorts = _mem.UsePorts, UseDocks = _mem.UseDocks,
         GateZone = _mem.UseGate && Bind() is { } b ? b.Id : "", Quickest = _mem.Quickest,
     };
 
@@ -153,9 +164,23 @@ public sealed class TravelView : DockPanel
         DockPanel.SetDock(seg, Dock.Right);
         opts.Children.Add(seg);
 
+        LearnClasses();
         var mine = PortClasses();
-        opts.Children.Add(Pill("My ports", mine.Count > 0 ? string.Join(" · ", mine) : MyClasses().Count > 0 ? "none in your combo" : "type /who in game",
+        opts.Children.Add(Pill("My ports", mine.Count > 0 ? string.Join(" · ", mine) : MyClasses().Count > 0 ? "none yet" : "type /who in game",
             _mem.UsePorts && mine.Count > 0, mine.Count > 0, Gold, GoldBg, () => { _mem.UsePorts = !_mem.UsePorts; }));
+        // A port class outside your combo: its spells are yours once you have levelled it — the app knows from a /who in
+        // that combo, or from your tick here.
+        var combo = MyClasses();
+        foreach (string c in PortGivers().Where(c => !combo.Contains(c)))
+        {
+            bool has = _mem.Leveled.TryGetValue(c, out int was);
+            string cls = c;
+            var chip = Pill(c, has ? (was >= TravelGuide.Memory.ByHand ? "levelled" : "levelled to " + was) : "levelled?", has, true, Gold, GoldBg,
+                () => { if (!_mem.Leveled.Remove(cls)) _mem.Leveled[cls] = TravelGuide.Memory.ByHand; });
+            chip.ToolTip = has ? cls + "'s ports count in every combo — click if you have not levelled " + cls
+                               : "Click if you have levelled " + cls + ": its port spells are yours in every combo";
+            opts.Children.Add(chip);
+        }
         opts.Children.Add(Pill("Translocators", "", _mem.UseDocks, true, Teal, TealBg, () => { _mem.UseDocks = !_mem.UseDocks; }));
         var bind = Bind();
         opts.Children.Add(Pill("Gate", bind is not null ? "bound in " + bind.Name : _mem.BindZone.Length > 0 ? _mem.BindZone + " is not on the map" : "bind point not seen yet",

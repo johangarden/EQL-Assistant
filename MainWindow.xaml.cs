@@ -1691,6 +1691,8 @@ public partial class MainWindow : Window
         _cc.ProcessLine(line);             // ibid. — charm and mez you hold
         _crawl.ProcessLine(line);          // ibid. — a finished Dungeon Crawl's Reward Chest
         (_travelMem ??= TravelGuide.Memory.Load(Path.Combine(_configService.ConfigDirectory, "travel-view.json"))).ProcessLine(line, _combat.CurrentZone); // "Bind Point: X" / "You feel yourself bind to the area."
+        if (line.Contains("] [", StringComparison.Ordinal) && KnownClassesText() is { Length: > 0 } whoNow) // a /who row: a levelled class keeps its ports in every combo
+            _travelMem.Learn(System.Text.RegularExpressions.Regex.Matches(whoNow, @"\b[A-Z]{3}\b").Select(m => m.Value), EffLevel());
         _tradeskills.ProcessLine(line);    // combines, skill-ups, purchases — the tradeskill helper
         _races.ProcessLine(line);          // faction hits → race unlocks + the faction helper
         _yield.SelfName = _combat.SelfName;
