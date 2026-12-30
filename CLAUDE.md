@@ -658,7 +658,13 @@ these, so merged cross-machine history survives a reset).
   tier "Veeshan's Peak": Commander Grimsnarl, Venril`s Left Hand, Venril
   Sathir, Drolvarg Scoundrel, Phara Dar, Hoshkar, Nexona — the owner's drop
   listing (eqlwiki's zone page had six of them; its raid list's Silverwing,
-  Xygoz and Druushk are not in the zone). Every pack target needs a
+  Xygoz and Druushk are not in the zone). VENRIL SATHIR IS NOT SLAIN (rig log,
+  25 Dec): he leaves with "Venril Sathir shouts, 'ENOUGH!  While this fight…" and
+  no death line — that shout is his kill (`RaidKills.LeavingLines`), and his name
+  counts only in Veeshan's Peak (`OnlyIn`: Karnor's Castle has a quest mob of the
+  same name). The five-drolvarg pack (Brute, Shocktrooper, Mender, Tracker,
+  Scoundrel — the community Companion's "Drolvarg Looters") is counted by its
+  Scoundrel's death line. Every pack target needs a
   badge in `RaidGlyphs.ByTarget` (the meter suite checks; `crown` drawn for
   the royals). The raid checks live in the METER suite. ERAS AND WAYS IN
   (15 Dec, mock agreed): the Raid kills window has a Classic and a Kunark

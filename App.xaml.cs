@@ -6628,6 +6628,23 @@ public partial class App : Application
                     kun.KillsFor("Gorenaire") is [{ D: 2 }] && kun.KillsFor("Queen Velazul Di`zok").Count == 1
                     && kun.KillsFor("Venril`s Left Hand").Count == 1 && kun.KillsFor("Phara Dar").Count == 1 && kun.IsTarget("Drolvarg Scoundrel")
                     && kun.IsTarget("Trakanon +2") && kun.IsTarget("Prince Selrach Di'zok") && !kun.IsTarget("a sarnak imperial guard"));
+                // Venril Sathir leaves with a shout instead of dying, and only the Veeshan's Peak one is the raid target.
+                {
+                    Directory.CreateDirectory(Path.Combine(kDir, "venril"));
+                    var vs = new RaidKills(new ConfigService(), Path.Combine(kDir, "venril", "raid-kills.json"), Path.Combine(kDir, "venril", "raid-targets.json"));
+                    var vAt = new DateTime(2026, 12, 25, 19, 0, 0);
+                    vs.ProcessLine("[x] You have entered Karnor's Castle.", vAt);
+                    vs.ProcessLine("[x] You have slain Venril Sathir!", vAt.AddMinutes(1));
+                    int inKarnor = vs.KillsFor("Venril Sathir").Count;
+                    vs.ProcessLine("[x] You have entered Veeshan's Peak - Solo.", vAt.AddMinutes(20));
+                    vs.ProcessLine("[x] Venril Sathir shouts, 'Pathetic!'", vAt.AddMinutes(30));
+                    int afterTaunt = vs.KillsFor("Venril Sathir").Count;
+                    string bye = "[x] Venril Sathir shouts, 'ENOUGH!  While this fight, and indeed this whole expedition, has been most elucidating, I believe it's time I take my leave.'";
+                    vs.ProcessLine(bye, vAt.AddMinutes(34));
+                    vs.ProcessLine(bye, vAt.AddMinutes(34));
+                    Check("raid kills: Venril Sathir's parting shout in Veeshan's Peak is his kill, once — the Karnor's Castle quest mob and other shouts are not (" + inKarnor + "/" + afterTaunt + "/" + vs.KillsFor("Venril Sathir").Count + ")",
+                        inKarnor == 0 && afterTaunt == 0 && vs.KillsFor("Venril Sathir") is [{ Zone: "Veeshan's Peak - Solo" }]);
+                }
                 // The owner takes the royals out again: the next start leaves them out.
                 string edited = File.ReadAllText(kTargets);
                 var doc = System.Text.Json.Nodes.JsonNode.Parse(edited)!.AsArray();
