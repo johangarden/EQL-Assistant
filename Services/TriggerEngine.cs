@@ -23,6 +23,18 @@ public sealed class TriggerEngine
     public void TickForBench() => BenchTick?.Invoke();
 
     private readonly Dictionary<string, TimerBarViewModel> _active = new();
+
+    // ONE BAR PER PET BUFF (owner, 30 Dec: two pets, the same buff — two bars and two voices, "technically
+    // correct but tedious to listen to"). Every pet wearing the buff is a HOLD (its own end time); the one
+    // bar runs to the hold that ends first and reads "Burnout — Kabobtik" or "Burnout — 2 pets".
+    private readonly Dictionary<string, Dictionary<string, (DateTime End, double Total)>> _petHolds =
+        new(StringComparer.Ordinal);
+
+    /// <summary>A pet buff's bar that moves on to the next pet within this many seconds of an
+    /// announced fade (or warning) stays quiet: one buff, one voice.</summary>
+    public const double PetQuietSec = 30;
+
+    private static string PetKey(string triggerId) => triggerId + "|*";
     private readonly Dictionary<string, TimerBarViewModel> _missing = new(); // keyed by trigger id
     private readonly Dictionary<string, DateTime> _lastRemind = new();
     private readonly Dictionary<string, int> _remindCount = new();
@@ -271,6 +283,7 @@ public sealed class TriggerEngine
     public void Reset()
     {
         _active.Clear();
+        _petHolds.Clear();
         _missing.Clear();
         _lastRemind.Clear();
         _remindCount.Clear();
@@ -343,7 +356,7 @@ public sealed class TriggerEngine
             string slain = sm.Success
                 ? (sm.Groups["n1"].Success ? sm.Groups["n1"].Value : sm.Groups["n2"].Value).Trim()
                 : "";
-            if (slain.Length > 0 && IsPetName(slain)) StripPetBars(slain);
+            if (slain.Length > 0 && IsPetName(slain)) StripPetBars(slain, eventTime);
         }
 
         foreach (var trigger in _triggers)
@@ -398,7 +411,10 @@ public sealed class TriggerEngine
                     // A pet trigger's wear-off ("Your pet's X spell has worn
                     // off.") names the owner but not WHICH pet — the OLDEST
                     // bar closes (the enemy-DoT law).
-                    if (trigger.OnPet) RemoveOldestFor(trigger.Id);
+                    if (trigger.OnPet)
+                    {
+                        if (!PetHoldFaded(trigger, eventTime)) RemoveOldestFor(trigger.Id);
+                    }
                     else Remove(BuildKey(trigger, m));
                 }
             }
@@ -455,6 +471,17 @@ public sealed class TriggerEngine
         double duration = EffectiveDuration(trigger);
         DateTime end = trigger.Permanent ? DateTime.MaxValue : eventTime.AddSeconds(duration);
 
+        if (trigger.OnPet && match.Groups["target"] is { Success: true } tg && tg.Value.Trim().Length > 0)
+        {
+            if (!_petHolds.TryGetValue(trigger.Id, out var holds))
+                _petHolds[trigger.Id] = holds = new(StringComparer.OrdinalIgnoreCase);
+            string pet = tg.Value.Trim();
+            if (holds.ContainsKey(pet) && !trigger.RefreshOnRetrigger) return;
+            holds[pet] = (end, duration);
+            ShowPetBar(trigger, eventTime, landed: true);
+            return;
+        }
+
         if (_active.TryGetValue(key, out var existing))
         {
             if (trigger.RefreshOnRetrigger)
@@ -486,6 +513,71 @@ public sealed class TriggerEngine
             Bars.Remove(vm);
     }
 
+    /// <summary>Draw the pet buff's one bar from its holds: the hold that ends first sets the clock,
+    /// the label names the pet or counts them. A landing that leaves the clock where it was keeps the
+    /// bar's alert state; a bar that moves on after a fade, a death or a cull stays quiet when the
+    /// next end is within <see cref="PetQuietSec"/>.</summary>
+    private void ShowPetBar(TriggerDefinition trigger, DateTime eventTime, bool landed)
+    {
+        string key = PetKey(trigger.Id);
+        _active.TryGetValue(key, out var old);
+        if (!_petHolds.TryGetValue(trigger.Id, out var holds) || holds.Count == 0)
+        {
+            Remove(key);
+            return;
+        }
+        var first = holds.MinBy(h => h.Value.End);
+        string label = holds.Count == 1
+            ? $"{trigger.Name} — {first.Key}"
+            : $"{trigger.Name} — {holds.Count} pets";
+        bool sameClock = old is not null && old.EndTimeLocal == first.Value.End;
+        bool warned = old is { FadeAlertFired: true }
+                      && Math.Abs((first.Value.End - old.EndTimeLocal).TotalSeconds) <= PetQuietSec;
+        bool wasQuiet = old is not null && sameClock && (old.Silenced || old.IsOverrun);
+
+        TimerBarViewModel vm;
+        if (old is not null && old.Name == label)
+        {
+            vm = old;
+            if (!sameClock)
+            {
+                vm.Restart(first.Value.Total, first.Value.End);
+                Reposition(vm);
+            }
+        }
+        else
+        {
+            var al = AlertOf(trigger);
+            vm = TimerBarViewModel.CreateTimer(
+                key, label, trigger.Category,
+                first.Value.Total, first.Value.End, MakeBrush(TriggerColors.For(trigger)),
+                al.WarnAt, al.OnFaded, al.WarnSpeak, al.WarnSound,
+                al.FadedSpeak, al.FadedSound,
+                waitsForFade: trigger.EndRegex is not null,
+                learnsDuration: trigger.DurationAuto && !trigger.Permanent,
+                permanent: trigger.Permanent,
+                learnedFresh: trigger.DurationAuto && (LearnedFresh?.Invoke(trigger.Name) ?? false));
+            Remove(key);
+            _active[key] = vm;
+            InsertSorted(vm);
+        }
+
+        bool soon = !landed && (first.Value.End - eventTime).TotalSeconds <= PetQuietSec;
+        vm.FadeAlertFired = warned || soon;
+        vm.Silenced = wasQuiet || soon;
+    }
+
+    /// <summary>"Your pet's X spell has worn off." names no pet: the hold that ends first is the one
+    /// that faded (the enemy-DoT law). False when the trigger has no holds (a hand-made pet trigger
+    /// without a target group) — the caller closes its oldest bar instead.</summary>
+    private bool PetHoldFaded(TriggerDefinition trigger, DateTime eventTime)
+    {
+        if (!_petHolds.TryGetValue(trigger.Id, out var holds) || holds.Count == 0) return false;
+        holds.Remove(holds.MinBy(h => h.Value.End).Key);
+        ShowPetBar(trigger, eventTime, landed: false);
+        return true;
+    }
+
     /// <summary>The landing's named target must be YOUR pet — a groupmate's
     /// pet printing the same sentence starts nothing. A pattern without a
     /// target group (hand-made pet trigger) passes through.</summary>
@@ -514,9 +606,15 @@ public sealed class TriggerEngine
     /// <summary>Pet died — its buffs die with it. Bars keyed to that pet's
     /// name go; keyless pet bars (hand-made trigger without a target group)
     /// go too, since they can only mean the pet you had.</summary>
-    private void StripPetBars(string pet)
+    private void StripPetBars(string pet, DateTime eventTime)
     {
         _petDown = true; // nothing to rebuff until the next summon speaks up
+        foreach (var (id, holds) in _petHolds)
+        {
+            if (!holds.Remove(pet)) continue;
+            if (_triggers.FirstOrDefault(t => t.Id == id) is { } owner) ShowPetBar(owner, eventTime, landed: false);
+            else Remove(PetKey(id));
+        }
         var petIds = _triggers.Where(t => t.OnPet).Select(t => t.Id)
             .ToHashSet(StringComparer.Ordinal);
         if (petIds.Count == 0) return;
@@ -644,7 +742,7 @@ public sealed class TriggerEngine
                 // also teaches the learner the true duration).
                 if (bar.WaitsForFade)
                 {
-                    if (bar.AlertOnExpire) _alerts.Fire(bar.AlertFadedSpeak, bar.AlertFadedSound);
+                    if (bar.AlertOnExpire && !bar.Silenced) _alerts.Fire(bar.AlertFadedSpeak, bar.AlertFadedSound);
                     bar.EnterOverrun();
                 }
                 else
@@ -658,10 +756,20 @@ public sealed class TriggerEngine
         {
             foreach (var bar in expired)
             {
-                if (bar.AlertOnExpire && !bar.IsOverrun) // overrun already alerted at 0
+                if (bar.AlertOnExpire && !bar.IsOverrun && !bar.Silenced) // overrun already alerted at 0
                     _alerts.Fire(bar.AlertFadedSpeak, bar.AlertFadedSound);
                 _active.Remove(bar.Key);
                 Bars.Remove(bar);
+                // A pet buff's bar culled unwitnessed takes the holds it stood for; a pet buffed
+                // later keeps the bar.
+                if (bar.Key.EndsWith("|*", StringComparison.Ordinal)
+                    && _petHolds.TryGetValue(bar.Key[..^2], out var holds))
+                {
+                    foreach (var gone in holds.Where(h => h.Value.End <= bar.EndTimeLocal).Select(h => h.Key).ToList())
+                        holds.Remove(gone);
+                    if (holds.Count > 0 && _triggers.FirstOrDefault(t => t.Id == bar.Key[..^2]) is { } owner)
+                        ShowPetBar(owner, now, landed: false);
+                }
             }
         }
 

@@ -914,6 +914,45 @@ public partial class App : Application
             Check("pet buff: the next summon's first cast wakes the reminder, labeled as the pet's",
                 pe.Reminders.Count == 1 && pe.Reminders[0].Name == "Pet · Alacrity");
 
+            // Several pets, one buff (owner, 30 Dec): one bar, one voice.
+            {
+                var petT0 = DateTime.Now;
+                string PT(double sec) => petT0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture);
+                var twoPets = new TriggerEngine(pcfg, new AlertService());
+                twoPets.IsPetName = n => n is "Lonaner" or "Kibarn";
+                twoPets.ProcessLine($"[{PT(0)}] You begin casting Alacrity.");
+                twoPets.ProcessLine($"[{PT(0)}] Lonaner feels much faster.");
+                twoPets.ProcessLine($"[{PT(5)}] You begin casting Alacrity.");
+                twoPets.ProcessLine($"[{PT(5)}] Kibarn feels much faster.");
+                var both = twoPets.Bars.Count == 1 ? twoPets.Bars[0] : null;
+                Check("pet buff: the same buff on two pets is ONE bar — \"Alacrity — 2 pets\", running to the pet that fades first",
+                    both is { Name: "Alacrity — 2 pets", Silenced: false, FadeAlertFired: false }
+                    && Math.Abs((both.EndTimeLocal - petT0.AddSeconds(900)).TotalSeconds) < 1.5);
+                twoPets.ProcessLine($"[{PT(900)}] Your pet's Alacrity spell has worn off.");
+                var left = twoPets.Bars.Count == 1 ? twoPets.Bars[0] : null;
+                Check("pet buff: the first pet's fade leaves the bar to the other pet, quiet — its end is 5 s away and the fade was just announced",
+                    left is { Name: "Alacrity — Kibarn", Silenced: true, FadeAlertFired: true }
+                    && Math.Abs((left.EndTimeLocal - petT0.AddSeconds(905)).TotalSeconds) < 1.5);
+                twoPets.ProcessLine($"[{PT(905)}] Your pet's Alacrity spell has worn off.");
+                Check("pet buff: the second fade closes the bar", twoPets.Bars.Count == 0);
+
+                twoPets.ProcessLine($"[{PT(1000)}] You begin casting Alacrity.");
+                twoPets.ProcessLine($"[{PT(1000)}] Lonaner feels much faster.");
+                twoPets.ProcessLine($"[{PT(1000)}] Kibarn feels much faster.");
+                twoPets.ProcessLine($"[{PT(1300)}] You begin casting Alacrity.");
+                twoPets.ProcessLine($"[{PT(1300)}] Lonaner feels much faster.");
+                Check("pet buff: a re-cast on one pet keeps the one bar on the other pet's older clock, alerts armed",
+                    twoPets.Bars.Count == 1 && twoPets.Bars[0] is { Name: "Alacrity — 2 pets", Silenced: false, FadeAlertFired: false } recast
+                    && Math.Abs((recast.EndTimeLocal - petT0.AddSeconds(1900)).TotalSeconds) < 1.5);
+                twoPets.ProcessLine($"[{PT(1400)}] Kibarn has been slain by a gnoll!");
+                Check("pet buff: one pet's death leaves the bar to the other, on its own clock and loud — the end is minutes away",
+                    twoPets.Bars.Count == 1 && twoPets.Bars[0] is { Name: "Alacrity — Lonaner", Silenced: false, FadeAlertFired: false } alone
+                    && Math.Abs((alone.EndTimeLocal - petT0.AddSeconds(2200)).TotalSeconds) < 1.5);
+                twoPets.ProcessLine($"[{PT(1401)}] Lonaner has been slain by a gnoll!");
+                Check("pet buff: the last pet's death takes the bar", twoPets.Bars.Count == 0);
+            }
+
             // ---- fight details capture: damage schools from the log's own
             // words, debuff landings as timeline spans, and the analysis rules.
             var fd = new CombatParser { SelfName = "Johan", PetName = "Gobber" };
