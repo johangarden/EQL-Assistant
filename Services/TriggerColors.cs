@@ -37,7 +37,11 @@ public static class TriggerColors
     public static string ForCategory(string? category)
     {
         string c = (category ?? "").Trim();
-        if (c.Contains("pet", StringComparison.OrdinalIgnoreCase)) return Pet;
+        bool heal = c.Contains("hot", StringComparison.OrdinalIgnoreCase)
+                    || c.Contains("heal", StringComparison.OrdinalIgnoreCase);
+        // A heal over time on the pet ("Pet HoTs" — Primal Remedy) is a healing bar first: green
+        // and tall like your own, the pet's name is on the bar (owner, 30 Dec).
+        if (c.Contains("pet", StringComparison.OrdinalIgnoreCase)) return heal ? Heal : Pet;
         if (c.Contains("dot", StringComparison.OrdinalIgnoreCase)) return Dot;
         if (c.Contains("debuff", StringComparison.OrdinalIgnoreCase)) return Debuff;
         if (c.Contains("hot", StringComparison.OrdinalIgnoreCase)
