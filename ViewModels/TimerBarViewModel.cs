@@ -91,6 +91,10 @@ public sealed class TimerBarViewModel : ViewModelBase
     public string? AlertFadedSpeak { get; private init; }
     public string? AlertFadedSound { get; private init; }
 
+    /// <summary>Engine flag: this run of the bar says nothing when it reaches 0 — a pet buff's bar
+    /// that moved on to the next pet seconds after the first one's fade was already announced.</summary>
+    public bool Silenced { get; set; }
+
     /// <summary>Engine flag so a "fading" alert only fires once per fill.</summary>
     public bool FadeAlertFired { get; set; }
 

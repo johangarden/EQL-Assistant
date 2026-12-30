@@ -587,6 +587,13 @@ these, so merged cross-machine history survives a reset).
   single-instance groups (twins wait for silence), zoning, own death; ticking
   bars die by 13s silence, landing-only ones by duration+60s (90s hygiene cap
   when no duration). Unknown durations count UP, never guess.
+- **Pet bars** (30 Dec): a pet bar's type is "Pet" (orange) or "Pet HoTs" when the spell is a short heal over
+  time (`SpellLibrary.PetCategory` — Primal Remedy: green and 1.4× tall; old bars are retyped on load). ONE BAR
+  PER PET BUFF however many pets wear it (owner: two pets, two bars, two voices — "tedious to listen to"):
+  `TriggerEngine._petHolds` keeps each pet's own end, the one bar (key `<id>|*`) runs to the hold that ends
+  first and reads "Burnout — Kabobtik" / "Burnout — 2 pets". The nameless wear-off drops the hold that ends
+  first, a pet's death its own; a bar that moves on to the next pet within 30 s (`PetQuietSec`) of that says
+  nothing (`TimerBarViewModel.Silenced`). Checks in the ENGINE suite.
 - **Overrun state**: any bar with a fade line (trigger bars with EndPattern,
   enemy-DoT bars) that expires WITHOUT the fade being witnessed grays out and
   counts up ("+14s"; auto-learn bars say "learning +14s") instead of
