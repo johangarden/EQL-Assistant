@@ -72,7 +72,7 @@ Selftest suites are gated exe arguments; results land in `%TEMP%`:
 | `--bench <log>` | `eql_bench.txt` — µs/line per live consumer on a real log with the real loadout, headroom vs the log's peak rate (65 lines/s observed) |
 | `--sky-audit <log> [item filter]` | `eql_sky_audit.txt` — replays a log through the loot ledger + Sky tracker on scratch files (`SkyAudit`): every quest item's looted / offered / destroyed / held with the lines behind them. The Data page's "Audit quest ledger" runs the same replay on the followed log + merged copies, shows the drift against the live ledger and offers to realign it (`SkyQuests.AdoptFrom`) |
 | `--render-glyphs [png]` | raid-badge contact sheet (iterate vectors visually) |
-| `--render-manager <page> <png> [--bottom]` | screenshot one Manager page off-screen (compare a build against a design mock); `character:<tab>` renders the Character window, `toolbar` / `toolbar:hidden` / `toolbar:catchup` / `toolbar:working` / `toolbar:labels` / `toolbar:playing` / `toolbar:open` the toolbar (eye struck; catch-up progress card; locked + muted + anvil lit + badges; the same with labels under the keys; labels with every state key neutral — sound on, shown, locked; labels with all three red — muted, hidden, unlocked), `quests:lines` / `quests:sky` / `quests:sky:all` / `quests:house` the Quests window on the Notable quests pack / the Plane of Sky pack (class badges) / the same with every card shown (reward links) / quest item housekeeping unfolded (item icons), `recap` a synthetic death recap, `incoming` the incoming-damage panel, `faction` / `faction:maxed` / `faction:bad` / `faction:standing` the faction helper card (a hit · the cap · the wrong way · between hits), `character:races` the Races tab on demo dumps (the Character window no longer lists it — see Tools), `tools` / `tools:<page>` the Tools window on demo data (home · eff · inv · bis · slots · focus · stats · races · reinc · fx · charms · res · ts — and `tools:reinc:tip` the reincarnation page's mouse-over cards side by side, `tools:reinc:wide` the page at 1720 px with its fourth column, `tools:reinc:now` the narrow page's right card on "Have now", `tools:reinc:walkwide` the page with the loadout rows walked wide, `tools:reinc:pick` a slot's class strip open under its row, `tools:reinc:hover` the wide page with the mouse on "Chance to hit" (the Ranger's pills lit); a real inventory dump in env EQL_TOOLS_DUMP replaces the demo one — the fx board reads it from a temp copy, a real log in EQL_STATS_LOG feeds the statistics, EQL_FOCUS_OPEN=1 unfolds the focus marks), `meter:pets` / `meter:pets:open` the DPS meter with two pets at once (folded / everything ranked, the warder unfolded), `meter:incoming` / `meter:incoming:quiet` / `meter:ending` the DPS meter with that chart docked as its cap (mid-fight / folded / a fight gone quiet 3 s ago — the subline's "ends in 7s"), `meter:mini` the meter minimized to title, clock and the total bar, `charm` / `charm:broke` the charm card, `mez` the mez panel, `library:<search>` the spell library window searched as typed (EFFECT column), `library:eff` / `library:eff:heal` / `library:eff:fire` / `library:eff:55` its Efficiency tab on a demo yield (damage · healing · a Wizard's fire nukes · at level 55, the 51–60 band with each row's rank needed), `library:inv` its Invocations tab on a synthetic stretch (`library:invfile` on the log in env EQL_INV_LOG, 60 min to EQL_INV_END "yyyy-MM-dd HH:mm", regen EQL_INV_REGEN, max mana EQL_INV_POOL, combo EQL_INV_CLASSES), `loot:motes` / `loot:motes:open` the Loot window's mote farming board on a scratch ledger (two farms with fragments marked "◆N", one zone under the dial / the first farm unfolded), `crawl` / `crawl:big` the Dungeon Crawl reward card (the owner's chest of 28 Dec / a 19-line chest, the sold list folded), `levelup` / `levelup:15` / `levelup:55` the level-up card (SHD/SHM/ENC at 44 / DRU/BRD/WIZ at 15 / SHD/SHM/ENC at Kunark's cap), `tradeskill` / `tradeskill:ladder` / `tradeskill:trivial` the tradeskill helper card (Brewing mid-step / the whole ladder / Blacksmithing gone trivial), `sct` a combat-text lane with a crit frozen mid-flight, `quests:epics` / `quests:epics:open` / `quests:epics:bst` the Epics pack mid-quest on a scratch progress file (the shadow knight's current part / the last two parts unfolded / a WAR/BST on the Beastlord epic), `quests:cabilis` / `quests:cabilis:mnk` the Trials of Cabilis pack (a shadow knight two tests in / a monk's card), `raids` / `raids:classic` the Raid kills window on a scratch first-run list with a few Kunark kills (the Kunark tab with one chip just copied / the Classic tab), `General:alias` / `General:alias:open` the General page's Character block on a scratch log folder (main + two aliases / "Add a name" unfolded), `aliasprompt` the new-name question, `session` / `session:armed` / `session:afk` the session stats panel on its demo evening (the running clock + RESET / after the first click, "RESET?" / paused by an A.F.K. line six minutes ago), `Data:reparse` the Data page with the reparse progress card mid-run |
+| `--render-manager <page> <png> [--bottom]` | screenshot one Manager page off-screen (compare a build against a design mock); `character:<tab>` renders the Character window, `toolbar` / `toolbar:hidden` / `toolbar:catchup` / `toolbar:working` / `toolbar:labels` / `toolbar:playing` / `toolbar:open` the toolbar (eye struck; catch-up progress card; locked + muted + anvil lit + badges; the same with labels under the keys; labels with every state key neutral — sound on, shown, locked; labels with all three red — muted, hidden, unlocked), `quests:lines` / `quests:sky` / `quests:sky:all` / `quests:house` the Quests window on the Notable quests pack / the Plane of Sky pack (class badges) / the same with every card shown (reward links) / quest item housekeeping unfolded (item icons), `recap` a synthetic death recap, `incoming` the incoming-damage panel, `faction` / `faction:maxed` / `faction:bad` / `faction:standing` the faction helper card (a hit · the cap · the wrong way · between hits), `character:races` the Races tab on demo dumps (the Character window no longer lists it — see Tools), `tools` / `tools:<page>` the Tools window on demo data (home · eff · inv · bis · slots · focus · stats · races · reinc · fx · charms · res · ts — and `tools:reinc:tip` the reincarnation page's mouse-over cards side by side, `tools:reinc:wide` the page at 1720 px with its fourth column, `tools:reinc:now` the narrow page's right card on "Have now", `tools:reinc:walkwide` the page with the loadout rows walked wide, `tools:reinc:pick` a slot's class strip open under its row, `tools:travel` / `tools:travel:walk` / `tools:travel:kunark` / `tools:travel:empty` the travel guide (a DRU/BRD/WIZ one port into Lake of Ill Omen → Lower Guk / the same with ports off / a shadow knight from East Freeport to Karnor's Castle by translocator / before a destination is typed), `tools:reinc:hover` the wide page with the mouse on "Chance to hit" (the Ranger's pills lit); a real inventory dump in env EQL_TOOLS_DUMP replaces the demo one — the fx board reads it from a temp copy, a real log in EQL_STATS_LOG feeds the statistics, EQL_FOCUS_OPEN=1 unfolds the focus marks), `meter:pets` / `meter:pets:open` the DPS meter with two pets at once (folded / everything ranked, the warder unfolded), `meter:incoming` / `meter:incoming:quiet` / `meter:ending` the DPS meter with that chart docked as its cap (mid-fight / folded / a fight gone quiet 3 s ago — the subline's "ends in 7s"), `meter:mini` the meter minimized to title, clock and the total bar, `charm` / `charm:broke` the charm card, `mez` the mez panel, `library:<search>` the spell library window searched as typed (EFFECT column), `library:eff` / `library:eff:heal` / `library:eff:fire` / `library:eff:55` its Efficiency tab on a demo yield (damage · healing · a Wizard's fire nukes · at level 55, the 51–60 band with each row's rank needed), `library:inv` its Invocations tab on a synthetic stretch (`library:invfile` on the log in env EQL_INV_LOG, 60 min to EQL_INV_END "yyyy-MM-dd HH:mm", regen EQL_INV_REGEN, max mana EQL_INV_POOL, combo EQL_INV_CLASSES), `loot:motes` / `loot:motes:open` the Loot window's mote farming board on a scratch ledger (two farms with fragments marked "◆N", one zone under the dial / the first farm unfolded), `crawl` / `crawl:big` the Dungeon Crawl reward card (the owner's chest of 28 Dec / a 19-line chest, the sold list folded), `levelup` / `levelup:15` / `levelup:55` the level-up card (SHD/SHM/ENC at 44 / DRU/BRD/WIZ at 15 / SHD/SHM/ENC at Kunark's cap), `tradeskill` / `tradeskill:ladder` / `tradeskill:trivial` the tradeskill helper card (Brewing mid-step / the whole ladder / Blacksmithing gone trivial), `sct` a combat-text lane with a crit frozen mid-flight, `quests:epics` / `quests:epics:open` / `quests:epics:bst` the Epics pack mid-quest on a scratch progress file (the shadow knight's current part / the last two parts unfolded / a WAR/BST on the Beastlord epic), `quests:cabilis` / `quests:cabilis:mnk` the Trials of Cabilis pack (a shadow knight two tests in / a monk's card), `raids` / `raids:classic` the Raid kills window on a scratch first-run list with a few Kunark kills (the Kunark tab with one chip just copied / the Classic tab), `General:alias` / `General:alias:open` the General page's Character block on a scratch log folder (main + two aliases / "Add a name" unfolded), `aliasprompt` the new-name question, `session` / `session:armed` / `session:afk` the session stats panel on its demo evening (the running clock + RESET / after the first click, "RESET?" / paused by an A.F.K. line six minutes ago), `Data:reparse` the Data page with the reparse progress card mid-run |
 
 **CRITICAL: the exe is a GUI-subsystem app — PowerShell `&` does NOT wait for
 it.** Reading the result file immediately returns a STALE pass from a previous
@@ -427,6 +427,30 @@ a passive for rank I, so a bare figure takes the place of the sentence's ONE num
 classes at rank III, the two stats several races share ADDED UP (hit point regeneration: Froglok ·
 Iksar · Troll; base stat caps: Human · Half Elf — only with two or more givers), and Completionist
 at the rank every class has reached (our reading of "completing all Class Reincarnations").
+TRAVEL (30 Dec, mock agreed — `TravelGuide` + `TravelView`, rail id `travel`; owner: "I don't need maps but a travel
+guide … that takes translocators/ports into account"): FROM = the zone the log says you are in (`ZoneOf` folds
+"… 3 (Fused)" / "… - Solo" onto the zone; a raid instance the map does not know asks for a start), TO = a search box
+with its matches in a Popup under it (name · a word of it · player names "KC", "Sol B", "Lower Guk"; ↑ ↓ Enter).
+THE GRAPH IS `data/travel.json`, built by `tools/data-sweeps/build-travel.py <game folder>` from the CLIENT'S OWN
+FILES (the game is installed on the dev PC): every zone line is a map label "to_<Zone>" with its spot (map x, y are
+the /loc negated; checked against the Feerrott's Fear portal and Cazic-Thule entrance), "(boat_or_translocator)" =
+a dock, "(click)" / "portal_to_" = a click; a port's landing zone and X, Y, Z, class levels and cast time are its
+row in spells_us.txt (field 4 = zone, effect 83 / 88; the level columns are found on Ring of Feerrott = DRU 22).
+Corrections after the community Companion's seamFixes: Timorous Deep's docks go to Butcherblock, Oasis and the Field
+of Bone only, every other label there is a FIREPOT (one way out); the Ocean of Tears has no labelled map (docks
+added by hand); East Freeport's dock goes to the Ocean and Qeynos, not Butcherblock; Veeshan's Peak's click-out is
+dropped. LEAF zones (planes, Veeshan's Peak, New Sebilis Expedition, the Hole, Chardok, Sebilis, Kedge) start or end
+a route, never carry it. THE WALK: Dijkstra over (zone, the line you came in by); a leg = the run from where you
+arrived to the exit's spot (straight line × 1.3 at 39 units/s, the zone's median leg when a spot is unknown), plus
+12 s a zone line · 25 s a translocator · 15 s a click; dock to dock is 15 s. A port is cast where you stand, so it is
+only ever the FIRST step: `Plan` = the walk + one route per port of your classes at your level (one spell per class
+and landing zone, the earliest) + Gate to the bind zone, best first — Quickest by seconds, Fewest zones by crossings.
+A port that walks you back through your own zone is dropped; the side card lists the next two within reach of the
+best and always the walk. FOLLOWING: a 2 s poll of the zone — the route's next step reached = ticked (kept in
+`_walked`), anything else = planned again from where you are; at the destination "You are there". BIND ZONE: live
+lines "Bind Point: <zone>" and "You feel yourself bind to the area." (`TravelGuide.Memory.ProcessLine`, fed by the
+main window); `travel-view.json` keeps it with the last six destinations and the switches. Not in: port items,
+keys and faction locks, the path through a dungeon to its zone line. Checks in the ENGINE suite (`TravelChecks`).
 Race unlocks, resists (`ResistsView`, also in Fight history — LIGHT ON OPEN,
 30 Sep: a head per mob, tables only for open heads (the newest 5 open by
 themselves, a search opens its hits), 30 heads a page, search and live lines
@@ -465,7 +489,7 @@ corner-anchor (`window-<key>.json`). `TriggerManagerWindow` is the Manager
 Storage: `%APPDATA%\EQL_Assistant\` — `config.json` (no triggers),
 `loadouts\<slug>.json`, `respawns.json`, `raid-targets.json`,
 `raid-kills.json`, `loot.json`, `fights.json` (★-kept), `seen-spells.json`,
-`spell-durations.json`, `reincarnation.json`, `aliases.json`, `window-*.json`, `merged-logs\` (timestamped copies
+`spell-durations.json`, `reincarnation.json`, `aliases.json`, `travel-view.json`, `window-*.json`, `merged-logs\` (timestamped copies
 of merged-in log files — Reset & rebuild replays the followed log + all of
 these, so merged cross-machine history survives a reset).
 
@@ -658,7 +682,13 @@ these, so merged cross-machine history survives a reset).
   tier "Veeshan's Peak": Commander Grimsnarl, Venril`s Left Hand, Venril
   Sathir, Drolvarg Scoundrel, Phara Dar, Hoshkar, Nexona — the owner's drop
   listing (eqlwiki's zone page had six of them; its raid list's Silverwing,
-  Xygoz and Druushk are not in the zone). Every pack target needs a
+  Xygoz and Druushk are not in the zone). VENRIL SATHIR IS NOT SLAIN (rig log,
+  25 Dec): he leaves with "Venril Sathir shouts, 'ENOUGH!  While this fight…" and
+  no death line — that shout is his kill (`RaidKills.LeavingLines`), and his name
+  counts only in Veeshan's Peak (`OnlyIn`: Karnor's Castle has a quest mob of the
+  same name). The five-drolvarg pack (Brute, Shocktrooper, Mender, Tracker,
+  Scoundrel — the community Companion's "Drolvarg Looters") is counted by its
+  Scoundrel's death line. Every pack target needs a
   badge in `RaidGlyphs.ByTarget` (the meter suite checks; `crown` drawn for
   the royals). The raid checks live in the METER suite. ERAS AND WAYS IN
   (15 Dec, mock agreed): the Raid kills window has a Classic and a Kunark
@@ -677,7 +707,7 @@ these, so merged cross-machine history survives a reset).
   finds its loot already known — `BackfillLoot` gives the loot history to
   the kills WITHOUT drops, at startup and after every reparse.
   Entrances (owner's overview): a Voidling starts the raid — Faydedar's in
-  Lake of Ill Omen at -374, -342, 36 under the water; the three dragons' in
+  Lake of Ill Omen at -366.99, -320.89, 37.92 under the water (his own /loc, 29 Dec); the three dragons' in
   Skyfire Mountains at 2714, 2889, -76; Drusella's in Karnor's Castle at
   485.11, -1853.40, 26.88; Trakanon's in Old Sebilis at Juggs, -1334, 110,
   -176; Chardok has none, click a door at the castle, -520, 824, -136;
@@ -832,3 +862,11 @@ Spell library, Plane of Sky quest data, and the duration-learning +
 proc-detection designs come from
 [jmoyers/everquest-companion](https://github.com/jmoyers/everquest-companion)
 (MIT, © Josh Moyers) — keep the credit in README and release notes.
+
+COMPANION MOVED (owner, 29 Dec 2026): Josh Moyers has stopped his project; it lives on as the
+community fork [kaltinril/everquest-companion](https://github.com/kaltinril/everquest-companion)
+("EQ Legends Companion CE", branch `main_community`, releases tagged `community-X.Y.Z` — 0.1.77
+when he said so). FROM NOW ON that fork is the Companion we read — designs, data files, new
+ideas; jmoyers' repo is history (last push 26 Oct 2026). What we already converted stays
+credited to Josh Moyers; anything taken from the fork from here on is credited to the
+community edition beside him.

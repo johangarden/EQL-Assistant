@@ -204,7 +204,19 @@ public sealed class RaidKills
             return;
         }
 
-        if (!TryParseKill(body, out string mob)) return;
+        if (!TryParseKill(body, out string mob))
+        {
+            // A boss that never dies: its parting line is the kill.
+            string? left = null;
+            foreach (var (head, target) in LeavingLines)
+                if (body.StartsWith(head, StringComparison.Ordinal)) { left = target; break; }
+            if (left is null) return;
+            mob = left;
+        }
+
+        // A name two mobs share counts only in the raid's own zone (an unknown zone is let through).
+        if (OnlyIn.TryGetValue(mob, out string? home) && _zone.Length > 0
+            && !_zone.StartsWith(home, StringComparison.OrdinalIgnoreCase)) return;
 
         DateTime t = when ?? DateTime.Now;
 
@@ -333,6 +345,21 @@ public sealed class RaidKills
         SaveKills();
     }
 
+    // Venril Sathir (Veeshan's Peak) is beaten, not slain — rig log, 25 Dec 2026, no death line:
+    // "Venril Sathir shouts, 'ENOUGH!  While this fight, and indeed this whole expedition, has
+    // been most elucidating, I believe it's time I take my leave.'" That shout is his kill.
+    private static readonly (string Head, string Target)[] LeavingLines =
+    {
+        ("Venril Sathir shouts, 'ENOUGH!", "Venril Sathir"),
+    };
+
+    // Karnor's Castle has a quest mob of the same name; only the Veeshan's Peak one is the raid
+    // target (the community Companion's rule, 0.1.74).
+    private static readonly Dictionary<string, string> OnlyIn = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Venril Sathir"] = "Veeshan's Peak",
+    };
+
     /// <summary>Extract the victim from a death line ("(17)" level suffixes stripped).</summary>
     public static bool TryParseKill(string body, out string mob)
     {
@@ -445,7 +472,7 @@ public sealed class RaidKills
 
     private static readonly Dictionary<string, Entrance> Entrances = new(ArticleBlind.Instance)
     {
-        ["Faydedar"] = new(true, "Lake of Ill Omen", "under the water", -374, -342, 36),
+        ["Faydedar"] = new(true, "Lake of Ill Omen", "under the water", -366.99, -320.89, 37.92),
         ["Gorenaire"] = SkyfireVoidling,
         ["Talendor"] = SkyfireVoidling,
         ["Severilous"] = SkyfireVoidling,

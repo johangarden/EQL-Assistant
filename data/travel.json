@@ -1,0 +1,3423 @@
+{
+ "source": "Zone lines, docks and clicks: the EverQuest Legends client's own map files (maps/*.txt 'to_' labels), read 2026-12-30; port landings: the client's spells_us.txt; corrections for Timorous Deep, East Freeport's dock and the Ocean of Tears after EQ Legends Companion CE (kaltinril/everquest-companion, MIT)",
+ "zones": [
+  {
+   "id": "akanon",
+   "name": "Ak'Anon",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "arena",
+   "name": "The Arena",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "befallen",
+   "name": "Befallen",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "beholder",
+   "name": "The Gorge of King Xorbb",
+   "era": "classic",
+   "aliases": [
+    "Beholder",
+    "Gorge"
+   ]
+  },
+  {
+   "id": "blackburrow",
+   "name": "Blackburrow",
+   "era": "classic",
+   "aliases": [
+    "BB"
+   ]
+  },
+  {
+   "id": "butcher",
+   "name": "Butcherblock Mountains",
+   "era": "classic",
+   "aliases": [
+    "Butcherblock",
+    "Butcher",
+    "BBM"
+   ]
+  },
+  {
+   "id": "cauldron",
+   "name": "Dagnor's Cauldron",
+   "era": "classic",
+   "aliases": [
+    "Cauldron"
+   ]
+  },
+  {
+   "id": "cazicthule",
+   "name": "Temple of Cazic-Thule",
+   "era": "classic",
+   "aliases": [
+    "Cazic-Thule",
+    "Cazic Thule",
+    "CT"
+   ]
+  },
+  {
+   "id": "commons",
+   "name": "West Commonlands",
+   "era": "classic",
+   "aliases": [
+    "West Commons",
+    "WC"
+   ]
+  },
+  {
+   "id": "crushbone",
+   "name": "Clan Crushbone",
+   "era": "classic",
+   "aliases": [
+    "Crushbone",
+    "CB"
+   ]
+  },
+  {
+   "id": "eastkarana",
+   "name": "The Eastern Plains of Karana",
+   "era": "classic",
+   "aliases": [
+    "East Karana",
+    "EK"
+   ]
+  },
+  {
+   "id": "ecommons",
+   "name": "East Commonlands",
+   "era": "classic",
+   "aliases": [
+    "East Commons",
+    "EC"
+   ]
+  },
+  {
+   "id": "erudnext",
+   "name": "Erudin",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "erudnint",
+   "name": "Erudin Palace",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "erudsxing",
+   "name": "Erud's Crossing",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "everfrost",
+   "name": "Everfrost Peaks",
+   "era": "classic",
+   "aliases": [
+    "Everfrost"
+   ]
+  },
+  {
+   "id": "fearplane",
+   "name": "The Plane of Fear",
+   "era": "classic",
+   "aliases": [
+    "Fear"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "feerrott",
+   "name": "The Feerrott",
+   "era": "classic",
+   "aliases": [
+    "Feerott"
+   ]
+  },
+  {
+   "id": "felwithea",
+   "name": "Northern Felwithe",
+   "era": "classic",
+   "aliases": [
+    "North Felwithe",
+    "Felwithe"
+   ]
+  },
+  {
+   "id": "felwitheb",
+   "name": "Southern Felwithe",
+   "era": "classic",
+   "aliases": [
+    "South Felwithe"
+   ]
+  },
+  {
+   "id": "freporte",
+   "name": "East Freeport",
+   "era": "classic",
+   "aliases": [
+    "Freeport",
+    "EFP"
+   ]
+  },
+  {
+   "id": "freportn",
+   "name": "North Freeport",
+   "era": "classic",
+   "aliases": [
+    "NFP"
+   ]
+  },
+  {
+   "id": "freportw",
+   "name": "West Freeport",
+   "era": "classic",
+   "aliases": [
+    "WFP"
+   ]
+  },
+  {
+   "id": "gfaydark",
+   "name": "The Greater Faydark",
+   "era": "classic",
+   "aliases": [
+    "GFay"
+   ]
+  },
+  {
+   "id": "grobb",
+   "name": "Grobb",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "gukbottom",
+   "name": "The Ruins of Old Guk",
+   "era": "classic",
+   "aliases": [
+    "Lower Guk",
+    "Old Guk",
+    "Guk Bottom"
+   ]
+  },
+  {
+   "id": "guktop",
+   "name": "The City of Guk",
+   "era": "classic",
+   "aliases": [
+    "Upper Guk",
+    "Guk Top"
+   ]
+  },
+  {
+   "id": "halas",
+   "name": "Halas",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "hateplane",
+   "name": "The Plane of Hate",
+   "era": "classic",
+   "aliases": [
+    "Hate"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "highkeep",
+   "name": "High Keep",
+   "era": "classic",
+   "aliases": [
+    "HHK"
+   ]
+  },
+  {
+   "id": "highpass",
+   "name": "Highpass Hold",
+   "era": "classic",
+   "aliases": [
+    "HHP"
+   ]
+  },
+  {
+   "id": "hole",
+   "name": "The Ruins of Old Paineel",
+   "era": "classic",
+   "aliases": [
+    "The Hole",
+    "Hole",
+    "Old Paineel"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "innothule",
+   "name": "Innothule Swamp",
+   "era": "classic",
+   "aliases": [
+    "Inno"
+   ]
+  },
+  {
+   "id": "kaladima",
+   "name": "South Kaladim",
+   "era": "classic",
+   "aliases": [
+    "Kaladim"
+   ]
+  },
+  {
+   "id": "kaladimb",
+   "name": "North Kaladim",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "kedge",
+   "name": "Kedge Keep",
+   "era": "classic",
+   "aliases": [],
+   "leaf": true
+  },
+  {
+   "id": "kerraridge",
+   "name": "Kerra Isle",
+   "era": "classic",
+   "aliases": [
+    "Kerra Ridge"
+   ]
+  },
+  {
+   "id": "kithicor",
+   "name": "Kithicor Forest",
+   "era": "classic",
+   "aliases": [
+    "Kith"
+   ]
+  },
+  {
+   "id": "lakenerius",
+   "name": "Lake Nerius",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "lakerathe",
+   "name": "Lake Rathetear",
+   "era": "classic",
+   "aliases": [
+    "Lake Rathe"
+   ]
+  },
+  {
+   "id": "lavastorm",
+   "name": "The Lavastorm Mountains",
+   "era": "classic",
+   "aliases": [
+    "Lavastorm"
+   ]
+  },
+  {
+   "id": "lfaydark",
+   "name": "The Lesser Faydark",
+   "era": "classic",
+   "aliases": [
+    "LFay"
+   ]
+  },
+  {
+   "id": "mistmoore",
+   "name": "The Castle of Mistmoore",
+   "era": "classic",
+   "aliases": [
+    "Mistmoore",
+    "MM"
+   ]
+  },
+  {
+   "id": "misty",
+   "name": "Misty Thicket",
+   "era": "classic",
+   "aliases": [
+    "Misty"
+   ]
+  },
+  {
+   "id": "najena",
+   "name": "Najena",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "nektropos",
+   "name": "Nektropos Castle",
+   "era": "classic",
+   "aliases": [
+    "Castle Nektropos"
+   ]
+  },
+  {
+   "id": "nektulos",
+   "name": "Nektulos Forest",
+   "era": "classic",
+   "aliases": [
+    "Nek"
+   ]
+  },
+  {
+   "id": "neriaka",
+   "name": "Neriak - Foreign Quarter",
+   "era": "classic",
+   "aliases": [
+    "Neriak",
+    "Neriak Foreign Quarter"
+   ]
+  },
+  {
+   "id": "neriakb",
+   "name": "Neriak - Commons",
+   "era": "classic",
+   "aliases": [
+    "Neriak Commons"
+   ]
+  },
+  {
+   "id": "neriakc",
+   "name": "Neriak - Third Gate",
+   "era": "classic",
+   "aliases": [
+    "Neriak Third Gate"
+   ]
+  },
+  {
+   "id": "newsebexp",
+   "name": "New Sebilis Expedition",
+   "era": "classic",
+   "aliases": [
+    "New Sebilis",
+    "NSE"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "northkarana",
+   "name": "The Northern Plains of Karana",
+   "era": "classic",
+   "aliases": [
+    "North Karana",
+    "NK"
+   ]
+  },
+  {
+   "id": "nro",
+   "name": "The Northern Desert of Ro",
+   "era": "classic",
+   "aliases": [
+    "North Ro",
+    "NRo"
+   ]
+  },
+  {
+   "id": "oasis",
+   "name": "The Oasis of Marr",
+   "era": "classic",
+   "aliases": [
+    "Oasis"
+   ]
+  },
+  {
+   "id": "oggok",
+   "name": "Oggok",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "oot",
+   "name": "The Ocean of Tears",
+   "era": "classic",
+   "aliases": [
+    "OOT"
+   ]
+  },
+  {
+   "id": "paineel",
+   "name": "Paineel",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "paw",
+   "name": "The Lair of the Splitpaw",
+   "era": "classic",
+   "aliases": [
+    "Splitpaw",
+    "Paw"
+   ]
+  },
+  {
+   "id": "permafrost",
+   "name": "Permafrost Keep",
+   "era": "classic",
+   "aliases": [
+    "Permafrost",
+    "Perma"
+   ]
+  },
+  {
+   "id": "qcat",
+   "name": "The Qeynos Aqueduct System",
+   "era": "classic",
+   "aliases": [
+    "Qeynos Aquaduct System",
+    "Qeynos Catacombs",
+    "Qcat"
+   ]
+  },
+  {
+   "id": "qey2hh1",
+   "name": "The Western Plains of Karana",
+   "era": "classic",
+   "aliases": [
+    "West Karana",
+    "WK"
+   ]
+  },
+  {
+   "id": "qeynos",
+   "name": "South Qeynos",
+   "era": "classic",
+   "aliases": [
+    "Qeynos",
+    "SQ"
+   ]
+  },
+  {
+   "id": "qeynos2",
+   "name": "North Qeynos",
+   "era": "classic",
+   "aliases": [
+    "NQ"
+   ]
+  },
+  {
+   "id": "qeytoqrg",
+   "name": "Qeynos Hills",
+   "era": "classic",
+   "aliases": [
+    "QH"
+   ]
+  },
+  {
+   "id": "qrg",
+   "name": "Surefall Glade",
+   "era": "classic",
+   "aliases": [
+    "Surefall"
+   ]
+  },
+  {
+   "id": "rathemtn",
+   "name": "The Rathe Mountains",
+   "era": "classic",
+   "aliases": [
+    "Rathe"
+   ]
+  },
+  {
+   "id": "rivervale",
+   "name": "Rivervale",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "runnyeye",
+   "name": "The Liberated Citadel of Runnyeye",
+   "era": "classic",
+   "aliases": [
+    "Runnyeye"
+   ]
+  },
+  {
+   "id": "soldunga",
+   "name": "Solusek's Eye",
+   "era": "classic",
+   "aliases": [
+    "Sol A",
+    "SolA"
+   ]
+  },
+  {
+   "id": "soldungb",
+   "name": "Nagafen's Lair",
+   "era": "classic",
+   "aliases": [
+    "Sol B",
+    "SolB"
+   ]
+  },
+  {
+   "id": "soltemple",
+   "name": "The Temple of Solusek Ro",
+   "era": "classic",
+   "aliases": [
+    "Sol Temple",
+    "Temple of Sol Ro"
+   ]
+  },
+  {
+   "id": "southkarana",
+   "name": "The Southern Plains of Karana",
+   "era": "classic",
+   "aliases": [
+    "South Karana",
+    "SK"
+   ]
+  },
+  {
+   "id": "sro",
+   "name": "The Southern Desert of Ro",
+   "era": "classic",
+   "aliases": [
+    "South Ro",
+    "SRo"
+   ]
+  },
+  {
+   "id": "steamfont",
+   "name": "The Steamfont Mountains",
+   "era": "classic",
+   "aliases": [
+    "Steamfont"
+   ]
+  },
+  {
+   "id": "tox",
+   "name": "Toxxulia Forest",
+   "era": "classic",
+   "aliases": [
+    "Toxullia Forest",
+    "Tox"
+   ]
+  },
+  {
+   "id": "unrest",
+   "name": "The Estate of Unrest",
+   "era": "classic",
+   "aliases": [
+    "Unrest"
+   ]
+  },
+  {
+   "id": "warrens",
+   "name": "The Warrens",
+   "era": "classic",
+   "aliases": []
+  },
+  {
+   "id": "airplane",
+   "name": "The Plane of Sky",
+   "era": "classic",
+   "aliases": [
+    "Sky",
+    "Plane of Air"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "timorous",
+   "name": "Timorous Deep",
+   "era": "kunark",
+   "aliases": [
+    "TD"
+   ]
+  },
+  {
+   "id": "burningwood",
+   "name": "The Burning Woods",
+   "era": "kunark",
+   "aliases": [
+    "Burning Wood",
+    "BW"
+   ]
+  },
+  {
+   "id": "cabeast",
+   "name": "East Cabilis",
+   "era": "kunark",
+   "aliases": [
+    "Cabilis",
+    "Cabilis East"
+   ]
+  },
+  {
+   "id": "cabwest",
+   "name": "West Cabilis",
+   "era": "kunark",
+   "aliases": [
+    "Cabilis",
+    "Cabilis West"
+   ]
+  },
+  {
+   "id": "charasis",
+   "name": "The Howling Stones",
+   "era": "kunark",
+   "aliases": [
+    "Charasis",
+    "HS"
+   ]
+  },
+  {
+   "id": "chardok",
+   "name": "Chardok",
+   "era": "kunark",
+   "aliases": [],
+   "leaf": true
+  },
+  {
+   "id": "citymist",
+   "name": "The City of Mist",
+   "era": "kunark",
+   "aliases": [
+    "COM"
+   ]
+  },
+  {
+   "id": "dalnir",
+   "name": "The Crypt of Dalnir",
+   "era": "kunark",
+   "aliases": [
+    "Dalnir"
+   ]
+  },
+  {
+   "id": "dreadlands",
+   "name": "The Dreadlands",
+   "era": "kunark",
+   "aliases": [
+    "DL"
+   ]
+  },
+  {
+   "id": "droga",
+   "name": "The Temple of Droga",
+   "era": "kunark",
+   "aliases": [
+    "Droga"
+   ]
+  },
+  {
+   "id": "emeraldjungle",
+   "name": "The Emerald Jungle",
+   "era": "kunark",
+   "aliases": [
+    "EJ"
+   ]
+  },
+  {
+   "id": "fieldofbone",
+   "name": "The Field of Bone",
+   "era": "kunark",
+   "aliases": [
+    "FOB"
+   ]
+  },
+  {
+   "id": "firiona",
+   "name": "Tomar's Terrorfields",
+   "era": "kunark",
+   "aliases": [
+    "Firiona Vie",
+    "FV",
+    "Terrorfields"
+   ]
+  },
+  {
+   "id": "frontiermtns",
+   "name": "Frontier Mountains",
+   "era": "kunark",
+   "aliases": [
+    "FM"
+   ]
+  },
+  {
+   "id": "kaesora",
+   "name": "Kaesora",
+   "era": "kunark",
+   "aliases": []
+  },
+  {
+   "id": "karnor",
+   "name": "Karnor's Castle",
+   "era": "kunark",
+   "aliases": [
+    "Karnor",
+    "KC"
+   ]
+  },
+  {
+   "id": "kurn",
+   "name": "Kurn's Tower",
+   "era": "kunark",
+   "aliases": [
+    "Kurn"
+   ]
+  },
+  {
+   "id": "lakeofillomen",
+   "name": "Lake of Ill Omen",
+   "era": "kunark",
+   "aliases": [
+    "LOIO"
+   ]
+  },
+  {
+   "id": "nurga",
+   "name": "The Mines of Nurga",
+   "era": "kunark",
+   "aliases": [
+    "Nurga"
+   ]
+  },
+  {
+   "id": "overthere",
+   "name": "The Overthere",
+   "era": "kunark",
+   "aliases": [
+    "OT"
+   ]
+  },
+  {
+   "id": "sebilis",
+   "name": "The Ruins of Sebilis",
+   "era": "kunark",
+   "aliases": [
+    "Old Sebilis",
+    "Sebilis",
+    "Seb"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "skyfire",
+   "name": "The Skyfire Mountains",
+   "era": "kunark",
+   "aliases": [
+    "Skyfire"
+   ]
+  },
+  {
+   "id": "swampofnohope",
+   "name": "The Swamp of No Hope",
+   "era": "kunark",
+   "aliases": [
+    "SONH"
+   ]
+  },
+  {
+   "id": "trakanon",
+   "name": "Trakanon's Teeth",
+   "era": "kunark",
+   "aliases": [
+    "TT"
+   ]
+  },
+  {
+   "id": "veeshan",
+   "name": "Veeshan's Peak",
+   "era": "kunark",
+   "aliases": [
+    "VP"
+   ],
+   "leaf": true
+  },
+  {
+   "id": "warslikswood",
+   "name": "The Warsliks Woods",
+   "era": "kunark",
+   "aliases": [
+    "Warslik's Woods",
+    "WW"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "akanon",
+   "to": "steamfont",
+   "kind": "walk",
+   "x": -78,
+   "y": 61,
+   "z": -1,
+   "label": "to_The_Steamfont_Mountains"
+  },
+  {
+   "from": "arena",
+   "to": "lakerathe",
+   "kind": "walk",
+   "x": -859,
+   "y": -61,
+   "z": 12,
+   "label": "to_Lake_Rathetear"
+  },
+  {
+   "from": "befallen",
+   "to": "commons",
+   "kind": "walk",
+   "x": 32,
+   "y": -76,
+   "z": -1,
+   "label": "to_West_Commonlands"
+  },
+  {
+   "from": "beholder",
+   "to": "eastkarana",
+   "kind": "walk",
+   "x": -475,
+   "y": -1210,
+   "z": 31,
+   "label": "to_The_Eastern_Plains_of_Karana"
+  },
+  {
+   "from": "beholder",
+   "to": "runnyeye",
+   "kind": "walk",
+   "x": -1837,
+   "y": 903,
+   "z": 2,
+   "label": "to_The_Liberated_Citadel_of_Runnyeye"
+  },
+  {
+   "from": "blackburrow",
+   "to": "everfrost",
+   "kind": "walk",
+   "x": -343,
+   "y": 91,
+   "z": -1,
+   "label": "to_Everfrost_Peaks"
+  },
+  {
+   "from": "blackburrow",
+   "to": "qeytoqrg",
+   "kind": "walk",
+   "x": 26,
+   "y": -163,
+   "z": -1,
+   "label": "to_Qeynos_Hills"
+  },
+  {
+   "from": "burningwood",
+   "to": "chardok",
+   "kind": "walk",
+   "x": -4148,
+   "y": 7040,
+   "z": -237,
+   "label": "to_Chardok"
+  },
+  {
+   "from": "burningwood",
+   "to": "dreadlands",
+   "kind": "walk",
+   "x": -767,
+   "y": -4606,
+   "z": 196,
+   "label": "to_The_Dreadlands"
+  },
+  {
+   "from": "burningwood",
+   "to": "frontiermtns",
+   "kind": "walk",
+   "x": -4659,
+   "y": -2902,
+   "z": -37,
+   "label": "to_Frontier_Mountains"
+  },
+  {
+   "from": "burningwood",
+   "to": "skyfire",
+   "kind": "walk",
+   "x": 1735,
+   "y": 5040,
+   "z": -164,
+   "label": "to_Skyfire_Mountains"
+  },
+  {
+   "from": "butcher",
+   "to": "cauldron",
+   "kind": "walk",
+   "x": -313,
+   "y": -2967,
+   "z": -1,
+   "label": "to_Dagnor's_Cauldron"
+  },
+  {
+   "from": "butcher",
+   "to": "gfaydark",
+   "kind": "walk",
+   "x": -3061,
+   "y": -1316,
+   "z": 0,
+   "label": "to_The_Greater_Faydark"
+  },
+  {
+   "from": "butcher",
+   "to": "kaladima",
+   "kind": "walk",
+   "x": -181,
+   "y": 3117,
+   "z": 0,
+   "label": "to_South_Kaladim"
+  },
+  {
+   "from": "butcher",
+   "to": "oot",
+   "kind": "dock",
+   "x": 3256,
+   "y": 1354,
+   "z": 9,
+   "label": "to_The_Ocean_of_Tears_(boat_or_translocator)"
+  },
+  {
+   "from": "butcher",
+   "to": "timorous",
+   "kind": "dock",
+   "x": 3179,
+   "y": 852,
+   "z": 8,
+   "label": "to_Timorous_Deep_(translocator)"
+  },
+  {
+   "from": "cabeast",
+   "to": "cabwest",
+   "kind": "walk"
+  },
+  {
+   "from": "cabeast",
+   "to": "fieldofbone",
+   "kind": "walk",
+   "x": -417,
+   "y": 1356,
+   "z": -1,
+   "label": "to_The_Field_of_Bone"
+  },
+  {
+   "from": "cabeast",
+   "to": "lakeofillomen",
+   "kind": "walk",
+   "x": 767,
+   "y": -783,
+   "z": 0,
+   "label": "to_Lake_of_Ill_Omen"
+  },
+  {
+   "from": "cabeast",
+   "to": "swampofnohope",
+   "kind": "walk",
+   "x": -455,
+   "y": -276,
+   "z": -1,
+   "label": "to_The_Swamp_of_No_Hope"
+  },
+  {
+   "from": "cabeast",
+   "to": "warslikswood",
+   "kind": "walk",
+   "x": 1125,
+   "y": 868,
+   "z": -1,
+   "label": "to_Warsliks_Woods"
+  },
+  {
+   "from": "cabwest",
+   "to": "cabeast",
+   "kind": "walk",
+   "x": 322,
+   "y": -75,
+   "z": 8,
+   "label": "to_East_Cabilis"
+  },
+  {
+   "from": "cabwest",
+   "to": "lakeofillomen",
+   "kind": "walk",
+   "x": 767,
+   "y": -783,
+   "z": 0,
+   "label": "to_Lake_of_ill_Omen"
+  },
+  {
+   "from": "cabwest",
+   "to": "warslikswood",
+   "kind": "walk",
+   "x": 1311,
+   "y": 667,
+   "z": 0,
+   "label": "to_Warslik's_Woods"
+  },
+  {
+   "from": "cauldron",
+   "to": "butcher",
+   "kind": "walk",
+   "x": 267,
+   "y": 2862,
+   "z": 470,
+   "label": "to_The_Butcherblock_Mountains"
+  },
+  {
+   "from": "cauldron",
+   "to": "kedge",
+   "kind": "walk",
+   "x": -1011,
+   "y": -1200,
+   "z": -335,
+   "label": "to_Kedge_Keep"
+  },
+  {
+   "from": "cauldron",
+   "to": "unrest",
+   "kind": "walk",
+   "x": -627,
+   "y": -2046,
+   "z": 89,
+   "label": "to_The_Estate_of_Unrest"
+  },
+  {
+   "from": "cazicthule",
+   "to": "feerrott",
+   "kind": "walk",
+   "x": -66,
+   "y": 27,
+   "z": 0,
+   "label": "to_The_Feerrott"
+  },
+  {
+   "from": "charasis",
+   "to": "overthere",
+   "kind": "walk",
+   "x": -729,
+   "y": -9,
+   "z": 19,
+   "label": "to_The_Overthere"
+  },
+  {
+   "from": "chardok",
+   "to": "burningwood",
+   "kind": "walk",
+   "x": 853,
+   "y": 121,
+   "z": 99,
+   "label": "to_The_Burning_Woods"
+  },
+  {
+   "from": "citymist",
+   "to": "emeraldjungle",
+   "kind": "walk",
+   "x": -852,
+   "y": 0,
+   "z": -1,
+   "label": "to_The_Emerald_Jungle"
+  },
+  {
+   "from": "commons",
+   "to": "befallen",
+   "kind": "walk",
+   "x": 596,
+   "y": -1160,
+   "z": -42,
+   "label": "to_Befallen"
+  },
+  {
+   "from": "commons",
+   "to": "ecommons",
+   "kind": "walk",
+   "x": -1604,
+   "y": -25,
+   "z": -74,
+   "label": "to_East_Commonlands"
+  },
+  {
+   "from": "commons",
+   "to": "kithicor",
+   "kind": "walk",
+   "x": 4211,
+   "y": 906,
+   "z": -51,
+   "label": "to_Kithicor_Forest"
+  },
+  {
+   "from": "crushbone",
+   "to": "gfaydark",
+   "kind": "walk",
+   "x": 163,
+   "y": -700,
+   "z": -1,
+   "label": "to_The_Greater_Faydark"
+  },
+  {
+   "from": "dalnir",
+   "to": "warslikswood",
+   "kind": "walk",
+   "x": -735,
+   "y": 291,
+   "z": -85,
+   "label": "to_Warsliks_Woods"
+  },
+  {
+   "from": "dreadlands",
+   "to": "burningwood",
+   "kind": "walk",
+   "x": -748,
+   "y": 3151,
+   "z": 210,
+   "label": "to_The_Burning_Woods"
+  },
+  {
+   "from": "dreadlands",
+   "to": "firiona",
+   "kind": "walk",
+   "x": -6113,
+   "y": 297,
+   "z": 134,
+   "label": "to_Tomar's_Terrorfields"
+  },
+  {
+   "from": "dreadlands",
+   "to": "frontiermtns",
+   "kind": "walk",
+   "x": -3502,
+   "y": 2296,
+   "z": 134,
+   "label": "to_Frontier_Mountains"
+  },
+  {
+   "from": "dreadlands",
+   "to": "karnor",
+   "kind": "walk",
+   "x": -1865,
+   "y": 599,
+   "z": 22,
+   "label": "to_Karnor's_Castle"
+  },
+  {
+   "from": "droga",
+   "to": "frontiermtns",
+   "kind": "walk",
+   "x": 359,
+   "y": 1385,
+   "z": -1,
+   "label": "to_Frontier_Mountains"
+  },
+  {
+   "from": "droga",
+   "to": "nurga",
+   "kind": "walk",
+   "x": -920,
+   "y": -1314,
+   "z": -81,
+   "label": "to_The_Mines_of_Nurga"
+  },
+  {
+   "from": "eastkarana",
+   "to": "beholder",
+   "kind": "walk",
+   "x": -1989,
+   "y": 3647,
+   "z": 0,
+   "label": "to_The_Gorge_of_King_Xorbb"
+  },
+  {
+   "from": "eastkarana",
+   "to": "highpass",
+   "kind": "walk",
+   "x": -8334,
+   "y": -3079,
+   "z": 691,
+   "label": "to_Highpass_Hold"
+  },
+  {
+   "from": "eastkarana",
+   "to": "northkarana",
+   "kind": "walk",
+   "x": 1223,
+   "y": 9,
+   "z": -38,
+   "label": "to_The_Northern_Plains_of_Karana"
+  },
+  {
+   "from": "ecommons",
+   "to": "commons",
+   "kind": "walk",
+   "x": 4977,
+   "y": 9,
+   "z": 6,
+   "label": "to_West_Commonlands"
+  },
+  {
+   "from": "ecommons",
+   "to": "freportw",
+   "kind": "walk",
+   "x": -1567,
+   "y": 50,
+   "z": -55,
+   "label": "to_West_Freeport"
+  },
+  {
+   "from": "ecommons",
+   "to": "nektulos",
+   "kind": "walk",
+   "x": 620,
+   "y": 1482,
+   "z": -22,
+   "label": "to_Nektulos_Forest"
+  },
+  {
+   "from": "ecommons",
+   "to": "nro",
+   "kind": "walk",
+   "x": -156,
+   "y": -2464,
+   "z": -1,
+   "label": "to_The_Northern_Desert_of_Ro"
+  },
+  {
+   "from": "emeraldjungle",
+   "to": "citymist",
+   "kind": "walk",
+   "x": -1913,
+   "y": 301,
+   "z": -336,
+   "label": "to_The_City_of_Mist"
+  },
+  {
+   "from": "emeraldjungle",
+   "to": "fieldofbone",
+   "kind": "walk",
+   "x": 5142,
+   "y": -1603,
+   "z": -14,
+   "label": "to_The_Field_of_Bone"
+  },
+  {
+   "from": "emeraldjungle",
+   "to": "trakanon",
+   "kind": "walk",
+   "x": 1513,
+   "y": -3319,
+   "z": -345,
+   "label": "to_Trakanon's_Teeth"
+  },
+  {
+   "from": "erudnext",
+   "to": "erudnint",
+   "kind": "walk",
+   "x": -183,
+   "y": -645,
+   "z": 69,
+   "label": "to_Erudin_Palace"
+  },
+  {
+   "from": "erudnext",
+   "to": "erudsxing",
+   "kind": "dock",
+   "x": -336,
+   "y": 50,
+   "z": 20,
+   "label": "to_Erud's_Crossing_(ferry_to_ship)"
+  },
+  {
+   "from": "erudnext",
+   "to": "tox",
+   "kind": "walk",
+   "x": -184,
+   "y": -1549,
+   "z": -49,
+   "label": "to_Toxxulia_Forest"
+  },
+  {
+   "from": "erudnint",
+   "to": "erudnext",
+   "kind": "walk",
+   "x": 807,
+   "y": 712,
+   "z": 1,
+   "label": "to_Erudin"
+  },
+  {
+   "from": "erudsxing",
+   "to": "erudnext",
+   "kind": "dock",
+   "x": 666,
+   "y": -1773,
+   "z": -1,
+   "label": "to_Erudin_or_South_Qeynos_(boat_or_translocator)"
+  },
+  {
+   "from": "erudsxing",
+   "to": "qeynos",
+   "kind": "dock",
+   "x": 666,
+   "y": -1773,
+   "z": -1,
+   "label": "to_Erudin_or_South_Qeynos_(boat_or_translocator)"
+  },
+  {
+   "from": "everfrost",
+   "to": "blackburrow",
+   "kind": "walk",
+   "x": -507,
+   "y": -3009,
+   "z": -114,
+   "label": "to_Blackburrow"
+  },
+  {
+   "from": "everfrost",
+   "to": "halas",
+   "kind": "walk",
+   "x": 372,
+   "y": 3724,
+   "z": -1,
+   "label": "to_Halas"
+  },
+  {
+   "from": "everfrost",
+   "to": "permafrost",
+   "kind": "walk",
+   "x": -7039,
+   "y": 2018,
+   "z": -65,
+   "label": "to_Permafrost_Keep"
+  },
+  {
+   "from": "fearplane",
+   "to": "feerrott",
+   "kind": "portal",
+   "x": 482,
+   "y": 857,
+   "z": 141,
+   "label": "portal_to_The_Feerrott"
+  },
+  {
+   "from": "feerrott",
+   "to": "cazicthule",
+   "kind": "walk",
+   "x": -108,
+   "y": -1451,
+   "z": 47,
+   "label": "to_Temple_of_Cazic-Thule"
+  },
+  {
+   "from": "feerrott",
+   "to": "fearplane",
+   "kind": "portal",
+   "x": 2607,
+   "y": -2336,
+   "z": 5,
+   "label": "portal_to_The_Plane_of_Fear"
+  },
+  {
+   "from": "feerrott",
+   "to": "innothule",
+   "kind": "walk",
+   "x": -3114,
+   "y": -1119,
+   "z": -13,
+   "label": "to_Innothule_Swamp"
+  },
+  {
+   "from": "feerrott",
+   "to": "oggok",
+   "kind": "walk",
+   "x": 808,
+   "y": 1655,
+   "z": 56,
+   "label": "to_Oggok"
+  },
+  {
+   "from": "feerrott",
+   "to": "rathemtn",
+   "kind": "walk",
+   "x": 3428,
+   "y": 359,
+   "z": -1,
+   "label": "to_The_Rathe_Mountains"
+  },
+  {
+   "from": "felwithea",
+   "to": "felwitheb",
+   "kind": "walk",
+   "x": -721,
+   "y": 344,
+   "z": -15,
+   "label": "to_Southern_Felwithe"
+  },
+  {
+   "from": "felwithea",
+   "to": "gfaydark",
+   "kind": "walk",
+   "x": 197,
+   "y": 41,
+   "z": -1,
+   "label": "to_The_Greater_Faydark"
+  },
+  {
+   "from": "felwitheb",
+   "to": "felwithea",
+   "kind": "walk",
+   "x": -834,
+   "y": 233,
+   "z": -15,
+   "label": "to_Northern_Felwithe"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "cabeast",
+   "kind": "walk",
+   "x": 3592,
+   "y": -2633,
+   "z": 3,
+   "label": "to_Cabilis"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "emeraldjungle",
+   "kind": "walk",
+   "x": -1072,
+   "y": -1895,
+   "z": -10,
+   "label": "to_The_Emerald_Jungle"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "kaesora",
+   "kind": "walk",
+   "x": -168,
+   "y": -1894,
+   "z": -132,
+   "label": "to_Kaesora"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "kurn",
+   "kind": "walk",
+   "x": 995,
+   "y": 452,
+   "z": 61,
+   "label": "to_Kurn's_Tower"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "swampofnohope",
+   "kind": "walk",
+   "x": 1046,
+   "y": -3078,
+   "z": 11,
+   "label": "to_The_Swamp_of_No_Hope"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "timorous",
+   "kind": "dock",
+   "x": 1746,
+   "y": 2271,
+   "z": -153,
+   "label": "to_Timorous_Deep_(translocator)"
+  },
+  {
+   "from": "fieldofbone",
+   "to": "warslikswood",
+   "kind": "walk",
+   "x": 4046,
+   "y": 1410,
+   "z": -1,
+   "label": "to_Warsliks_Woods"
+  },
+  {
+   "from": "firiona",
+   "to": "dreadlands",
+   "kind": "walk",
+   "x": 6033,
+   "y": 226,
+   "z": -84,
+   "label": "to_The_Dreadlands"
+  },
+  {
+   "from": "firiona",
+   "to": "lakeofillomen",
+   "kind": "walk",
+   "x": 3461,
+   "y": 1229,
+   "z": 204,
+   "label": "to_Lake_of_Ill_Omen"
+  },
+  {
+   "from": "firiona",
+   "to": "swampofnohope",
+   "kind": "walk",
+   "x": 2795,
+   "y": 4285,
+   "z": -76,
+   "label": "to_Swamp_of_No_Hope"
+  },
+  {
+   "from": "freporte",
+   "to": "airplane",
+   "kind": "portal",
+   "x": -1205,
+   "y": -419,
+   "z": -52,
+   "label": "portal_to_The_Plane_of_Sky_(click)"
+  },
+  {
+   "from": "freporte",
+   "to": "freportw",
+   "kind": "walk",
+   "x": -355,
+   "y": 446,
+   "z": -29,
+   "label": "to_West_Freeport"
+  },
+  {
+   "from": "freporte",
+   "to": "nro",
+   "kind": "walk",
+   "x": -713,
+   "y": -1236,
+   "z": -57,
+   "label": "to_The_Northern_Desert_of_Ro"
+  },
+  {
+   "from": "freporte",
+   "to": "oot",
+   "kind": "dock",
+   "x": -1036,
+   "y": -16,
+   "z": -57,
+   "label": "to_Butcherblock/Ocean_of_Tears/Qeynos"
+  },
+  {
+   "from": "freporte",
+   "to": "qeynos",
+   "kind": "dock",
+   "x": -1036,
+   "y": -16,
+   "z": -57,
+   "label": "to_Butcherblock/Ocean_of_Tears/Qeynos"
+  },
+  {
+   "from": "freportn",
+   "to": "freportw",
+   "kind": "walk",
+   "x": -81,
+   "y": -354,
+   "z": -29,
+   "label": "to_West_Freeport"
+  },
+  {
+   "from": "freportw",
+   "to": "ecommons",
+   "kind": "walk",
+   "x": 761,
+   "y": -23,
+   "z": -29,
+   "label": "to_East_Commonlands"
+  },
+  {
+   "from": "freportw",
+   "to": "freporte",
+   "kind": "walk",
+   "x": -623,
+   "y": -390,
+   "z": -29,
+   "label": "to_East_Freeport"
+  },
+  {
+   "from": "freportw",
+   "to": "freportn",
+   "kind": "walk",
+   "x": -127,
+   "y": 215,
+   "z": -15,
+   "label": "to_North_Freeport"
+  },
+  {
+   "from": "frontiermtns",
+   "to": "burningwood",
+   "kind": "walk",
+   "x": 4343,
+   "y": -2279,
+   "z": -465,
+   "label": "to_The_Burning_Woods"
+  },
+  {
+   "from": "frontiermtns",
+   "to": "dreadlands",
+   "kind": "walk",
+   "x": -3308,
+   "y": -3827,
+   "z": -351,
+   "label": "to_The_Dreadlands"
+  },
+  {
+   "from": "frontiermtns",
+   "to": "droga",
+   "kind": "walk",
+   "x": 2962,
+   "y": 3298,
+   "z": 341,
+   "label": "to_The_Temple_of_Droga"
+  },
+  {
+   "from": "frontiermtns",
+   "to": "lakeofillomen",
+   "kind": "walk",
+   "x": -4490,
+   "y": -434,
+   "z": 115,
+   "label": "to_The_Lake_of_Ill_Omen"
+  },
+  {
+   "from": "frontiermtns",
+   "to": "nurga",
+   "kind": "walk",
+   "x": -539,
+   "y": -2694,
+   "z": -501,
+   "label": "to_The_Mines_of_Nurga"
+  },
+  {
+   "from": "frontiermtns",
+   "to": "overthere",
+   "kind": "walk",
+   "x": 1411,
+   "y": 5752,
+   "z": 365,
+   "label": "to_The_Overthere"
+  },
+  {
+   "from": "gfaydark",
+   "to": "butcher",
+   "kind": "walk",
+   "x": 2642,
+   "y": -1628,
+   "z": -1,
+   "label": "to_Butcherblock_Mountains"
+  },
+  {
+   "from": "gfaydark",
+   "to": "crushbone",
+   "kind": "walk",
+   "x": -51,
+   "y": 2585,
+   "z": 15,
+   "label": "to_Clan_Crushbone"
+  },
+  {
+   "from": "gfaydark",
+   "to": "felwithea",
+   "kind": "walk",
+   "x": -2596,
+   "y": -1939,
+   "z": 20,
+   "label": "to_Northern_Felwithe"
+  },
+  {
+   "from": "gfaydark",
+   "to": "lfaydark",
+   "kind": "walk",
+   "x": -1077,
+   "y": -2589,
+   "z": -1,
+   "label": "to_The_Lesser_Faydark"
+  },
+  {
+   "from": "grobb",
+   "to": "innothule",
+   "kind": "walk",
+   "x": 50,
+   "y": -110,
+   "z": -1,
+   "label": "to_Innothule_Swamp"
+  },
+  {
+   "from": "gukbottom",
+   "to": "guktop",
+   "kind": "walk",
+   "x": -33,
+   "y": 1510,
+   "z": -100,
+   "label": "to_The_City_of_Guk"
+  },
+  {
+   "from": "gukbottom",
+   "to": "innothule",
+   "kind": "portal",
+   "x": 77,
+   "y": -125,
+   "z": -239,
+   "label": "portal_to_Innothule_Swamp"
+  },
+  {
+   "from": "guktop",
+   "to": "gukbottom",
+   "kind": "walk",
+   "x": -191,
+   "y": 1196,
+   "z": -85,
+   "label": "to_The_Ruins_of_Old_Guk"
+  },
+  {
+   "from": "guktop",
+   "to": "innothule",
+   "kind": "walk",
+   "x": 36,
+   "y": -61,
+   "z": -1,
+   "label": "to_Innothule_Swamp"
+  },
+  {
+   "from": "halas",
+   "to": "everfrost",
+   "kind": "walk",
+   "x": -75,
+   "y": -682,
+   "z": -1,
+   "label": "to_Everfrost_Peaks"
+  },
+  {
+   "from": "highkeep",
+   "to": "highpass",
+   "kind": "walk",
+   "x": 93,
+   "y": 60,
+   "z": -1,
+   "label": "to_Highpass_Hold"
+  },
+  {
+   "from": "highpass",
+   "to": "eastkarana",
+   "kind": "walk",
+   "x": 106,
+   "y": 833,
+   "z": -1,
+   "label": "to_East_Karana"
+  },
+  {
+   "from": "highpass",
+   "to": "highkeep",
+   "kind": "walk",
+   "x": -104,
+   "y": -16,
+   "z": -1,
+   "label": "to_High_Keep"
+  },
+  {
+   "from": "highpass",
+   "to": "kithicor",
+   "kind": "walk",
+   "x": 92,
+   "y": -975,
+   "z": -1,
+   "label": "to_Kithicor_Forest"
+  },
+  {
+   "from": "hole",
+   "to": "erudnint",
+   "kind": "portal",
+   "x": 322,
+   "y": 47,
+   "z": -386,
+   "label": "portal_to_Erudin_Palace"
+  },
+  {
+   "from": "hole",
+   "to": "neriakc",
+   "kind": "portal",
+   "x": 346,
+   "y": 71,
+   "z": -386,
+   "label": "portal_to_Neriak_-_Third_Gate"
+  },
+  {
+   "from": "hole",
+   "to": "paineel",
+   "kind": "walk",
+   "x": -941,
+   "y": 618,
+   "z": -99,
+   "label": "to_Paineel"
+  },
+  {
+   "from": "innothule",
+   "to": "feerrott",
+   "kind": "walk",
+   "x": 1860,
+   "y": -1113,
+   "z": -13,
+   "label": "to_The_Feerott"
+  },
+  {
+   "from": "innothule",
+   "to": "grobb",
+   "kind": "walk",
+   "x": -617,
+   "y": -2783,
+   "z": -35,
+   "label": "to_Grobb"
+  },
+  {
+   "from": "innothule",
+   "to": "guktop",
+   "kind": "walk",
+   "x": -816,
+   "y": 146,
+   "z": -12,
+   "label": "to_The_City_of_Guk"
+  },
+  {
+   "from": "innothule",
+   "to": "sro",
+   "kind": "walk",
+   "x": 1165,
+   "y": 2536,
+   "z": -30,
+   "label": "to_The_Southern_Desert_of_Ro"
+  },
+  {
+   "from": "kaesora",
+   "to": "fieldofbone",
+   "kind": "walk",
+   "x": 40,
+   "y": 369,
+   "z": 95,
+   "label": "to_The_Field_of_Bone"
+  },
+  {
+   "from": "kaladima",
+   "to": "butcher",
+   "kind": "walk",
+   "x": 40,
+   "y": -57,
+   "z": -1,
+   "label": "to_Butcherblock_Mountains"
+  },
+  {
+   "from": "kaladima",
+   "to": "kaladimb",
+   "kind": "walk",
+   "x": 330,
+   "y": 412,
+   "z": -22,
+   "label": "to_North_Kaladim"
+  },
+  {
+   "from": "kaladimb",
+   "to": "kaladima",
+   "kind": "walk",
+   "x": -230,
+   "y": 360,
+   "z": -1,
+   "label": "to_South_Kaladim"
+  },
+  {
+   "from": "karnor",
+   "to": "dreadlands",
+   "kind": "walk",
+   "x": 370,
+   "y": 118,
+   "z": -1,
+   "label": "to_The_Dreadlands"
+  },
+  {
+   "from": "kedge",
+   "to": "cauldron",
+   "kind": "walk",
+   "x": 30,
+   "y": 129,
+   "z": 299,
+   "label": "to_Dagnor's_Cauldron"
+  },
+  {
+   "from": "kerraridge",
+   "to": "tox",
+   "kind": "walk",
+   "x": -928,
+   "y": 413,
+   "z": 19,
+   "label": "to_Toxxulia_Forest"
+  },
+  {
+   "from": "kithicor",
+   "to": "commons",
+   "kind": "walk",
+   "x": -1100,
+   "y": 1429,
+   "z": -53,
+   "label": "to_West_Commonlands"
+  },
+  {
+   "from": "kithicor",
+   "to": "highpass",
+   "kind": "walk",
+   "x": 4895,
+   "y": 542,
+   "z": 689,
+   "label": "to_Highpass_Hold"
+  },
+  {
+   "from": "kithicor",
+   "to": "rivervale",
+   "kind": "walk",
+   "x": 3825,
+   "y": 2014,
+   "z": 461,
+   "label": "to_Rivervale"
+  },
+  {
+   "from": "kurn",
+   "to": "fieldofbone",
+   "kind": "walk",
+   "x": -270,
+   "y": 73,
+   "z": -103,
+   "label": "to_The_Field_of_Bone"
+  },
+  {
+   "from": "lakenerius",
+   "to": "nektropos",
+   "kind": "walk",
+   "x": -875,
+   "y": 2630,
+   "z": -18,
+   "label": "to_Castle_Nektropos"
+  },
+  {
+   "from": "lakenerius",
+   "to": "nektulos",
+   "kind": "walk",
+   "x": -1328,
+   "y": -386,
+   "z": -19,
+   "label": "to_Nektulos_Forest"
+  },
+  {
+   "from": "lakeofillomen",
+   "to": "cabeast",
+   "kind": "walk",
+   "x": -6698,
+   "y": 6416,
+   "z": 34,
+   "label": "to_Cabilis"
+  },
+  {
+   "from": "lakeofillomen",
+   "to": "cabwest",
+   "kind": "walk"
+  },
+  {
+   "from": "lakeofillomen",
+   "to": "firiona",
+   "kind": "walk",
+   "x": -4314,
+   "y": 1300,
+   "z": 226,
+   "label": "to_Tomar's_Terrorfields"
+  },
+  {
+   "from": "lakeofillomen",
+   "to": "frontiermtns",
+   "kind": "walk",
+   "x": 3226,
+   "y": -399,
+   "z": 108,
+   "label": "to_Frontier_Mountains"
+  },
+  {
+   "from": "lakeofillomen",
+   "to": "warslikswood",
+   "kind": "walk",
+   "x": 1158,
+   "y": 4323,
+   "z": 47,
+   "label": "to_Warsliks_Woods"
+  },
+  {
+   "from": "lakerathe",
+   "to": "arena",
+   "kind": "walk",
+   "x": 2680,
+   "y": 2351,
+   "z": 91,
+   "label": "to_The_Arena"
+  },
+  {
+   "from": "lakerathe",
+   "to": "rathemtn",
+   "kind": "walk",
+   "x": -2255,
+   "y": 2555,
+   "z": 1,
+   "label": "to_The_Rathe_Mountains"
+  },
+  {
+   "from": "lakerathe",
+   "to": "southkarana",
+   "kind": "walk",
+   "x": 1160,
+   "y": 4339,
+   "z": -1,
+   "label": "to_The_Southern_Plains_of_Karana"
+  },
+  {
+   "from": "lavastorm",
+   "to": "najena",
+   "kind": "walk",
+   "x": -1038,
+   "y": -941,
+   "z": 12,
+   "label": "to_Najena"
+  },
+  {
+   "from": "lavastorm",
+   "to": "nektulos",
+   "kind": "walk",
+   "x": -159,
+   "y": -2058,
+   "z": -20,
+   "label": "to_Nektulos_Forest"
+  },
+  {
+   "from": "lavastorm",
+   "to": "soldunga",
+   "kind": "walk",
+   "x": 227,
+   "y": 796,
+   "z": 126,
+   "label": "to_Solusek's_Eye_(SolA)"
+  },
+  {
+   "from": "lavastorm",
+   "to": "soldungb",
+   "kind": "walk",
+   "x": 485,
+   "y": 915,
+   "z": 51,
+   "label": "to_Nagafen's_Lair_(SolB)"
+  },
+  {
+   "from": "lavastorm",
+   "to": "soltemple",
+   "kind": "walk",
+   "x": 328,
+   "y": 1339,
+   "z": 145,
+   "label": "to_The_Temple_of_Solusek_Ro"
+  },
+  {
+   "from": "lfaydark",
+   "to": "gfaydark",
+   "kind": "walk",
+   "x": -1180,
+   "y": 2145,
+   "z": -1,
+   "label": "to_The_Greater_Faydark"
+  },
+  {
+   "from": "lfaydark",
+   "to": "mistmoore",
+   "kind": "walk",
+   "x": 3361,
+   "y": -1140,
+   "z": -1,
+   "label": "to_The_Castle_of_Mistmoore"
+  },
+  {
+   "from": "lfaydark",
+   "to": "steamfont",
+   "kind": "walk",
+   "x": -2155,
+   "y": 967,
+   "z": -6,
+   "label": "to_The_Steamfont_Mountains"
+  },
+  {
+   "from": "mistmoore",
+   "to": "lfaydark",
+   "kind": "walk",
+   "x": 127,
+   "y": -331,
+   "z": -183,
+   "label": "to_The_Lesser_Faydark"
+  },
+  {
+   "from": "misty",
+   "to": "rivervale",
+   "kind": "walk",
+   "x": -2562,
+   "y": 411,
+   "z": -12,
+   "label": "to_Rivervale"
+  },
+  {
+   "from": "misty",
+   "to": "runnyeye",
+   "kind": "walk",
+   "x": 1403,
+   "y": -808,
+   "z": -12,
+   "label": "to_The_Liberated_Citadel_of_Runnyeye"
+  },
+  {
+   "from": "najena",
+   "to": "lavastorm",
+   "kind": "walk",
+   "x": 856,
+   "y": -18,
+   "z": -1,
+   "label": "to_The_Lavastorm_Mountains"
+  },
+  {
+   "from": "nektropos",
+   "to": "lakenerius",
+   "kind": "walk",
+   "x": -1,
+   "y": -80,
+   "z": -11,
+   "label": "to_Lake_Nerius"
+  },
+  {
+   "from": "nektulos",
+   "to": "ecommons",
+   "kind": "walk",
+   "x": -560,
+   "y": -2690,
+   "z": -22,
+   "label": "to_East_Commonlands"
+  },
+  {
+   "from": "nektulos",
+   "to": "lakenerius",
+   "kind": "walk",
+   "x": 1400,
+   "y": -348,
+   "z": -27,
+   "label": "to_Lake_Nerius"
+  },
+  {
+   "from": "nektulos",
+   "to": "lavastorm",
+   "kind": "walk",
+   "x": 312,
+   "y": 3058,
+   "z": -20,
+   "label": "to_The_Lavastorm_Mountains"
+  },
+  {
+   "from": "nektulos",
+   "to": "neriaka",
+   "kind": "walk",
+   "x": -1109,
+   "y": 2276,
+   "z": -1,
+   "label": "to_Neriak_-_Foreign_Quarter"
+  },
+  {
+   "from": "neriaka",
+   "to": "nektulos",
+   "kind": "walk",
+   "x": 154,
+   "y": 29,
+   "z": 27,
+   "label": "to_Nektulos_Forest"
+  },
+  {
+   "from": "neriaka",
+   "to": "neriakb",
+   "kind": "walk",
+   "x": -342,
+   "y": 84,
+   "z": -15,
+   "label": "to_Neriak_-_Commons"
+  },
+  {
+   "from": "neriakb",
+   "to": "neriaka",
+   "kind": "walk",
+   "x": -389,
+   "y": 85,
+   "z": -15,
+   "label": "to_Neriak_-_Foreign_Quarter"
+  },
+  {
+   "from": "neriakb",
+   "to": "neriakc",
+   "kind": "walk",
+   "x": -854,
+   "y": 195,
+   "z": -43,
+   "label": "to_Neriak_-_Third_Gate"
+  },
+  {
+   "from": "neriakc",
+   "to": "neriakb",
+   "kind": "walk",
+   "x": -852,
+   "y": 216,
+   "z": -43,
+   "label": "to_Neriak_-_Commons"
+  },
+  {
+   "from": "newsebexp",
+   "to": "nro",
+   "kind": "portal",
+   "x": -144,
+   "y": 646,
+   "z": -24,
+   "label": "to_The_Northern_Desert_of_Ro_(click)"
+  },
+  {
+   "from": "northkarana",
+   "to": "eastkarana",
+   "kind": "walk",
+   "x": -3060,
+   "y": 1,
+   "z": -38,
+   "label": "to_The_Eastern_Plains_of_Karana"
+  },
+  {
+   "from": "northkarana",
+   "to": "qey2hh1",
+   "kind": "walk",
+   "x": 3158,
+   "y": -1417,
+   "z": -5,
+   "label": "to_The_Western_Plains_of_Karana"
+  },
+  {
+   "from": "northkarana",
+   "to": "southkarana",
+   "kind": "walk",
+   "x": 1205,
+   "y": -4464,
+   "z": -35,
+   "label": "to_The_Southern_Plains_of_Karana"
+  },
+  {
+   "from": "nro",
+   "to": "ecommons",
+   "kind": "walk",
+   "x": 2812,
+   "y": 2608,
+   "z": -1,
+   "label": "to_East_Commonlands"
+  },
+  {
+   "from": "nro",
+   "to": "freporte",
+   "kind": "walk",
+   "x": 345,
+   "y": 4047,
+   "z": -29,
+   "label": "to_East_Freeport"
+  },
+  {
+   "from": "nro",
+   "to": "newsebexp",
+   "kind": "portal",
+   "x": -796,
+   "y": 2420,
+   "z": 2,
+   "label": "to_New_Sebilis_Expedition_(click)"
+  },
+  {
+   "from": "nro",
+   "to": "oasis",
+   "kind": "walk",
+   "x": 277,
+   "y": -1748,
+   "z": 31,
+   "label": "to_Oasis_of_Marr"
+  },
+  {
+   "from": "nurga",
+   "to": "droga",
+   "kind": "walk",
+   "x": 104,
+   "y": -1037,
+   "z": -113,
+   "label": "to_The_Temple_of_Droga"
+  },
+  {
+   "from": "nurga",
+   "to": "frontiermtns",
+   "kind": "walk",
+   "x": -1799,
+   "y": -2230,
+   "z": -1,
+   "label": "to_Frontier_Mountains"
+  },
+  {
+   "from": "oasis",
+   "to": "hateplane",
+   "kind": "portal",
+   "x": 411,
+   "y": -379,
+   "z": 131,
+   "label": "to_The_Plane_of_Hate_(click)"
+  },
+  {
+   "from": "oasis",
+   "to": "nro",
+   "kind": "walk",
+   "x": -59,
+   "y": 2413,
+   "z": 34,
+   "label": "to_The_Northern_Desert_of_Ro"
+  },
+  {
+   "from": "oasis",
+   "to": "sro",
+   "kind": "walk",
+   "x": 169,
+   "y": -1859,
+   "z": 2,
+   "label": "to_The_Southern_Desert_of_Ro"
+  },
+  {
+   "from": "oasis",
+   "to": "timorous",
+   "kind": "dock",
+   "x": -833,
+   "y": 883,
+   "z": -4,
+   "label": "to_Timorous_Deep_(translocator)"
+  },
+  {
+   "from": "oggok",
+   "to": "feerrott",
+   "kind": "walk",
+   "x": -96,
+   "y": -380,
+   "z": 1,
+   "label": "to_The_Feerrott"
+  },
+  {
+   "from": "oot",
+   "to": "butcher",
+   "kind": "dock"
+  },
+  {
+   "from": "oot",
+   "to": "freporte",
+   "kind": "dock"
+  },
+  {
+   "from": "overthere",
+   "to": "charasis",
+   "kind": "walk",
+   "x": 1546,
+   "y": 127,
+   "z": -719,
+   "label": "to_The_Howling_Stones"
+  },
+  {
+   "from": "overthere",
+   "to": "frontiermtns",
+   "kind": "walk",
+   "x": 1383,
+   "y": -5731,
+   "z": 368,
+   "label": "to_Frontier_Mountains"
+  },
+  {
+   "from": "overthere",
+   "to": "skyfire",
+   "kind": "walk",
+   "x": 4186,
+   "y": -1048,
+   "z": 95,
+   "label": "to_The_Skyfire_Mountains"
+  },
+  {
+   "from": "overthere",
+   "to": "warslikswood",
+   "kind": "walk",
+   "x": -4100,
+   "y": -163,
+   "z": 259,
+   "label": "to_Warsliks_Woods"
+  },
+  {
+   "from": "paineel",
+   "to": "hole",
+   "kind": "walk",
+   "x": -943,
+   "y": 605,
+   "z": -99,
+   "label": "to_The_Ruins_of_Old_Paineel_(Hole)"
+  },
+  {
+   "from": "paineel",
+   "to": "tox",
+   "kind": "walk",
+   "x": 107,
+   "y": 877,
+   "z": -1,
+   "label": "to_Toxullia_Forest"
+  },
+  {
+   "from": "paineel",
+   "to": "warrens",
+   "kind": "walk",
+   "x": -881,
+   "y": 730,
+   "z": -38,
+   "label": "to_The_Warrens"
+  },
+  {
+   "from": "paw",
+   "to": "southkarana",
+   "kind": "walk",
+   "x": 67,
+   "y": -122,
+   "z": -1,
+   "label": "to_The_Southern_Plains_of_Karana"
+  },
+  {
+   "from": "permafrost",
+   "to": "everfrost",
+   "kind": "walk",
+   "x": 80,
+   "y": -62,
+   "z": -1,
+   "label": "to_Everfrost_Peaks"
+  },
+  {
+   "from": "qcat",
+   "to": "qeynos",
+   "kind": "walk",
+   "x": -64,
+   "y": 229,
+   "z": -80,
+   "label": "to_South_Qeynos_(near_Bank)"
+  },
+  {
+   "from": "qcat",
+   "to": "qeynos2",
+   "kind": "walk",
+   "x": -50,
+   "y": 1024,
+   "z": -49,
+   "label": "to_North_Qeynos_(near_hidden_pool)"
+  },
+  {
+   "from": "qey2hh1",
+   "to": "northkarana",
+   "kind": "walk",
+   "x": -15883,
+   "y": -1392,
+   "z": 10,
+   "label": "to_The_Northern_Plains_of_Karana"
+  },
+  {
+   "from": "qey2hh1",
+   "to": "qeytoqrg",
+   "kind": "walk",
+   "x": -74,
+   "y": -61,
+   "z": -8,
+   "label": "to_Qeynos_Hills"
+  },
+  {
+   "from": "qeynos",
+   "to": "erudsxing",
+   "kind": "dock",
+   "x": 221,
+   "y": 11,
+   "z": -1,
+   "label": "to_Erud's_Crossing_or_Freeport_(boat_or_translocator)"
+  },
+  {
+   "from": "qeynos",
+   "to": "freporte",
+   "kind": "dock",
+   "x": 221,
+   "y": 11,
+   "z": -1,
+   "label": "to_Erud's_Crossing_or_Freeport_(boat_or_translocator)"
+  },
+  {
+   "from": "qeynos",
+   "to": "qcat",
+   "kind": "walk",
+   "x": -551,
+   "y": 272,
+   "z": -75,
+   "label": "to_The_Qeynos_Aqueduct_System"
+  },
+  {
+   "from": "qeynos",
+   "to": "qeynos2",
+   "kind": "walk",
+   "x": -441,
+   "y": 455,
+   "z": -2,
+   "label": "to_North_Qeynos"
+  },
+  {
+   "from": "qeynos2",
+   "to": "qcat",
+   "kind": "walk",
+   "x": 342,
+   "y": 187,
+   "z": -28,
+   "label": "to_The_Qeynos_Aqueduct_System"
+  },
+  {
+   "from": "qeynos2",
+   "to": "qeynos",
+   "kind": "walk",
+   "x": -4,
+   "y": -147,
+   "z": -2,
+   "label": "to_South_Qeynos"
+  },
+  {
+   "from": "qeynos2",
+   "to": "qeytoqrg",
+   "kind": "walk",
+   "x": 80,
+   "y": 1326,
+   "z": -1,
+   "label": "to_Qeynos_Hills"
+  },
+  {
+   "from": "qeytoqrg",
+   "to": "blackburrow",
+   "kind": "walk",
+   "x": -1152,
+   "y": 3431,
+   "z": -1,
+   "label": "to_Blackburrow"
+  },
+  {
+   "from": "qeytoqrg",
+   "to": "qey2hh1",
+   "kind": "walk",
+   "x": -2376,
+   "y": 1304,
+   "z": -5,
+   "label": "to_The_Western_Plains_of_Karana"
+  },
+  {
+   "from": "qeytoqrg",
+   "to": "qeynos2",
+   "kind": "walk",
+   "x": 94,
+   "y": -300,
+   "z": -9,
+   "label": "to_North_Qeynos"
+  },
+  {
+   "from": "qeytoqrg",
+   "to": "qrg",
+   "kind": "walk",
+   "x": 97,
+   "y": 5183,
+   "z": -7,
+   "label": "to_Surefall_Glade"
+  },
+  {
+   "from": "qrg",
+   "to": "qeytoqrg",
+   "kind": "walk",
+   "x": 117,
+   "y": -608,
+   "z": -1,
+   "label": "to_Qeynos_Hills"
+  },
+  {
+   "from": "rathemtn",
+   "to": "feerrott",
+   "kind": "walk",
+   "x": -3087,
+   "y": 426,
+   "z": 0,
+   "label": "to_The_Feerrott"
+  },
+  {
+   "from": "rathemtn",
+   "to": "lakerathe",
+   "kind": "walk",
+   "x": 3034,
+   "y": 3406,
+   "z": -4,
+   "label": "to_Lake_Rathetear"
+  },
+  {
+   "from": "rivervale",
+   "to": "kithicor",
+   "kind": "walk",
+   "x": -284,
+   "y": -365,
+   "z": -1,
+   "label": "to_Kithicor_Forest"
+  },
+  {
+   "from": "rivervale",
+   "to": "misty",
+   "kind": "walk",
+   "x": 73,
+   "y": -65,
+   "z": -1,
+   "label": "to_Misty_Thicket"
+  },
+  {
+   "from": "runnyeye",
+   "to": "beholder",
+   "kind": "walk",
+   "x": -21,
+   "y": -110,
+   "z": -1,
+   "label": "to_The_Gorge_of_King_Xorbb"
+  },
+  {
+   "from": "runnyeye",
+   "to": "misty",
+   "kind": "walk",
+   "x": 150,
+   "y": 236,
+   "z": 0,
+   "label": "to_Misty_Thicket"
+  },
+  {
+   "from": "sebilis",
+   "to": "trakanon",
+   "kind": "walk",
+   "x": -8,
+   "y": -675,
+   "z": -179,
+   "label": "to_Trakanon's_Teeth"
+  },
+  {
+   "from": "skyfire",
+   "to": "burningwood",
+   "kind": "walk",
+   "x": 1702,
+   "y": -5540,
+   "z": -164,
+   "label": "to_The_Burning_Woods"
+  },
+  {
+   "from": "skyfire",
+   "to": "overthere",
+   "kind": "walk",
+   "x": -4260,
+   "y": -1144,
+   "z": 35,
+   "label": "to_The_Overthere"
+  },
+  {
+   "from": "skyfire",
+   "to": "veeshan",
+   "kind": "portal",
+   "x": 2977,
+   "y": 2729,
+   "z": -82,
+   "label": "to_Veeshan's_Peak_(click)"
+  },
+  {
+   "from": "soldunga",
+   "to": "lavastorm",
+   "kind": "walk",
+   "x": -524,
+   "y": -455,
+   "z": 69,
+   "label": "to_The_Lavastorm_Mountains"
+  },
+  {
+   "from": "soldunga",
+   "to": "soldungb",
+   "kind": "walk",
+   "x": -392,
+   "y": -365,
+   "z": 7,
+   "label": "to_Nagafen's_Lair_(SolB)"
+  },
+  {
+   "from": "soldungb",
+   "to": "lavastorm",
+   "kind": "walk",
+   "x": -263,
+   "y": -425,
+   "z": -113,
+   "label": "to_The_Lavastorm_Mountains"
+  },
+  {
+   "from": "soldungb",
+   "to": "soldunga",
+   "kind": "walk",
+   "x": -506,
+   "y": -279,
+   "z": 21,
+   "label": "to_Solusek's_Eye_(SolA)"
+  },
+  {
+   "from": "soltemple",
+   "to": "lavastorm",
+   "kind": "walk",
+   "x": 56,
+   "y": 250,
+   "z": -2,
+   "label": "to_The_Lavastorm_Mountains"
+  },
+  {
+   "from": "southkarana",
+   "to": "lakerathe",
+   "kind": "walk",
+   "x": 1178,
+   "y": -8528,
+   "z": -1,
+   "label": "to_Lake_Rathetear"
+  },
+  {
+   "from": "southkarana",
+   "to": "northkarana",
+   "kind": "walk",
+   "x": 903,
+   "y": 2797,
+   "z": -35,
+   "label": "to_The_Northern_Plains_of_Karana"
+  },
+  {
+   "from": "southkarana",
+   "to": "paw",
+   "kind": "walk",
+   "x": 899,
+   "y": -3166,
+   "z": -13,
+   "label": "to_The_Lair_of_the_Splitpaw"
+  },
+  {
+   "from": "sro",
+   "to": "innothule",
+   "kind": "walk",
+   "x": 1066,
+   "y": -3210,
+   "z": -28,
+   "label": "to_Innothule_Swamp"
+  },
+  {
+   "from": "sro",
+   "to": "oasis",
+   "kind": "walk",
+   "x": 192,
+   "y": 1402,
+   "z": -24,
+   "label": "to_Oasis_of_Marr"
+  },
+  {
+   "from": "steamfont",
+   "to": "akanon",
+   "kind": "walk",
+   "x": 533,
+   "y": -2053,
+   "z": -112,
+   "label": "to_Ak'Anon"
+  },
+  {
+   "from": "steamfont",
+   "to": "lfaydark",
+   "kind": "walk",
+   "x": 2190,
+   "y": 583,
+   "z": -114,
+   "label": "to_The_Lesser_Faydark"
+  },
+  {
+   "from": "swampofnohope",
+   "to": "cabeast",
+   "kind": "walk",
+   "x": 3137,
+   "y": 3040,
+   "z": -1,
+   "label": "to_Cabilis"
+  },
+  {
+   "from": "swampofnohope",
+   "to": "fieldofbone",
+   "kind": "walk",
+   "x": 1116,
+   "y": 5254,
+   "z": 24,
+   "label": "to_The_Field_of_Bone"
+  },
+  {
+   "from": "swampofnohope",
+   "to": "firiona",
+   "kind": "walk",
+   "x": 2664,
+   "y": -4308,
+   "z": -7,
+   "label": "to_Tomar's_Terrorfields"
+  },
+  {
+   "from": "swampofnohope",
+   "to": "trakanon",
+   "kind": "walk",
+   "x": -4528,
+   "y": 1648,
+   "z": 131,
+   "label": "to_Trakanon's_Teeth"
+  },
+  {
+   "from": "timorous",
+   "to": "akanon",
+   "kind": "portal",
+   "x": 4437,
+   "y": -12257,
+   "z": -283,
+   "label": "to_Ak'Anon",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "butcher",
+   "kind": "dock",
+   "x": -3257,
+   "y": -4543,
+   "z": 16,
+   "label": "to_Butcherblock/Field_of_Bone_(translocator)"
+  },
+  {
+   "from": "timorous",
+   "to": "cabeast",
+   "kind": "portal",
+   "x": 4425,
+   "y": -12322,
+   "z": -283,
+   "label": "to_Cabilis",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "erudnext",
+   "kind": "portal",
+   "x": 4330,
+   "y": -12189,
+   "z": -283,
+   "label": "to_Erudin",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "felwithea",
+   "kind": "portal",
+   "x": 4302,
+   "y": -12296,
+   "z": -283,
+   "label": "to_Northern_Felwithe",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "fieldofbone",
+   "kind": "dock",
+   "x": -3257,
+   "y": -4543,
+   "z": 16,
+   "label": "to_Butcherblock/Field_of_Bone_(translocator)"
+  },
+  {
+   "from": "timorous",
+   "to": "freporte",
+   "kind": "portal",
+   "x": 4369,
+   "y": -12317,
+   "z": -283,
+   "label": "to_East_Freeport",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "gfaydark",
+   "kind": "portal",
+   "x": 4302,
+   "y": -12250,
+   "z": -283,
+   "label": "to_Greater_Faydark",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "grobb",
+   "kind": "portal",
+   "x": 4415,
+   "y": -12193,
+   "z": -283,
+   "label": "to_Grobb",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "halas",
+   "kind": "portal",
+   "x": 4324,
+   "y": -12320,
+   "z": -278,
+   "label": "to_Halas",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "kaladima",
+   "kind": "portal",
+   "x": 4439,
+   "y": -12299,
+   "z": -283,
+   "label": "to_South_Kaladim",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "neriakb",
+   "kind": "portal",
+   "x": 4301,
+   "y": -12204,
+   "z": -283,
+   "label": "to_Neriak_-_Commons",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "oasis",
+   "kind": "dock",
+   "x": 3631,
+   "y": 5853,
+   "z": -1,
+   "label": "to_Oasis_of_Marr/Field_of_Bone_(translocator)"
+  },
+  {
+   "from": "timorous",
+   "to": "oggok",
+   "kind": "portal",
+   "x": 4373,
+   "y": -12190,
+   "z": -283,
+   "label": "to_Oggok",
+   "oneWay": true
+  },
+  {
+   "from": "timorous",
+   "to": "rivervale",
+   "kind": "portal",
+   "x": 4436,
+   "y": -12220,
+   "z": -283,
+   "label": "to_Rivervale",
+   "oneWay": true
+  },
+  {
+   "from": "tox",
+   "to": "erudnext",
+   "kind": "walk",
+   "x": 297,
+   "y": 2530,
+   "z": -49,
+   "label": "to_Erudin"
+  },
+  {
+   "from": "tox",
+   "to": "kerraridge",
+   "kind": "walk",
+   "x": 2634,
+   "y": -513,
+   "z": -39,
+   "label": "to_Kerra_Ridge"
+  },
+  {
+   "from": "tox",
+   "to": "paineel",
+   "kind": "walk",
+   "x": -420,
+   "y": -2598,
+   "z": -46,
+   "label": "to_Paineel"
+  },
+  {
+   "from": "trakanon",
+   "to": "emeraldjungle",
+   "kind": "walk",
+   "x": 1502,
+   "y": 3921,
+   "z": -345,
+   "label": "to_The_Emerald_Jungle"
+  },
+  {
+   "from": "trakanon",
+   "to": "sebilis",
+   "kind": "walk",
+   "x": -4745,
+   "y": -1551,
+   "z": -477,
+   "label": "to_The_Ruins_of_Sebilis"
+  },
+  {
+   "from": "trakanon",
+   "to": "swampofnohope",
+   "kind": "walk",
+   "x": 4440,
+   "y": 1570,
+   "z": -281,
+   "label": "to_The_Swamp_of_No_Hope"
+  },
+  {
+   "from": "unrest",
+   "to": "cauldron",
+   "kind": "walk",
+   "x": 326,
+   "y": 50,
+   "z": -1,
+   "label": "to_Dagnor's_Cauldron"
+  },
+  {
+   "from": "veeshan",
+   "to": "skyfire",
+   "kind": "walk",
+   "x": -483,
+   "y": 1180,
+   "z": 672,
+   "label": "to_The_Skyfire_Mountains"
+  },
+  {
+   "from": "warrens",
+   "to": "paineel",
+   "kind": "walk",
+   "x": -909,
+   "y": 748,
+   "z": -37,
+   "label": "to_Paineel"
+  },
+  {
+   "from": "warslikswood",
+   "to": "cabeast",
+   "kind": "walk",
+   "x": -1017,
+   "y": -2321,
+   "z": 262,
+   "label": "to_Cabilis"
+  },
+  {
+   "from": "warslikswood",
+   "to": "cabwest",
+   "kind": "walk"
+  },
+  {
+   "from": "warslikswood",
+   "to": "dalnir",
+   "kind": "walk",
+   "x": 4585,
+   "y": 2581,
+   "z": -246,
+   "label": "to_The_Crypt_of_Dalnir"
+  },
+  {
+   "from": "warslikswood",
+   "to": "fieldofbone",
+   "kind": "walk",
+   "x": -3518,
+   "y": 1422,
+   "z": -1,
+   "label": "to_The_Field_of_Bone"
+  },
+  {
+   "from": "warslikswood",
+   "to": "lakeofillomen",
+   "kind": "walk",
+   "x": 1203,
+   "y": -3665,
+   "z": 49,
+   "label": "to_The_Lake_of_Ill_Omen"
+  },
+  {
+   "from": "warslikswood",
+   "to": "overthere",
+   "kind": "walk",
+   "x": 3881,
+   "y": -254,
+   "z": 259,
+   "label": "to_The_Overthere"
+  }
+ ],
+ "ports": [
+  {
+   "spell": "Ring of North Karana",
+   "cls": "DRU",
+   "level": 15,
+   "zone": "northkarana",
+   "x": -2706,
+   "y": -1494,
+   "z": -4,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Surefall Glade",
+   "cls": "DRU",
+   "level": 15,
+   "zone": "qrg",
+   "x": -209,
+   "y": -391,
+   "z": 9,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Butcherblock",
+   "cls": "DRU",
+   "level": 16,
+   "zone": "butcher",
+   "x": -2135,
+   "y": 1984,
+   "z": 3,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Toxxulia",
+   "cls": "DRU",
+   "level": 17,
+   "zone": "tox",
+   "x": 1099,
+   "y": -357,
+   "z": -53,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of West Commons",
+   "cls": "DRU",
+   "level": 17,
+   "zone": "commons",
+   "x": 478,
+   "y": 1427,
+   "z": -48,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of South Ro",
+   "cls": "DRU",
+   "level": 20,
+   "zone": "sro",
+   "x": -2034,
+   "y": 317,
+   "z": -19,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Steamfont",
+   "cls": "DRU",
+   "level": 21,
+   "zone": "steamfont",
+   "x": -1779,
+   "y": 1668,
+   "z": -104,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Feerrott",
+   "cls": "DRU",
+   "level": 22,
+   "zone": "feerrott",
+   "x": 367,
+   "y": -1885,
+   "z": 16,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Lavastorm",
+   "cls": "DRU",
+   "level": 22,
+   "zone": "lavastorm",
+   "x": 1014,
+   "y": 1389,
+   "z": 131,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of the Combines",
+   "cls": "DRU",
+   "level": 24,
+   "zone": "dreadlands",
+   "x": 2484,
+   "y": 7717,
+   "z": 1051,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Ring of Misty Thicket",
+   "cls": "DRU",
+   "level": 25,
+   "zone": "misty",
+   "x": -490,
+   "y": -1896,
+   "z": 120,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Circle of the Emerald Jungle",
+   "cls": "DRU",
+   "level": 37,
+   "zone": "emeraldjungle",
+   "x": -3100,
+   "y": 3500,
+   "z": -340,
+   "castSec": 9.0
+  },
+  {
+   "spell": "Circle of Skyfire Mountains",
+   "cls": "DRU",
+   "level": 39,
+   "zone": "skyfire",
+   "x": -3186,
+   "y": 2732,
+   "z": -161,
+   "castSec": 9.0
+  },
+  {
+   "spell": "North Karana Gate",
+   "cls": "WIZ",
+   "level": 18,
+   "zone": "northkarana",
+   "x": -3685,
+   "y": 1209,
+   "z": -5,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Toxxulia Gate",
+   "cls": "WIZ",
+   "level": 19,
+   "zone": "tox",
+   "x": -1510,
+   "y": -916,
+   "z": -33,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Greater Faydark Gate",
+   "cls": "WIZ",
+   "level": 20,
+   "zone": "gfaydark",
+   "x": -2023,
+   "y": -441,
+   "z": 4,
+   "castSec": 7.0
+  },
+  {
+   "spell": "West Commons Gate",
+   "cls": "WIZ",
+   "level": 21,
+   "zone": "commons",
+   "x": 1,
+   "y": 1841,
+   "z": -14,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Nektulos Gate",
+   "cls": "WIZ",
+   "level": 22,
+   "zone": "nektulos",
+   "x": 432,
+   "y": -772,
+   "z": 35,
+   "castSec": 7.0
+  },
+  {
+   "spell": "North Ro Gate",
+   "cls": "WIZ",
+   "level": 22,
+   "zone": "nro",
+   "x": 1377,
+   "y": 823,
+   "z": 14,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Cazic Temple Gate",
+   "cls": "WIZ",
+   "level": 23,
+   "zone": "cazicthule",
+   "x": 253,
+   "y": -466,
+   "z": 23,
+   "castSec": 7.0
+  },
+  {
+   "spell": "West Karana Gate",
+   "cls": "WIZ",
+   "level": 23,
+   "zone": "qey2hh1",
+   "x": -3569,
+   "y": -14815,
+   "z": 36,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Combine Gate",
+   "cls": "WIZ",
+   "level": 24,
+   "zone": "dreadlands",
+   "x": 3047,
+   "y": 9658,
+   "z": 1052,
+   "castSec": 7.0
+  },
+  {
+   "spell": "Skyfire Mountains Portal",
+   "cls": "WIZ",
+   "level": 36,
+   "zone": "skyfire",
+   "x": -3097,
+   "y": 787,
+   "z": -158,
+   "castSec": 9.0
+  },
+  {
+   "spell": "Emerald Jungle Portal",
+   "cls": "WIZ",
+   "level": 37,
+   "zone": "emeraldjungle",
+   "x": -1259,
+   "y": 3504,
+   "z": -341,
+   "castSec": 9.0
+  },
+  {
+   "spell": "Alter Plane: Hate",
+   "cls": "WIZ",
+   "level": 46,
+   "zone": "hateplane",
+   "x": -362,
+   "y": -353,
+   "z": 6,
+   "castSec": 10.0
+  },
+  {
+   "spell": "Alter Plane: Sky",
+   "cls": "WIZ",
+   "level": 46,
+   "zone": "airplane",
+   "x": 1384,
+   "y": 539,
+   "z": -664,
+   "castSec": 10.0
+  }
+ ]
+}
