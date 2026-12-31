@@ -588,6 +588,44 @@ public partial class App : Application
                 cc.Close();
             }
 
+            // The inventory dump card (31 Dec): which storages the dump just written holds, with counts and last captures.
+            {
+                string TBc = ((char)9).ToString();
+                string Rw(params string[] c) => string.Join(TBc, c);
+                var dcDump = InventoryStore.Parse(string.Join("\r\n", new[]
+                {
+                    Rw("Location", "Name", "ID", "Count", "Slots"),
+                    Rw("Charm", "Empty", "0", "0", "0"),
+                    Rw("Primary", "Jagged Blade of War", "10908", "1", "3"),
+                    Rw("General 1", "Backpack", "17005", "1", "8"),
+                    Rw("General 1-Slot1", "Ghoulbane", "5403", "1", "0"),
+                    Rw("General 1-Slot2", "Empty", "0", "0", "0"),
+                    Rw("Bank1", "Cell Key", "20511", "1", "0"),
+                }));
+                var dcSeen = new Dictionary<string, DateTime> { ["depot"] = new DateTime(2026, 12, 27, 21, 10, 0), ["bank"] = new DateTime(2026, 12, 1) };
+                var dc = InventoryStore.CardOf(dcDump, "Thorrak", new DateTime(2026, 12, 31, 16, 42, 0), dcSeen);
+                if (dc.Rows.Count != 7 || dc.Rows.Single(r => r.Label == "Worn") is not { In: true, Items: 1 } || dc.Rows.Single(r => r.Label == "Bags") is not { In: true, Items: 2 }
+                    || dc.Rows.Single(r => r.Label == "Bank") is not { In: true, Items: 1, LastSeen: null }
+                    || dc.Rows.Single(r => r.Label == "Depot") is not { In: false, Items: 0, LastSeen: { } }
+                    || dc.Rows.Single(r => r.Label == "Dragon's Hoard") is not { In: false, LastSeen: null })
+                    throw new Exception("dump card: worn 1, bags 2 (the bag and the blade in it, never an Empty slot), bank 1; the depot missing with its last capture, the hoard never seen — got "
+                        + string.Join(" · ", dc.Rows.Select(r => $"{r.Label} {r.In} {r.Items} {r.LastSeen:d MMM}")));
+                var dcWin = new Views.DumpCardWindow { Left = -9000, Top = -9000 };
+                dcWin.Show(dc);
+                dcWin.UpdateLayout();
+                var dcLines = dcWin.LinesForTest;
+                dcWin.Close();
+                if (dcLines[0] != "3 of 7 storages updated|4 items" || !dcLines.Contains("✓ Bags|2 items") || !dcLines.Contains("✗ Depot|not in this dump · last seen 27 Dec, 21:10")
+                    || !dcLines.Contains("✗ Dragon's Hoard|not in this dump · never seen") || !dcLines[^1].Contains("/outputfile inventory", StringComparison.Ordinal))
+                    throw new Exception("dump card: the painted lines — got " + string.Join(" ¦ ", dcLines));
+                var dcFull = new Views.DumpCardWindow { Left = -9000, Top = -9000 };
+                dcFull.Show(EQLOverlay.MainWindow.DumpCardDemo(full: true));
+                var fullLines = dcFull.LinesForTest.ToList();
+                dcFull.Close();
+                if (fullLines[0] != "7 of 7 storages updated|655 items" || !fullLines[^1].StartsWith("A full dump", StringComparison.Ordinal))
+                    throw new Exception("dump card: a full dump says so — got " + string.Join(" ¦ ", fullLines));
+            }
+
             // The Dungeon Crawl reward card (28 Dec): the chest by what became of it; a long sold list folds.
             {
                 var crawlCard = new Views.DungeonCrawlWindow { Left = -9000, Top = -9000 };
@@ -3628,7 +3666,7 @@ public partial class App : Application
                         var chk = QuestPrefarm.Check(pShd, req, pRows, PDone);
                         QuestPrefarm.Row RowOf(string n) => chk.First(r => r.Item.Name == n);
                         Check("prefarm: the dump says HAVE with the place, and holding the sheath covers the three pieces that went into it — five of eleven in hand",
-                            RowOf("Ghoulbane") is { Have: 1, Where: "General1-Slot1", InHand: true } && RowOf("Cell Key").Where == "Bank3"
+                            RowOf("Ghoulbane") is { Have: 1, Where: "General 1-Slot1", InHand: true } && RowOf("Cell Key").Where == "Bank3"
                             && RowOf("Drake Spine") is { Have: 0, CoveredBy: "Decrepit Sheath", InHand: true } && RowOf("Enchanted Platinum Bar").CoveredBy == "Decrepit Sheath"
                             && RowOf("Blood of Kyrenna") is { InHand: false, CoveredBy: "" } && chk.Count(r => r.InHand) == 5);
                         var p0 = new DateTime(2026, 12, 30, 20, 0, 0);
@@ -3636,6 +3674,21 @@ public partial class App : Application
                         foreach (var it in new[] { "Drake Spine", "Decrepit Hide", "Enchanted Platinum Bar" }) pq.ProcessLine(PL(0, $"You offered 1 {it} to Teydar."));
                         pq.ProcessLine(PL(2, "You complete the trade with Teydar."));
                         var after = QuestPrefarm.Items(pShd, PDone).Where(i => !i.Optional).ToList();
+                        pq.ProcessLine(PL(5, "You have slain a mimic!"));
+                        pq.ProcessLine(PL(6, "--You have looted a Cell Key from a mimic's corpse.--"));
+                        Check("prefarm: a looted row carries the day the log saw it — it is a claim to hold against the dump, not a HAVE",
+                            QuestPrefarm.Items(pShd, PDone, s => pq.MarkOf(pShd, s)?.When).First(i => i.Name == "Cell Key") is { Looted: true, LootedAt: { } la } && la == p0.AddSeconds(6)
+                            && QuestPrefarm.Items(pShd, PDone).First(i => i.Name == "Cell Key").LootedAt is null);
+                        {
+                            string TB = ((char)9).ToString();
+                            var part = InventoryStore.Parse("Location" + TB + "Name" + TB + "ID" + TB + "Count" + TB + "Slots\r\nGeneral 1" + TB + "Cell Key" + TB + "1" + TB + "1" + TB + "0\r\nBank1" + TB + "Rusty Dagger" + TB + "2" + TB + "1" + TB + "0\r\n");
+                            var cov = InventoryStore.Coverage(part);
+                            Check("dump coverage: a dump says which storages it holds — bags and bank in, the hoard and the depot not — and the one-line word counts them",
+                                cov.Count == 7 && cov.First(c => c.Label == "Bags").In && cov.First(c => c.Label == "Bank").In && !cov.First(c => c.Label == "Dragon's Hoard").In
+                                && !cov.First(c => c.Label == "Depot").In
+                                && InventoryStore.CoverageText(part).StartsWith($"Inventory dump: {cov.Count(c => c.In)} of 7 storages included — missing ", StringComparison.Ordinal)
+                                && InventoryStore.CoverageText(part).Contains("Dragon's Hoard"));
+                        }
                         Check("prefarm: an item whose hand-in is done is spent and leaves the list",
                             after.Count == 8 && after.All(i => i.Name != "Drake Spine" && i.Name != "Enchanted Platinum Bar"));
                         // Left-over quest items: the dump against what the open steps still consume (the sheath pieces are handed in).
@@ -3776,11 +3829,12 @@ public partial class App : Application
                         && detail.Contains("Kill the froglok shin lord for the Ghoulbane") && detail.Contains("Any one of".ToUpperInvariant())
                         && !detail.Contains("Hail Kurron Ni") && !detail.Contains("Combine the Heart of Kyrenna in the Soulcase"));
                     epicView.FlipPartForTest("epic-shd", "Lhranc's Coin");
-                    epicView.SetLensForTest("all");
+                    epicView.OpenOthersForTest();
                     var allTexts = epicView.ListTextsForTest.ToList();
-                    Check("epics view: a click opens a folded part (the combine card and its MAKES chip); the All lens shows the third epic as a card",
+                    Check("epics view: a click opens a folded part (the combine card and its MAKES chip); the other classes unfold to one line each — and there is no \"Fits my combo\" pill",
                         epicView.DetailTextsForTest.Contains("Combine the Heart of Kyrenna in the Soulcase") && epicView.DetailTextsForTest.Contains("MAKES")
-                        && allTexts.Contains("Enchanter Epic") && !allTexts.Any(t => t.Contains("other class", StringComparison.Ordinal)));
+                        && allTexts.Any(t => t.StartsWith("Enchanter · ", StringComparison.Ordinal)) && !allTexts.Contains("Enchanter Epic")
+                        && string.Join(",", epicView.PillsForTest) == "★ Tracked,Left-over items");
                     // The Plane of Sky's badge header on every pack (owner, 26 Dec).
                     {
                         var all16 = epicView.BadgeLinesForTest.ToList();
@@ -3806,7 +3860,7 @@ public partial class App : Application
                             && all16.Skip(1).All(l => l.Contains('/') || l.Contains("DONE", StringComparison.Ordinal))
                             && encList.Contains("Enchanter Epic") && !encList.Contains("Shaman Epic") && !encList.Contains("Shadow Knight Epic") && encKey == "epic-enc"
                             && encBadges.Count(l => l.EndsWith(" *", StringComparison.Ordinal)) == 1 && encBadges.Single(l => l.EndsWith(" *", StringComparison.Ordinal)).StartsWith("ENC ", StringComparison.Ordinal)
-                            && backList.Contains("Shaman Epic") && backList.Contains("Enchanter Epic")
+                            && backList.Contains("Shaman Epic") && backList.Any(t => t.StartsWith("Enchanter · ", StringComparison.Ordinal))
                             && mineBadges.All(l => !l.EndsWith(" *", StringComparison.Ordinal))
                             && cabBadges.Count == 7 && cabBadges[0].StartsWith("ALL 0/6", StringComparison.Ordinal) && cabBadges.Skip(1).Select(l => l.Split(' ')[0]).OrderBy(x => x).SequenceEqual(new[] { "BST", "MNK", "NEC", "SHD", "SHM", "WAR" })
                             && lineBadges.Count == 3 && lineBadges[0].StartsWith("ALL ", StringComparison.Ordinal) && lineBadges[0].Contains("/3", StringComparison.Ordinal)
@@ -4980,9 +5034,9 @@ public partial class App : Application
         return string.Join("\r\n", new[]
         {
             "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots",
-            "General1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
-            "General1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
-            "General1-Slot2" + T + "Decrepit Sheath" + T + "14381" + T + "1" + T + "0",
+            "General 1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
+            "General 1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
+            "General 1-Slot2" + T + "Decrepit Sheath" + T + "14381" + T + "1" + T + "0",
             "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "SharedBank1" + T + "Dusty Tome" + T + "18088" + T + "1" + T + "0",
             "Held" + T + "Empty" + T + "0" + T + "0" + T + "0",
@@ -4999,10 +5053,10 @@ public partial class App : Application
         {
             "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots",
             "Primary" + T + "Soul Leech, Dark Sword of Blood" + T + "5404" + T + "1" + T + "0",
-            "General1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
-            "General1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
-            "General1-Slot3" + T + "Drake Spine" + T + "14380" + T + "1" + T + "0",
-            "General1-Slot4" + T + "Forging Hammer" + T + "6980" + T + "1" + T + "0",
+            "General 1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
+            "General 1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
+            "General 1-Slot3" + T + "Drake Spine" + T + "14380" + T + "1" + T + "0",
+            "General 1-Slot4" + T + "Forging Hammer" + T + "6980" + T + "1" + T + "0",
             "Bank2" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "Bank4" + T + "Decrepit Hide" + T + "14382" + T + "2" + T + "0",
@@ -8529,6 +8583,17 @@ public partial class App : Application
             win.Show();
             win.ShowMotesForTest(page.EndsWith(":open", StringComparison.OrdinalIgnoreCase) ? "New Sebilis Expedition 4 (Refined)" : "");
             try { File.Delete(lp); } catch { /* temp */ }
+            mgr = win;
+        }
+        else if (page.Equals("dumpcard", StringComparison.OrdinalIgnoreCase) || page.Equals("dumpcard:full", StringComparison.OrdinalIgnoreCase))
+        {
+            // The inventory dump card: two storages closed / a full dump.
+            var win = new Views.DumpCardWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
+            };
+            win.Show(EQLOverlay.MainWindow.DumpCardDemo(page.EndsWith(":full", StringComparison.OrdinalIgnoreCase)));
             mgr = win;
         }
         else if (page.Equals("crawl", StringComparison.OrdinalIgnoreCase) || page.Equals("crawl:big", StringComparison.OrdinalIgnoreCase))
