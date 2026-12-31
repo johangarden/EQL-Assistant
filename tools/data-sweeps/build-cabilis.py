@@ -74,11 +74,22 @@ def step(id, title, kind, npc="", zone="", **kw):
     for k in ("handin", "bring"):
         v = kw.pop(k, None)
         if v: s[k] = [{"name": n, "count": c} for n, c in (x if isinstance(x, tuple) else (x, 1) for x in v)]
-    for k in ("coins", "say", "reply", "faction", "note", "caution"):
+    for k in ("coins", "say", "reply", "faction", "note", "caution", "spawned"):
         v = kw.pop(k, None)
         if v: s[k] = v
+    times = kw.pop("times", 1)      # the step is done this often: prefarm counts what it consumes times this
+    if times != 1: s["times"] = times
     assert not kw, f"unknown fields on {id}: {kw}"
     return s
+
+def src(how, frm, zone="", count=0, later=""):
+    """A prefarm source the steps cannot say (quest(supply={item: src(...)})): how = kill · buy · forage · ground · make · quest · bring."""
+    d = OrderedDict(how=how)
+    d["from"] = frm
+    if zone: d["zone"] = zone
+    if count: d["count"] = count
+    if later: d["later"] = later
+    return d
 
 def hail(id, npc, zone, **kw):   return step(id, f"Hail {npc}", "say", npc, zone, say=f"Hail, {npc}", **kw)
 def say(id, title, npc, zone, words, **kw): return step(id, title, "say", npc, zone, say=words, **kw)
@@ -88,12 +99,13 @@ def kill_any(id, title, mobs, zone, loot=(), **kw): return step(id, title, "kill
 def combine(id, title, where, items, makes=(), **kw): return step(id, title, "combine", "", where, bring=items, make=makes, **kw)
 def by_hand(id, title, kind, npc="", zone="", **kw): return step(id, title, kind, npc, zone, **kw)   # buy · forage · ground · talk · quest · give
 
-def quest(key, name, cls, reward, level, start, wiki, steps, warning="", note=""):
+def quest(key, name, cls, reward, level, start, wiki, steps, warning="", note="", supply=None):
     _seen.clear(); part("")
     q = OrderedDict(key=key, name=name, pack="cabilis", reward=reward, rewardStats=reward_stats(reward), classes=[cls],
                     minLevel=level, start=start, wiki="https://eqlwiki.com/" + wiki.replace(" ", "_"))
     if warning: q["warning"] = warning
     if note: q["note"] = note
+    if supply: q["supply"] = OrderedDict(supply)   # prefarm: sources and counts the steps cannot say
     q["steps"] = steps()
     assert all(s["title"] for s in q["steps"])
     return q
@@ -113,12 +125,16 @@ def penance(npc, item, answer="no"):
         say("pen-bag", "Ask the Toilmaster for the bag", "The Toilmaster", CAB, "I need the bag", get=["Penance Bag"]),
         say("pen-mortar", "Ask a mortician for the mortar and pestle", "a mortician", CAB, "I desire a mortar and pestle", get=["Grotesque Mortar and Pestle"],
             note="In the building by the Necromancer guild, on the west side."),
-        combine("pen-bone", "Grind 8 Bone Fragments into Powdered Bone — seven times", "Grotesque Mortar and Pestle", [("Bone Fragment", 8)], ["Powdered Bone"],
+        combine("pen-bone", "Grind 8 Bone Fragments into Powdered Bone — seven times", "Grotesque Mortar and Pestle", [("Bone Fragment", 8)], ["Powdered Bone"], times=7,
                 note="The hammer's Bone Shatter proc makes the fragments: 56 procs in all. Any long fight will do."),
         combine("pen-fill", "Combine 7 Powdered Bone and a Flask of Bloodwater in the Penance Bag", "Penance Bag",
                 [("Powdered Bone", 7), "Flask of Bloodwater"], ["Filled Penance Bag"]),
         give("pen-end", f"Hand {npc} the filled bag and the Rites of Exoneration", npc, CAB, ["Filled Penance Bag", "Rites of Exoneration"], get=[item]),
     ]
+
+GRUGL = "buy from Weaponsmith Grugl"
+PENANCE = {"Bone Fragment": src("make", "the Hammer of Exoneration's Bone Shatter proc makes them — 56 procs", "",
+                                later="only once the Toilmaster has given you the hammer")}
 
 def not_written(id, after, reward):
     return by_hand(id, f"The road from the {after} to the {reward}", "quest",
@@ -137,13 +153,14 @@ def shd():
     S += [say("pain-ask", "Tell Lord Gikzic you will retrieve the tome", "Lord Gikzic", CAB, "I will retrieve the tome", get=["Page of a Tome"],
               note="He hands you page ten of 'Origins Of Pain'."),
           kill("pain-raiders", "Kill froglok raiders for the Tome Binder and pages one to nine", ["a froglok raider"], SWAMP, ["Tome Binder", "Page of a Tome"],
-               note="The bandit camp east of Cabilis. The raiders are out at night (from 8pm game time)."),
-          combine("pain-tome", "Combine the ten pages in the Tome Binder", "Tome Binder", [("Page of a Tome", 10)], ["Magically Locked Tome"]),
+               note="The bandit camp east of Cabilis. The raiders are out at night (from 8pm game time). Pages are sold on the auction house too."),
+          combine("pain-tome", "Combine the ten pages in the Tome Binder", "Tome Binder", [("Page of a Tome", 10), "Tome Binder"], ["Magically Locked Tome"]),
           give("pain-end", "Hand Lord Gikzic the tome and your Knave's Khukri", "Lord Gikzic", CAB, ["Magically Locked Tome", "Knave's Khukri"], get=["Squire's Khukri"])]
     part("Test of Suffering — Knight's Khukri")
     S += [say("suf-ask", "Accept Lord Korzin's calling", "Lord Korzin", CAB, "I accept the calling"),
           kill_any("suf-skull", "Loot a Glowing Skull in Kurn's Tower", ["Greater Scalebone", "Lesser Charbone Skeleton", "Lesser Icebone Skeleton"], "Kurn's Tower", ["Glowing Skull"],
-                   caution="The skull is a temporary item: it is gone if you log out. Hand it in at once."),
+                   caution="The skull is a temporary item: it is gone if you log out. Hand it in at once.",
+                   spawned="a temporary item — it is gone when you log out"),
           give("suf-end", "Hand Lord Korzin the Glowing Skull and your Squire's Khukri", "Lord Korzin", CAB, ["Glowing Skull", "Squire's Khukri"], get=["Knight's Khukri"])]
     part("Test of the Zealot — Zealot's Khukri")
     S += [say("zeal-ask", "Tell Lord Qyzar you will rescue Grizzle", "Lord Qyzar", CAB, "I will rescue Grizzle",
@@ -161,11 +178,11 @@ def shd():
     S += [say("bet-ask", "Ask Lord Qyzar about the matter of betrayal", "Lord Qyzar", CAB, "What matter of betrayal?"),
           say("bet-coin", "Tell the Iksar crusader you are ready to depart", "an Iksar crusader", CAB, "I am ready to depart", get=["Coin"],
               note="Bottom floor of the western tower. First: \"I have been sent to apprehend the traitor.\""),
-          give("bet-azeal", "Hand Tracker Azeal the Coin once he kneels at the boulder", "Tracker Azeal", "Firiona Vie", ["Coin"],
+          give("bet-azeal", "Hand Tracker Azeal the Coin once he kneels at the boulder", "Tracker Azeal", "Tomar's Terrorfields", ["Coin"],
                note="He leaves the outpost around 9pm game time. He turns into Hero Goxnok — follow him."),
-          kill("bet-spy", "Kill a drachnid spy for the Charasis Tome", ["a drachnid spy"], "Firiona Vie", ["Charasis Tome"]),
-          kill("bet-goxnok", "Hail Hero Goxnok, then kill him for the Charasis Tome Copy", ["Hero Goxnok"], "Firiona Vie", ["Charasis Tome Copy"],
-               caution="He harm touches."),
+          kill("bet-spy", "Kill a drachnid spy for the Charasis Tome", ["a drachnid spy"], "Tomar's Terrorfields", ["Charasis Tome"]),
+          kill("bet-goxnok", "Hail Hero Goxnok, then kill him for the Charasis Tome Copy", ["Hero Goxnok"], "Tomar's Terrorfields", ["Charasis Tome Copy"],
+               caution="He harm touches.", spawned="Tracker Azeal becomes Goxnok when handed the Coin"),
           give("bet-end", "Hand Lord Qyzar both tomes and your Zealot's Khukri", "Lord Qyzar", CAB, ["Charasis Tome", "Charasis Tome Copy", "Zealot's Khukri"], get=["Crusader's Khukri"])]
     part("Test of the Hero — Hero's Khukri")
     S += [say("hero-ask", "Ask Lord Qyzar about the visceral dagger", "Lord Qyzar", CAB, "What of the visceral dagger?"),
@@ -179,18 +196,19 @@ def shd():
           kill("lord-s5", "Kill a dark librarian for Illegible Scroll V", ["a dark librarian"], "Castle Mistmoore", ["Illegible Scroll"]),
           kill("lord-s6", "Kill a dark ass`t librarian for Illegible Scroll VI", ["a dark ass`t librarian"], "Castle Mistmoore", ["Illegible Scroll"]),
           kill_any("lord-keys", "Kill the goblin penkeeper and penmaster for a Bone Key, a Bone Necklace and a Stone Key", ["a goblin penkeeper", "a goblin penmaster"],
-                   "Frontier Mountains", ["A Bone Key", "A Bone Necklace", "A Stone Key"]),
+                   "Frontier Mountains", ["A Bone Key", "A Bone Necklace", "A Stone Key"], note="The slave caves, and their placeholders — or the Droga jail."),
           give("lord-argest", "Hand the enslaved iksar the three keys", "an enslaved iksar", "Frontier Mountains", ["A Bone Key", "A Bone Necklace", "A Stone Key"], get=["Coarse Iron Needle"]),
           combine("lord-tome", "Combine the six scrolls and the needle in the pottery wheel of the Droga jail", "Temple of Droga, Tinmizer's Stupendous Contraption",
                   [("Illegible Scroll", 6), "Coarse Iron Needle"], ["Stupendous Tome"]),
           give("lord-end", "Hand Arch Duke Xog the Stupendous Tome and your Hero's Khukri", "Arch Duke Xog", CAB, ["Stupendous Tome", "Hero's Khukri"], get=["Lord of Pain's Khukri"])]
     part("Crusaders of Greenmist")
     S += [hail("gm-zimor", "Librarian Zimor", CAB),
-          kill_any("gm-history", "Loot The History of the Greenmist in the Chardok library", ["Loremaster Piza`tak", "Grand Lorekeeper Kino Shai`din"], "Chardok", ["The History of the Greenmist"]),
+          kill_any("gm-history", "Loot The History of the Greenmist in the Chardok library", ["Loremaster Piza`tak", "Grand Lorekeeper Kino Shai`din", "Grand LoreMaster Di`Korr"], "Chardok", ["The History of the Greenmist"],
+                   note="eqlwiki's checklist names Kino Shai`din beside Piza`tak, its walkthrough Di`Korr."),
           give("gm-history-give", "Hand Librarian Zimor the history", "Librarian Zimor", CAB, ["The History of the Greenmist"], get=["Note to Oxyn"]),
           give("gm-oxyn", "Hand Hierophant Oxyn the note", "Hierophant Oxyn", CAB, ["Note to Oxyn"], get=["Bottle of Liquid Deklium"]),
           give("gm-granika", "Hand Alchemist Granika the bottle", "Alchemist Granika", "The Overthere", ["Bottle of Liquid Deklium"]),
-          kill("gm-golem", "Kill A Glowing Cliff Golem for the Chunk of Tynnonium", ["A Glowing Cliff Golem"], "The Overthere", ["Chunk of Tynnonium"]),
+          kill("gm-golem", "Kill A Glowing Cliff Golem for the Chunk of Tynnonium", ["A Glowing Cliff Golem"], "The Overthere", ["Chunk of Tynnonium"], spawned="the golem appears when Alchemist Granika is handed the bottle"),
           give("gm-chunk", "Show Hierophant Oxyn the Chunk of Tynnonium", "Hierophant Oxyn", CAB, ["Chunk of Tynnonium"], get=["Note to Librarian Zimor"]),
           give("gm-notes", "Hand Librarian Zimor Oxyn's note", "Librarian Zimor", CAB, ["Note to Librarian Zimor"], get=["Notes from the Greenmist Tome"]),
           kill("gm-hammer", "Kill Weaponsmith Ko`Zirr for the Hammer of 1406", ["Weaponsmith Ko`Zirr"], LAKE, ["Hammer of 1406"]),
@@ -198,8 +216,9 @@ def shd():
                    note="eqlwiki's checklist names the acolyte, its walkthrough the herbalist."),
           by_hand("gm-blade", "Pick up Rile's Shattered Blade in Karnor's Castle", "ground", zone="Karnor's Castle", get=["Rile's Shattered Blade"],
                   note="On a large wooden box next to the jail area."),
-          kill("gm-mirror", "Kill Drusella Sathir for the Mirror of Self-loathing", ["Drusella Sathir"], "Howling Stones", ["Mirror of Self-loathing"]),
-          by_hand("gm-paper", "Buy a Piece of Parchment and a Quill", "buy", "Visar Glolith", CAB),
+          kill("gm-mirror", "Kill Drusella Sathir for the Mirror of Self-loathing", ["Drusella Sathir"], "Howling Stones", ["Mirror of Self-loathing"], note="Also seen on Drusella Sathir in Karnor's Castle."),
+          by_hand("gm-paper", "Buy a Piece of Parchment and a Quill", "buy", get=["Piece of Parchment", "Quill"],
+                  note="eqlwiki (17 Dec 2026): Visar Glolith in West Cabilis does not stock them — try Xylania Rainsparkle in Toxxulia Forest."),
           give("gm-tradesman", "Hand a tormented tradesman the mirror", "a tormented tradesman", "Crypt of Dalnir, the forge room", ["Mirror of Self-loathing"],
                note="Keep the forge room clear until he appears. Haggle Baron Dalnir takes his place."),
           give("gm-dalnir", "Hand Haggle Baron Dalnir the parchment, the quill and Rile's Shattered Blade", "Haggle Baron Dalnir", "Crypt of Dalnir",
@@ -217,9 +236,9 @@ def war():
     part("Militia's Pike")
     S += [say("mil-ask", "Tell Drill Master Vygan you want to upgrade the partisan pike", "Drill Master Vygan", CAB, "I desire to upgrade the partisan pike"),
           kill("mil-escort", "Kill a froglok escort for the fife and a Bixie Berry Pie", ["a froglok escort"], SWAMP, ["Froglok Escort Fife", "Bixie Berry Pie"]),
-          say("mil-pie", "Ask Klok Unlar about the bixie berry pie", "Klok Unlar", CAB, "What bixie berry pie?",
+          say("mil-pie", "Ask Klok Unlar about the bixie berry pie", "Klok Unlar", CAB, "What bixie berry pie?", bring=["Bixie Berry Pie"],
               note="Bugrin the Gatherer appears outside the shop and runs — be quick."),
-          kill("mil-bugrin", "Kill Bugrin the Gatherer for his head", ["Bugrin the Gatherer"], CAB, ["Iksar Head"]),
+          kill("mil-bugrin", "Kill Bugrin the Gatherer for his head", ["Bugrin the Gatherer"], CAB, ["Iksar Head"], spawned="Bugrin appears when Klok Unlar is shown the pie"),
           give("mil-end", "Hand Drill Master Vygan the head, the fife and your Partisan's Pike", "Drill Master Vygan", CAB,
                ["Iksar Head", "Froglok Escort Fife", "Partisan's Pike"], get=["Militia's Pike"])]
     part("The Geozite Tool — needed from the Footman's Pike on")
@@ -268,7 +287,7 @@ def war():
           combine("leg-geot-pack", "Combine the 4 heads in the Lake Garrison Pack", "Lake Garrison Pack", [("Tattooed Sarnak Head", 4)], ["Four Sarnak Heads"]),
           give("leg-geot-give", "Hand Warlord Geot the pack for his recommendation", "Warlord Geot", LAKE, ["Four Sarnak Heads"], get=["Legionnaire Recommendation"]),
           say("leg-vyzer", "Report to Warlord Vyzer", "Warlord Vyzer", WW, "I am a trooper reporting for duty", get=["Woods Garrison Pack"]),
-          kill("leg-vyzer-kill", "Kill goblin warlords for 4 Goblin Warlord Warbeads", ["goblin warlord"], WW, ["Goblin Warlord Warbeads"]),
+          kill("leg-vyzer-kill", "Kill goblin warlords for 4 Goblin Warlord Warbeads", ["goblin warlord"], WW, ["Goblin Warlord Warbeads"], note="Goblin warlords in Lake of Ill Omen carry them too."),
           combine("leg-vyzer-pack", "Combine the 4 warbeads in the Woods Garrison Pack", "Woods Garrison Pack", [("Goblin Warlord Warbeads", 4)], ["Four Warbeads"]),
           give("leg-vyzer-give", "Hand Warlord Vyzer the pack for his recommendation", "Warlord Vyzer", WW, ["Four Warbeads"], get=["Legionnaire Recommendation"]),
           say("leg-hikyg", "Report to Warlord Hikyg", "Warlord Hikyg", SWAMP, "I am a trooper reporting for duty", get=["Swamp Garrison Pack"]),
@@ -320,7 +339,7 @@ def mnk():
                caution="Master Niska in Cabilis — not the Iksar master.")]
     part("Shackle of Copper")
     S += [say("cop-ask", "Ask Master Niska about the troubles with an outlander", "Master Niska", CAB, "What troubles with an outlander?"),
-          kill("cop-kwinn", "Kill Kwinn the Outlander for his head", ["Kwinn the Outlander"], "Firiona Vie", ["An Outlander's Head"], note="A rare spawn; frogloks often kill him first."),
+          kill("cop-kwinn", "Kill Kwinn the Outlander for his head", ["Kwinn the Outlander"], "Tomar's Terrorfields", ["An Outlander's Head"], note="A rare spawn; frogloks often kill him first."),
           give("cop-end", "Hand Master Niska the head and the shackles of stone and rock", "Master Niska", CAB,
                ["An Outlander's Head", "Shackle of Stone", "Shackle of Rock"], get=["Shackle of Copper"])]
     part("Shackle of Bronze")
@@ -330,7 +349,7 @@ def mnk():
           by_hand("bro-forage", "Forage a Radiant Meteorite, a Gold Nugget, Rile's Sand Coin and a Plains Pebble", "forage",
                   note="Meteorite: Burning Woods · nugget (Frontier Fool's Gold): Frontier Mountains · sand coin: Timorous Deep · pebble: the Karana plains."),
           by_hand("bro-loot", "Loot Petrified Redwood, A Scarlet Stone, Jade Magma, a Heart of Ice and an Unholy Coldstone", "loot",
-                  note="Redwood: succulents in The Overthere (or foraged in Warsliks Woods) · scarlet stone: a drolvarg scavenger, Firiona Vie · magma: a burynai miner, Frontier Mountains · "
+                  note="Redwood: succulents in The Overthere (or foraged in Warsliks Woods) · scarlet stone: a drolvarg scavenger, Tomar's Terrorfields · magma: a burynai miner, Frontier Mountains · "
                        "heart: Icebone Skeleton, Swamp of No Hope or Lake of Ill Omen · coldstone: a goblin priest, Permafrost."),
           step("bro-tektite", "Bring Tektite two Carnelians for a Tektite fragment", "handin", "Tektite", "The Overthere, the outpost", handin=[("Carnelian", 2)], get=["Tektite"]),
           combine("bro-fill", "Combine the ten pebbles in the tin box", "Empty Tin Box",
@@ -339,7 +358,7 @@ def mnk():
           give("bro-end", "Hand the Iksar master the filled box", "an Iksar master", TD, ["Pebble Filled Box"], get=["Shackle of Bronze"])]
     part("Shackle of Steel")
     S += [say("steel-ask", "Ask the Iksar master where his student is", "an Iksar master", TD, "Where is your student?", get=["Part of a Large Key"]),
-          kill("steel-copper", "Kill a goblin interrogator for the Copper Key", ["a goblin interrogator"], "Temple of Droga, the jail", ["Copper Key"]),
+          kill("steel-copper", "Kill a goblin interrogator for the Copper Key", ["a goblin interrogator"], "Temple of Droga, the jail", ["Copper Key"], note="eqlwiki's checklist names a goblin penkeeper in Droga as well."),
           kill("steel-nickel", "Kill a coerced penkeeper for the Nickel Key", ["a coerced penkeeper"], "Crypt of Dalnir, third level", ["Nickel Key"]),
           combine("steel-key", "Combine the two keys in the key base", "Part of a Large Key", ["Copper Key", "Nickel Key"], ["Coppernickel Key"]),
           give("steel-end", "Hand the Iksar slave (Veltar) the key and the shackles of copper and bronze", "an Iksar slave", "Frontier Mountains, the goblin caves",
@@ -419,15 +438,15 @@ def nec():
           combine("r3-powder", "Smith Bone Granite Powder", FORGE, [("Bone Chips", 2), "Forging Hammer", "Pile of Granite Pebbles"], ["Bone Granite Powder"],
                   caution="The powder is a temporary item."),
           combine("r3-fluid", "Brew Embalming Fluid", "A brew barrel", [("Bog Juice", 2), "Bone Granite Powder", "Rubbing Alcohol"], ["Embalming Fluid"]),
-          kill("r3-brain", "Kill a Sarnak Crypt Raider for a Sarnak Raider Brain", ["Sarnak Crypt Raider"], LAKE, ["Sarnak Raider Brain"], note="Around the explorer tower."),
-          by_hand("r3-canopic", "Combine the brain and the fluid in the glass canopic", "combine"),
+          kill("r3-brain", "Kill a Sarnak Crypt Raider for a Sarnak Raider Brain", ["Sarnak Crypt Raider"], LAKE, ["Sarnak Raider Brain"], note="Around the explorer tower; he comes as the area is cleared."),
+          combine("r3-canopic", "Combine the brain and the fluid in the glass canopic", "The glass canopic", ["Sarnak Raider Brain", "Embalming Fluid"]),
           by_hand("r3-end", "Hand Master Rixiz the filled canopic and your 2nd rank skullcap", "give", "Master Rixiz", CAB, get=["Apprentice Skullcap - 3rd Rank"])]
     part("Dark Binder Skullcap")
     S += [hail("r4-ask", "Master Kyvix", CAB, get=["Brood Sack"]),
           by_hand("r4-items", "Collect a Creeper Cabbage, a Scorpion Telson, Intact Brutling Choppers and A Cracked Femur", "loot",
                   note="Cabbage: man eating creeper, Swamp of No Hope (it is food — do not eat it) · telson with the Poison Bolt charge: A Heartsting Scorpion, Field of Bone · "
                        "choppers: A Skulking Brutling, Warsliks Woods · femur: Greater Scalebone, Kurn's Tower."),
-          by_hand("r4-sack", "Combine the four in the Brood Sack", "combine"),
+          combine("r4-sack", "Combine the four in the Brood Sack", "Brood Sack", ["Creeper Cabbage", "Scorpion Telson", "Intact Brutling Choppers", "A Cracked Femur"]),
           by_hand("r4-end", "Hand Master Kyvix the full sack and your 3rd rank skullcap", "give", "Master Kyvix", CAB, get=["Dark Binder Skullcap"])]
     part("Occultist Skullcap")
     S += [by_hand("r5-ask", "Ask Master Kyvix about the true mission", "talk", "Master Kyvix", CAB, get=["Spectacle"]),
@@ -492,7 +511,7 @@ def bst():
     S += [say("you-ask", "Tell Elder Patriarch Ixthal you wish to aid the cause", "Elder Patriarch Ixthal", CAB, "I wish to aid the cause", get=["Spiritual Tome"]),
           kill("you-plans", "Kill kly evokers for the eight Battle Plans", ["a kly evoker"], "Crypt of Dalnir", ["Battle Plans"],
                note="Eight DIFFERENT plans that look the same — check each one's lore."),
-          by_hand("you-tome", "Combine the eight plans in the Spiritual Tome", "combine"),
+          combine("you-tome", "Combine the eight plans in the Spiritual Tome", "Spiritual Tome", [("Battle Plans", 8)]),
           by_hand("you-end", "Hand Elder Patriarch Ixthal the tome and your Claw of the Apprentice", "give", "Elder Patriarch Ixthal", CAB, get=["Claw of the Young Patriarch"])]
     part("Claw of the Mature Patriarch")
     S += [hail("mat-zreezas", "Zreezas", CAB, optional=True, note="Downstairs from the guildmasters. His story, and the Hidden Plans from a corrupt spiritualist, are not needed for the hand-in."),
@@ -517,20 +536,73 @@ def bst():
 
 QUESTS = [
     quest("cab-war", "Trial of the Warrior", "WAR", "Pride of the Legion", 1, "Drill Master Vygan · Cabilis", "Warrior Pike Quests", war,
-          note="eqlwiki's page ends at the Legionnaire's Mancatcher: the Champion's and Warlord mancatchers and the Pride of the Legion are not written up."),
+          note="eqlwiki's page ends at the Legionnaire's Mancatcher: the Champion's and Warlord mancatchers and the Pride of the Legion are not written up.",
+          supply={**PENANCE,
+                  "Raw Pike Head": src("buy", GRUGL + " — one for each of the three pike heads", CAB, count=3),
+                  "Iron Rod": src("buy", GRUGL + " — one for each of the three pikes", CAB, count=3),
+                  "Forging Hammer": src("buy", GRUGL + " — the guide buys a new one each tier", CAB),
+                  "Mancatcher Crown": src("buy", GRUGL, CAB), "Steel Rod": src("buy", GRUGL, CAB),
+                  "Peridot": src("buy", "buy from the gem merchants by the bank", CAB),
+                  "Petrified Redwood": src("forage", "forage — or drops from succulents in The Overthere", WW),
+                  "Gold Nugget": src("forage", "forage — the one that identifies as Frontier Fool's Gold", "Frontier Mountains"),
+                  "Radiant Meteorite": src("forage", "forage — tradable", "Burning Woods")}),
     quest("cab-shd", "Trial of the Shadow Knight", "SHD", "Greenmist", 1, "Arch Duke Xog · Cabilis", "Crusader's Tests", shd,
           warning="The last test goes through Chardok's library, Karnor's Castle, Howling Stones (Drusella Sathir) and the Crypt of Dalnir — a group's work.",
-          note="Crusaders of Greenmist faction carries the tests; bone chips raise it."),
+          note="Crusaders of Greenmist faction carries the tests; bone chips raise it.", supply=PENANCE),
     quest("cab-mnk", "Trial of the Monk", "MNK", "Whistling Fists", 1, "Grand Master Glox · Cabilis", "Monk Shackle Quests", mnk,
           warning="Every shackle is handed in for a later one — never destroy an old shackle.",
-          note="eqlwiki's page ends at the Shackle of Steel: the road to the Whistling Fists is not written up."),
+          note="eqlwiki's page ends at the Shackle of Steel: the road to the Whistling Fists is not written up.",
+          supply={**PENANCE,
+                  "Goblin Scout Beads": src("kill", "drops from goblin scouts — Warsliks Woods and Lavastorm too", LAKE),
+                  "Large Scorpion Pincer": src("kill", "drops from a large scorpion", FOB),
+                  "Skipping Stone": src("kill", "drops from a froglok skipper", SWAMP),
+                  "Sabertooth Cub Canine": src("kill", "drops from sabertooth cubs", LAKE),
+                  "Excavator Claws": src("kill", "drops from burynai excavators — Field of Bone too", "Kurn's Tower"),
+                  "Intact Brutling Choppers": src("kill", "drops from a skulking brutling", WW),
+                  "Torn Sash": src("kill", "drops from a young ronin", "Oasis of Marr"),
+                  "Goblin Sparring Gloves": src("kill", "drops from a goblin pit fighter", WW),
+                  "Carnelian": src("buy", "buy from a gem vendor"),
+                  "Radiant Meteorite": src("forage", "forage", "Burning Woods"),
+                  "Gold Nugget": src("forage", "forage — the one that identifies as Frontier Fool's Gold", "Frontier Mountains"),
+                  "Rile's Sand Coin": src("forage", "forage", "Timorous Deep"),
+                  "Plains Pebble": src("forage", "forage", "the Karana plains"),
+                  "Petrified Redwood": src("kill", "drops from succulents — or forage it in Warsliks Woods", "The Overthere"),
+                  "A Scarlet Stone": src("kill", "drops from a drolvarg scavenger", "Tomar's Terrorfields"),
+                  "Jade Magma": src("kill", "drops from a burynai miner", "Frontier Mountains"),
+                  "Heart of Ice": src("kill", "drops from an Icebone Skeleton — Lake of Ill Omen too", SWAMP),
+                  "Unholy Coldstone": src("kill", "drops from a goblin priest", "Permafrost")}),
     quest("cab-shm", "Trial of the Shaman", "SHM", "Skyiron Cudgel of the Ancients", 5, "Hierophant Oxyn · Cabilis", "Shaman Skull Quests", shm,
-          note="eqlwiki's page ends at the Iron Cudgel of the Channeler: the later cudgels are not written up."),
+          note="eqlwiki's page ends at the Iron Cudgel of the Channeler: the later cudgels are not written up.",
+          supply={**PENANCE, "Mendglow Clay": src("forage", "forage — one for each of the two mendings, tradable", "Burning Woods", count=2)}),
     quest("cab-nec", "Trial of the Necromancer", "NEC", "Demi-Lich Skullcap", 4, "Master Xydoz · Cabilis", "Necromancer Skullcap Quests", nec,
           warning="Brood of Kotiz faction gates the later ranks (high amiable for the sixth, kindly for the seventh).",
-          note="eqlwiki's page ends at the Necromancer Skullcap: the road to the Demi-Lich Skullcap is not written up."),
+          note="eqlwiki's page ends at the Necromancer Skullcap: the road to the Demi-Lich Skullcap is not written up.",
+          supply={**PENANCE,
+                  "Torn Tapestry": src("kill", "drops from A Sarnak Hatchling — Klok Sargin often sells it", LAKE),
+                  "Ripped Tapestry": src("kill", "drops from A Sarnak Hatchling — Klok Sargin often sells it", LAKE),
+                  "Bone Chips": src("buy", "buy, or loot from skeletons"),
+                  "Forging Hammer": src("buy", "buy"),
+                  "Rubbing Alcohol": src("buy", "buy"),
+                  "Pile of Granite Pebbles": src("quest", "the reward of the separate Granite Pebbles quest"),
+                  "Bog Juice": src("make", "crafted — eqlwiki gives no recipe"),
+                  "Creeper Cabbage": src("kill", "drops from a man eating creeper — it is food, do not eat it", SWAMP),
+                  "Scorpion Telson": src("kill", "drops from A Heartsting Scorpion — the one with a Poison Bolt charge", FOB),
+                  "Intact Brutling Choppers": src("kill", "drops from A Skulking Brutling", WW),
+                  "A Cracked Femur": src("kill", "drops from Greater Scalebone — Lake of Ill Omen and Field of Bone too", "Kurn's Tower"),
+                  "Green Death Rum": src("buy", "buy in East Cabilis", CAB),
+                  "Forsaken Pariah Mask": src("kill", "drops from an Iksar pariah — Warsliks Woods and Swamp of No Hope too", LAKE),
+                  "Evergreen Ivy Ringband": src("kill", "drops from forest giant evergreens", WW)}),
     quest("cab-bst", "Trial of the Beastlord", "BST", "Claw of the Spiritual Elder", 1, "Prime Patriarch Vuzx · Cabilis", "Claw of the Spiritual Elder Quest", bst,
-          warning="Every claw is handed in for the next — keep the lower claws even if you never wear them."),
+          warning="Every claw is handed in for the next — keep the lower claws even if you never wear them.",
+          supply={"Sarnak Raider Brain": src("kill", "drops from a sarnak crypt raider", LAKE),
+                  "Froglok Bounder Javelin": src("kill", "drops from a froglok bounder", SWAMP),
+                  "Iksar Bandit Mask": src("kill", "drops from an iksar bandit, in and around the pit", FOB),
+                  "Mandible": src("kill", "drops from a rogue shaman near Kurn's Tower", FOB),
+                  "Cracked Femur": src("kill", "drops from skeletons all over the newbie zones", SWAMP),
+                  "Creeper Cabbage": src("kill", "drops from man eating creepers", SWAMP),
+                  "Lichenclover": src("kill", "drops from froglok ton warriors — or forage it in Field of Bone", SWAMP),
+                  "Noodles": src("make", "Baking, trivial 31 — needs eggs of any kind"),
+                  "Legion Lager": src("make", "Brewing, trivial 36 — Deadbone Barley (forage, Field of Bone) and a Giant Blood Sac (leeches, Swamp of No Hope)")}),
 ]
 
 DOC = OrderedDict(

@@ -9,7 +9,7 @@
    "name": "Shadow Knight Epic",
    "pack": "epics",
    "reward": "Innoruuk's Curse",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 45\nDMG: 40\nSTR: +20 DEX: +15 INT: +15 HP: +60 MANA: +40\nSV FIRE: +10 SV DISEASE: +5 SV COLD: +10 SV MAGIC: +15 SV POISON: +5\nEffect: Soul Consumption (Combat, Casting Time: Instant, Req Level 50)\nWT: 5.0 Size: SMALL\nClass: SHD\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 45\nDMG: 40\nSTR: +20 DEX: +15 INT: +15 HP: +60 MANA: +40\nSV FIRE: +10 SV DISEASE: +5 SV COLD: +10 SV MAGIC: +15 SV POISON: +5\nEffect: Soul Consumption (Combat, Casting Time: Instant, Req Level 50)\nEffect: Two-Handed Bash (Worn)\nWT: 5.0 Size: SMALL\nClass: SHD\nRace: ALL",
    "classes": [
     "SHD"
    ],
@@ -18,6 +18,20 @@
    "wiki": "https://eqlwiki.com/Shadow_Knight_Epic_Quest",
    "warning": "Con INDIFFERENT to every hand-in NPC before you press Trade: items in the window, then Hide or invisibility, then check the con. A hand-in at a worse con is eaten.",
    "note": "The Letter to Duriek and The Dusty Tome are not required.",
+   "supply": {
+    "Darkforge Breastplate": {
+     "how": "quest",
+     "from": "the reward of a Darkforge Armor quest (an undead knight, Temple of Solusek Ro) — tradable"
+    },
+    "Darkforge Greaves": {
+     "how": "quest",
+     "from": "the reward of a Darkforge Armor quest (an undead knight, Temple of Solusek Ro) — tradable"
+    },
+    "Darkforge Helm": {
+     "how": "quest",
+     "from": "the reward of a Darkforge Armor quest (an undead knight, Temple of Solusek Ro) — tradable"
+    }
+   },
    "steps": [
     {
      "id": "kurron-hail",
@@ -67,7 +81,8 @@
      ],
      "loot": [
       "Letter to Duriek"
-     ]
+     ],
+     "spawned": "he attacks only once he has the Darkforge armor and the 900 platinum"
     },
     {
      "id": "duriek-letter",
@@ -171,12 +186,13 @@
     },
     {
      "id": "soul-leech",
-     "title": "Kill a Fear golem for the Soul Leech, Dark Sword of Blood",
+     "title": "Kill Cazic-Thule or a Fear golem for the Soul Leech, Dark Sword of Blood",
      "kind": "kill",
      "npc": "",
      "zone": "Plane of Fear",
      "part": "The Corrupted Ghoulbane",
      "killAny": [
+      "Cazic-Thule",
       "Fright",
       "Dread",
       "Terror"
@@ -184,7 +200,7 @@
      "loot": [
       "Soul Leech, Dark Sword of Blood"
      ],
-     "note": "Cazic-Thule carried it before the Fear revamp."
+     "note": "eqlwiki names Cazic-Thule alone (a rare drop); eqprogression the three golems too."
     },
     {
      "id": "abrogation",
@@ -406,7 +422,8 @@
       "Blood of Kyrenna",
       "Heart of Kyrenna"
      ],
-     "note": "Kill Kyrenna, not Caradon, if it can be avoided."
+     "note": "Kill Kyrenna, not Caradon, if it can be avoided.",
+     "spawned": "she appears when Caradon is handed the Cell Key"
     },
     {
      "id": "shroud",
@@ -454,7 +471,8 @@
      "loot": [
       "Head of Glohnor",
       "Glohnor wrappings"
-     ]
+     ],
+     "spawned": "the mummy appears when the Ghost of Glohnor is handed the Dark Shroud"
     },
     {
      "id": "valiant",
@@ -562,7 +580,7 @@
    "name": "Shaman Epic",
    "pack": "epics",
    "reward": "Spear of Fate",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP REQUIRED LEVEL OF 46.\nSlot: PRIMARY\nSkill: Piercing Atk Delay: 30\nDMG: 20\nSTR: +10 DEX: +10 STA: +10 WIS: +20 HP: +30 MANA: +70\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Curse of the Spirits (Must Equip, Casting Time: 9.0, Req Level 50)\nWT: 1.0 Size: MEDIUM\nClass: SHM\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE REQUIRED LEVEL OF 46.\nSlot: PRIMARY\nSkill: 1H Piercing Atk Delay: 30\nDMG: 20\nSTR: +10 DEX: +10 STA: +10 WIS: +20 HP: +30 MANA: +70\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Curse of the Spirits (Must Equip, Casting Time: 4.0, Req Level 50)\nWT: 1.0 Size: MEDIUM\nClass: SHM\nRace: ALL",
    "classes": [
     "SHM"
    ],
@@ -571,6 +589,28 @@
    "wiki": "https://eqlwiki.com/Shaman_Epic_Quest",
    "warning": "True Spirit faction carries this quest: about amiable to move along, and MAX ally for the final scale — below that the scale is eaten.",
    "note": "The three books, Kirn's ring, the diary and the journal are named after eqprogression.com's guide.",
+   "supply": {
+    "Envy": {
+     "how": "kill",
+     "from": "drops from Glaron the Wicked",
+     "zone": "Rathe Mountains"
+    },
+    "Woe": {
+     "how": "kill",
+     "from": "drops from Glaron the Wicked",
+     "zone": "Rathe Mountains"
+    },
+    "Marr's Promise": {
+     "how": "kill",
+     "from": "drops from Tabien the Goodly",
+     "zone": "Rathe Mountains"
+    },
+    "Student's Log": {
+     "how": "kill",
+     "from": "drops from a spectral courier — a rare spawn in the stables",
+     "zone": "City of Mist"
+    }
+   },
    "steps": [
     {
      "id": "spirit",
@@ -909,7 +949,8 @@
      ],
      "loot": [
       "Engraved Ring"
-     ]
+     ],
+     "spawned": "he attacks when handed the Icon of the High Scale"
     },
     {
      "id": "neh-ring",
@@ -938,7 +979,8 @@
      ],
      "loot": [
       "Neh`Ashiir's Diary"
-     ]
+     ],
+     "spawned": "she attacks when handed the Engraved Ring"
     },
     {
      "id": "diary",
@@ -997,7 +1039,8 @@
      ],
      "loot": [
       "Iksar Scale"
-     ]
+     ],
+     "spawned": "he attacks when handed the Child's Tear"
     },
     {
      "id": "spear",
@@ -1024,7 +1067,7 @@
    "name": "Enchanter Epic",
    "pack": "epics",
    "reward": "Staff of the Serpent",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 24\nDMG: 11\nSTR: +5 STA: +10 CHA: +15 INT: +20 HP: +40 MANA: +60\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Speed of the Shissar (Must Equip, Casting Time: 6.0, Req Level 50)\nWT: 1.0 Size: LARGE\nClass: ENC\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 24\nDMG: 1\nSTR: +5 STA: +10 CHA: +15 INT: +20 HP: +40 MANA: +60\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Speed of the Shissar (CanEquip, Casting Time: 6.0, Req Level 50)\nWT: 1.0 Size: LARGE\nClass: ENC\nRace: ALL",
    "classes": [
     "ENC"
    ],
@@ -1075,15 +1118,17 @@
      "id": "robes",
      "title": "Kill the ghoul arch magus for the Shining Metallic Robes",
      "kind": "kill",
-     "npc": "the ghoul arch magus",
+     "npc": "",
      "zone": "Lower Guk",
      "part": "Jeb's Seal",
-     "kill": [
-      "the ghoul arch magus"
+     "killAny": [
+      "the ghoul arch magus",
+      "the ghoul arch magi"
      ],
      "loot": [
       "Shining Metallic Robes"
-     ]
+     ],
+     "note": "eqlwiki spells him \"the ghoul arch magi\". Yendar Starpyre in Steamfont Mountains always drops the robes too (eqprogression); they are tradable."
     },
     {
      "id": "pen",
@@ -1145,7 +1190,8 @@
      ],
      "loot": [
       "White Paper"
-     ]
+     ],
+     "spawned": "he appears when Chrislin Baker is handed the quill and the parchment"
     },
     {
      "id": "notes",
@@ -1213,7 +1259,7 @@
      "title": "Kill Verina Tomb for Innoruuk's Word",
      "kind": "kill",
      "npc": "Verina Tomb",
-     "zone": "Neriak",
+     "zone": "Neriak Third Gate, the cleric guild",
      "part": "1st Piece of Staff — Test of Illusion",
      "kill": [
       "Verina Tomb"
@@ -1753,7 +1799,7 @@
    "name": "Druid Epic",
    "pack": "epics",
    "reward": "Nature Walkers Scimitar",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP REQUIRED LEVEL OF 46.\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 30\nDMG: 20\nSTR: +15 STA: +15 WIS: +20 HP: +10 MANA: +90\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Wrath of Nature (Must Equip, Casting Time: 9.0, Req Level 50)\nWT: 3.0 Size: MEDIUM\nClass: DRU\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE REQUIRED LEVEL OF 46.\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 30\nDMG: 20\nSTR: +15 STA: +15 WIS: +20 HP: +10 MANA: +90\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Wrath of Nature (Must Equip, Casting Time: 9.0, Req Level 50)\nWT: 3.0 Size: MEDIUM\nClass: DRU\nRace: ALL",
    "classes": [
     "DRU"
    ],
@@ -1761,6 +1807,28 @@
    "start": "Telin Darkforest · Burning Woods",
    "wiki": "https://eqlwiki.com/Druid_Epic_Quest",
    "warning": "The East Karana steps end in a fight: Nuien triggers Teloa, and Teloa calls the dark elves. Be ready for them before you start.",
+   "supply": {
+    "Chilled Tundra Root": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Everfrost"
+    },
+    "Ripened Heartfruit": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Greater Faydark"
+    },
+    "Speckled Molded Mushroom": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Innothule Swamp"
+    },
+    "Sweetened Mudroot": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Misty Thicket"
+    }
+   },
    "steps": [
     {
      "id": "telin",
@@ -1900,7 +1968,8 @@
      ],
      "loot": [
       "Fleshbound Tome"
-     ]
+     ],
+     "spawned": "he appears when Teloa is handed the Braided Grass Amulet"
     },
     {
      "id": "althele-tome",
@@ -2069,7 +2138,8 @@
      "part": "The Runecrested Bowl",
      "get": [
       "Rose of Firiona"
-     ]
+     ],
+     "note": "EQ Legends calls the zone Tomar's Terrorfields. Tradable."
     },
     {
      "id": "merdan",
@@ -2222,7 +2292,7 @@
      "get": [
       "Spell: Resurrection"
      ],
-     "note": "The level 49 cleric spell."
+     "note": "The level 47 cleric spell."
     },
     {
      "id": "remains",
@@ -2258,15 +2328,18 @@
      "id": "vs",
      "title": "Kill Venril Sathir for a Pulsing Green Stone",
      "kind": "kill",
-     "npc": "Venril Sathir",
+     "npc": "",
      "zone": "Karnor's Castle",
      "part": "The Elaborate Scimitar",
-     "kill": [
-      "Venril Sathir"
+     "killAny": [
+      "Venril Sathir",
+      "Drusella Sathir"
      ],
      "loot": [
       "Pulsing Green Stone"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: there the stone drops from Drusella Sathir in the Karnor's Castle raid, at any time, with no globe, remains or scroll.",
+     "spawned": "only the Venril Sathir the Resurrection scroll raises drops it"
     },
     {
      "id": "foloal",
@@ -2543,7 +2616,9 @@
      ],
      "loot": [
       "Pod of Seawater"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: there it is the Faydedar raid in Lake of Ill Omen, at any time.",
+     "spawned": "a weaker Faydedar appears when Dolgin Codslayer is shown the Froglok Essence"
     },
     {
      "id": "nekexin",
@@ -2610,14 +2685,20 @@
    "name": "Bard Epic",
    "pack": "epics",
    "reward": "Singing Short Sword",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP ALL INSTRUMENT TYPES REQUIRED LEVEL OF 46.\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 26\nDMG: 16\nSTR: +15 DEX: +10 STA: +5 CHA: +20 HP: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Dance of the Blade (Combat, Casting Time: Instant, Req Level 46)\nWT: 2.0 Size: MEDIUM\nClass: BRD\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE ALL INSTRUMENT TYPES\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 26\nDMG: 16\nSTR: +15 DEX: +10 STA: +5 CHA: +20 HP: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Dance of the Blade (Combat, Casting Time: Instant, Req Level 46)\nWT: 2.0 Size: MEDIUM\nClass: BRD\nRace: ALL",
    "classes": [
     "BRD"
    ],
    "minLevel": 46,
    "start": "Baldric Slezaf · Dreadlands",
    "wiki": "https://eqlwiki.com/Bard_Epic_Quest",
-   "note": "The Alluring Horn chain under the lute head is optional.",
+   "note": "eqlwiki: in EQ Legends the dragon scales are in the Skyfire Mountains raid chest, once all three dragons are dead.",
+   "supply": {
+    "Metal Bits": {
+     "how": "make",
+     "from": "smith it in a forge (trivial 18): a Water Flask and 2 Small Pieces of Ore, all from vendors — or buy from a player"
+    }
+   },
    "steps": [
     {
      "id": "konia",
@@ -2787,7 +2868,8 @@
      ],
      "loot": [
       "Maligar's Head"
-     ]
+     ],
+     "spawned": "he appears when Maligar is handed the Note to Maligar"
     },
     {
      "id": "bongos",
@@ -2898,7 +2980,6 @@
      "npc": "Quag Maelstrom",
      "zone": "Ocean of Tears",
      "part": "Mystical Lute Head",
-     "optional": true,
      "kill": [
       "Quag Maelstrom"
      ],
@@ -2913,7 +2994,6 @@
      "npc": "Vedico Windwhisper",
      "zone": "Butcherblock Mountains",
      "part": "Mystical Lute Head",
-     "optional": true,
      "get": [
       "Note to Forpar Fizfla"
      ],
@@ -2931,7 +3011,6 @@
      "npc": "Forpar Fizfla",
      "zone": "Steamfont Mountains",
      "part": "Mystical Lute Head",
-     "optional": true,
      "handin": [
       {
        "name": "Note to Forpar Fizfla",
@@ -2965,7 +3044,8 @@
      ],
      "loot": [
       "Amygdalan Tendril"
-     ]
+     ],
+     "note": "Rarely from an Amygdalan knight too."
     },
     {
      "id": "skull",
@@ -3037,7 +3117,8 @@
      ],
      "loot": [
       "Red Dragon Scales"
-     ]
+     ],
+     "note": "eqlwiki: in EQ Legends the Skyfire scales are in the raid chest once all three dragons are dead, not on Talendor. Zordakalicus Ragefire is the cleric epic's own mob."
     },
     {
      "id": "white-scales",
@@ -3052,7 +3133,8 @@
      ],
      "loot": [
       "White Dragon Scales"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: Lady Vox, or the Skyfire Mountains raid chest once all three dragons are dead — Gorenaire is one of them there."
     },
     {
      "id": "lute-body",
@@ -3081,33 +3163,19 @@
      "note": "The Metal Bits are smithed."
     },
     {
-     "id": "undead-bard",
-     "title": "Hand An Undead Bard your Mystical Lute Body",
-     "kind": "handin",
-     "npc": "An Undead Bard",
-     "zone": "",
-     "part": "Undead Dragongut Strings",
-     "handin": [
-      {
-       "name": "Mystical Lute Body",
-       "count": 1
-      }
-     ]
-    },
-    {
      "id": "trakanon",
-     "title": "Kill An Undead Bard, then the Trakanon he calls, for the strings",
+     "title": "Kill Trakanon for the Undead Dragongut Strings",
      "kind": "kill",
-     "npc": "An Undead Bard",
-     "zone": "",
+     "npc": "Trakanon",
+     "zone": "Old Sebilis",
      "part": "Undead Dragongut Strings",
      "kill": [
-      "An Undead Bard",
       "Trakanon"
      ],
      "loot": [
       "Undead Dragongut Strings"
-     ]
+     ],
+     "note": "The Old Sebilis raid, at any time (eqlwiki). Original EverQuest later added An Undead Bard who calls a Trakanon for your lute body; he drops no strings himself."
     },
     {
      "id": "lute",
@@ -3170,7 +3238,7 @@
    "name": "Wizard Epic",
    "pack": "epics",
    "reward": "Staff of the Four",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 30\nDMG: 20\nSTR: +10 DEX: +5 STA: +10 INT: +25 MANA: +100\nSV FIRE: +10 SV DISEASE: +5 SV COLD: +10 SV MAGIC: +10 SV POISON: +5\nEffect: Barrier of Force (Must Equip, Casting Time: 15.0, Req Level 50)\nWT: 4.0 Size: MEDIUM\nClass: WIZ\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 30\nDMG: 20\nSTR: +10 DEX: +5 STA: +10 INT: +25 MANA: +100\nSV FIRE: +10 SV DISEASE: +5 SV COLD: +10 SV MAGIC: +10 SV POISON: +5\nEffect: Barrier of Force (Must Equip, Casting Time: Instant, Req Level 50)\nWT: 4.0 Size: MEDIUM\nClass: WIZ\nRace: ALL",
    "classes": [
     "WIZ"
    ],
@@ -3330,15 +3398,17 @@
      "id": "gnarled",
      "title": "Kill Venril Sathir for the Gnarled Staff",
      "kind": "kill",
-     "npc": "Venril Sathir",
+     "npc": "",
      "zone": "Karnor's Castle",
      "part": "The Three Staves",
-     "kill": [
-      "Venril Sathir"
+     "killAny": [
+      "Venril Sathir",
+      "Drusella Sathir"
      ],
      "loot": [
       "Gnarled Staff"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: Drusella Sathir in the Karnor's Castle raid, or Venril Sathir in Veeshan's Peak."
     },
     {
      "id": "sprocket",
@@ -3367,7 +3437,8 @@
      ],
      "loot": [
       "Green Oil"
-     ]
+     ],
+     "spawned": "it takes a broken golem's place when that is handed the Golem Sprocket"
     },
     {
      "id": "gabstik",
@@ -3458,7 +3529,7 @@
    "name": "Warrior Epic",
    "pack": "epics",
    "reward": "Jagged Blade of War",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 41\nDMG: 36\nSTR: +20 DEX: +15 STA: +15 HP: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Rage of Zek (Combat, Casting Time: Instant, Req Level 50)\nWT: 6.0 Size: MEDIUM\nClass: WAR\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 41\nDMG: 36\nSTR: +20 DEX: +15 STA: +15 HP: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Rage of Zek (Combat, Casting Time: Instant, Req Level 50)\nWT: 6.0 Size: MEDIUM\nClass: WAR\nRace: ALL",
    "classes": [
     "WAR"
    ],
@@ -3466,6 +3537,20 @@
    "start": "Kargek Redblade · East Freeport",
    "wiki": "https://eqlwiki.com/Warrior_Epic_Quest",
    "note": "The same combine can make the Blade of Strategy and the Blade of Tactics instead.",
+   "supply": {
+    "Diamond": {
+     "how": "bring",
+     "from": "a world-drop gem — loot it or buy it from a player"
+    },
+    "Jacinth": {
+     "how": "bring",
+     "from": "a world-drop gem — loot it or buy it from a player"
+    },
+    "Black Sapphire": {
+     "how": "bring",
+     "from": "a world-drop gem — loot it or buy it from a player"
+    }
+   },
    "steps": [
     {
      "id": "kargek",
@@ -3601,63 +3686,47 @@
      ]
     },
     {
+     "id": "denken",
+     "title": "Kill Denken Strongpick for the Ancient Sword Blade",
+     "kind": "kill",
+     "npc": "Denken Strongpick",
+     "zone": "Ocean of Tears, Aviak Island",
+     "part": "The Blades",
+     "kill": [
+      "Denken Strongpick"
+     ],
+     "loot": [
+      "Ancient Sword Blade"
+     ],
+     "note": "He always drops it — both guides' main route. The other way is a trade: hand him a Block of Permafrost, a Keg of Vox Tail Ale and two Rebreathers."
+    },
+    {
      "id": "ale",
-     "title": "Buy a Keg of Vox Tail Ale",
+     "title": "Or trade — buy a Keg of Vox Tail Ale",
      "kind": "buy",
-     "npc": "Various merchants",
+     "npc": "Maula Fishcatcher (Commonlands) or Mariz Ixtaz (Neriak)",
      "zone": "",
      "part": "The Blades",
-     "get": [
-      "Keg of Vox Tail Ale"
-     ]
+     "optional": true
     },
     {
      "id": "rebreathers",
-     "title": "Get two Rebreathers",
+     "title": "Or trade — get two Rebreathers",
      "kind": "buy",
      "npc": "Other players, or a gnome tinker",
      "zone": "",
      "part": "The Blades",
-     "get": [
-      "Rebreather"
-     ],
+     "optional": true,
      "note": "Tinkering, trivial at 175."
     },
     {
      "id": "permafrost",
-     "title": "Loot a Block of Permafrost from the ice giants",
+     "title": "Or trade — loot a Block of Permafrost from the ice giants",
      "kind": "loot",
      "npc": "",
      "zone": "Permafrost Caverns",
      "part": "The Blades",
-     "loot": [
-      "Block of Permafrost"
-     ]
-    },
-    {
-     "id": "denken",
-     "title": "Hand Denken Strongpick the block, the keg and the two rebreathers",
-     "kind": "handin",
-     "npc": "Denken Strongpick",
-     "zone": "Ocean of Tears",
-     "part": "The Blades",
-     "get": [
-      "Ancient Sword Blade"
-     ],
-     "handin": [
-      {
-       "name": "Block of Permafrost",
-       "count": 1
-      },
-      {
-       "name": "Keg of Vox Tail Ale",
-       "count": 1
-      },
-      {
-       "name": "Rebreather",
-       "count": 2
-      }
-     ]
+     "optional": true
     },
     {
      "id": "velazul",
@@ -3748,7 +3817,8 @@
      ],
      "loot": [
       "Heart of Frost"
-     ]
+     ],
+     "note": "Goblin warlocks carry it too (eqprogression)."
     },
     {
      "id": "fiery-war",
@@ -3780,14 +3850,14 @@
      "part": "The Red Scabbard",
      "killAny": [
       "Lord Nagafen",
-      "Ragefire",
       "Zordakalicus Ragefire",
       "Nortlav the Scalekeeper",
       "Talendor"
      ],
      "loot": [
       "Red Dragon Scales"
-     ]
+     ],
+     "note": "eqlwiki: in EQ Legends the Skyfire scales are in the raid chest once all three dragons are dead. Zordakalicus Ragefire is the cleric epic's own mob."
     },
     {
      "id": "green-scales",
@@ -3802,7 +3872,8 @@
      ],
      "loot": [
       "Green Dragon Scales"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: the Skyfire Mountains raid chest once all three dragons are dead (Severilous is one of them there), or Hoshkar."
     },
     {
      "id": "mark",
@@ -3833,15 +3904,18 @@
      "id": "maestro",
      "title": "Kill the Maestro for his hand",
      "kind": "kill",
-     "npc": "Maestro",
+     "npc": "",
      "zone": "Plane of Hate",
      "part": "The Red Scabbard",
-     "kill": [
+     "killAny": [
+      "Hand of the Maestro",
+      "Maestro of Rancor",
       "Maestro"
      ],
      "loot": [
       "Hand of the Maestro"
-     ]
+     ],
+     "note": "A rare drop. eqprogression names the dropper Hand of the Maestro; eqlwiki the Maestro of Rancor (the other gave none in 13 kills there)."
     },
     {
      "id": "tenal-note",
@@ -3935,7 +4009,7 @@
    "name": "Cleric Epic",
    "pack": "epics",
    "reward": "Water Sprinkler of Nem Ankh",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 32\nDMG: 20\nSTA: +10 CHA: +15 WIS: +25 MANA: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Reviviscence (Must Equip, Casting Time: 10.0, Req Level 50)\nWT: 8.0 Size: MEDIUM\nClass: CLR\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 32\nDMG: 20\nSTA: +10 CHA: +15 WIS: +25 MANA: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Nem Ankh's Mark\nWT: 8.0 Size: MEDIUM\nClass: CLR\nRace: ALL",
    "classes": [
     "CLR"
    ],
@@ -3990,7 +4064,8 @@
      "loot": [
       "Damaged Goblin Crown"
      ],
-     "caution": "Do not let Natasha Whitewater land the last hit — the corpse vanishes."
+     "caution": "Do not let Natasha Whitewater land the last hit — the corpse vanishes.",
+     "spawned": "the Spirit of Flame appears once Shmendrik has Lord Bergurgle's Crown"
     },
     {
      "id": "natasha-crown",
@@ -4053,7 +4128,8 @@
      ],
      "loot": [
       "Blood Soaked Plasmatic Priest Robe"
-     ]
+     ],
+     "spawned": "the priest appears when a Seeker is handed the Coral Statue of Tarew"
     },
     {
      "id": "frozen",
@@ -4135,7 +4211,8 @@
      ],
      "loot": [
       "Sceptre of Ixiblat Fer"
-     ]
+     ],
+     "spawned": "he appears when Naxot Deepwater is handed the second shell"
     },
     {
      "id": "scroll",
@@ -4196,31 +4273,107 @@
      "npc": "Zordak Ragefire",
      "zone": "Nagafen's Lair",
      "part": "Orb of Vapor",
+     "get": [
+      "Swirling Pearl",
+      "Zordak's Box of Bindings"
+     ],
      "handin": [
       {
        "name": "Shimmering Pearl",
        "count": 1
       }
      ],
-     "note": "He returns as Zordakalicus Ragefire and attacks."
+     "note": "Just past the Voidling, right of King Tranix's room. He takes the pearl and leaves — no fight here."
+    },
+    {
+     "id": "fragments",
+     "title": "Loot 4 Pearlescent Fragments from the drakes, wurms and wyverns",
+     "kind": "loot",
+     "npc": "",
+     "zone": "Skyfire Mountains",
+     "part": "Orb of Vapor",
+     "get": [
+      "Pearlescent Fragment"
+     ],
+     "note": "They can be gathered at any time."
+    },
+    {
+     "id": "shard",
+     "title": "Combine the 4 fragments in Zordak's Box of Bindings",
+     "kind": "combine",
+     "npc": "",
+     "zone": "In Zordak's Box of Bindings",
+     "part": "Orb of Vapor",
+     "make": [
+      "Assembled Pearlescent Shard"
+     ],
+     "bring": [
+      {
+       "name": "Pearlescent Fragment",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "id": "cecilia",
+     "title": "Hand Warder Cecilia the Assembled Pearlescent Shard",
+     "kind": "handin",
+     "npc": "Warder Cecilia",
+     "zone": "Skyfire Mountains",
+     "part": "Orb of Vapor",
+     "get": [
+      "Pearlescent Seal"
+     ],
+     "handin": [
+      {
+       "name": "Assembled Pearlescent Shard",
+       "count": 1
+      }
+     ],
+     "note": "By the large dragon statue in the northeast corner.",
+     "caution": "Gather your group first — Zordak Ragefire appears in her place."
     },
     {
      "id": "heart",
-     "title": "Kill Zordakalicus Ragefire for his heart",
+     "title": "Kill Zordak Ragefire, then Zordakalicus Ragefire, for the Impure Heart",
      "kind": "kill",
-     "npc": "Zordakalicus Ragefire",
-     "zone": "Nagafen's Lair",
+     "npc": "Zordak Ragefire",
+     "zone": "Skyfire Mountains",
      "part": "Orb of Vapor",
      "kill": [
+      "Zordak Ragefire",
       "Zordakalicus Ragefire"
      ],
      "loot": [
-      "Heart of Zordak Ragefire"
+      "Impure Heart of Zordak Ragefire"
+     ],
+     "note": "The heart is a container.",
+     "spawned": "Zordak appears when Warder Cecilia is handed the shard"
+    },
+    {
+     "id": "heart-make",
+     "title": "Combine the Swirling Pearl and the Pearlescent Seal in the Impure Heart",
+     "kind": "combine",
+     "npc": "",
+     "zone": "In the Impure Heart of Zordak Ragefire",
+     "part": "Orb of Vapor",
+     "make": [
+      "Zordak Ragefire's Heart"
+     ],
+     "bring": [
+      {
+       "name": "Swirling Pearl",
+       "count": 1
+      },
+      {
+       "name": "Pearlescent Seal",
+       "count": 1
+      }
      ]
     },
     {
      "id": "vapor",
-     "title": "Hand Omat Vastsea the Heart of Zordak Ragefire",
+     "title": "Hand Omat Vastsea Zordak Ragefire's Heart",
      "kind": "handin",
      "npc": "Omat Vastsea",
      "zone": "Timorous Deep",
@@ -4230,7 +4383,7 @@
      ],
      "handin": [
       {
-       "name": "Heart of Zordak Ragefire",
+       "name": "Zordak Ragefire's Heart",
        "count": 1
       }
      ],
@@ -4286,7 +4439,7 @@
    "name": "Monk Epic",
    "pack": "epics",
    "reward": "Celestial Fists",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP REQUIRED LEVEL OF 46.\nSlot: HANDS\nAC: 15\nSTR: +20 DEX: +10 STA: +10 AGI: +10 HP: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Celestial Tranquility (Must Equip, Casting Time: Instant, Req Level 50)\nWT: 0.1 Size: SMALL\nClass: MNK\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE REQUIRED LEVEL OF 46.\nSlot: HANDS\nSkill: Hand to Hand Atk Delay: 26\nDMG: 22\nAC: 15\nSTR: +20 DEX: +10 STA: +10 AGI: +10 HP: +100\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Celestial Tranquility (Must Equip, Casting Time: Instant, Req Level 50)\nWT: 0.1 Size: SMALL\nClass: MNK\nRace: ALL",
    "classes": [
     "MNK"
    ],
@@ -4462,7 +4615,8 @@
      ],
      "loot": [
       "Breath of Gwan"
-     ]
+     ],
+     "spawned": "Gwan appears when a presence is handed the Charred Scale"
     },
     {
      "id": "ogre",
@@ -4491,7 +4645,8 @@
      ],
      "loot": [
       "Trunt's Head"
-     ]
+     ],
+     "spawned": "Trunt appears when a sleeping ogre is handed the Breath of Gwan"
     },
     {
      "id": "deep",
@@ -4554,7 +4709,8 @@
      ],
      "loot": [
       "Demon Fangs"
-     ]
+     ],
+     "spawned": "they appear when the Astral Projection is handed the Eye of Kaiaren"
     },
     {
      "id": "kaiaren-book",
@@ -4603,7 +4759,7 @@
    "name": "Rogue Epic",
    "pack": "epics",
    "reward": "Ragebringer",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP REQUIRED LEVEL OF 46.\nSlot: PRIMARY SECONDARY\nSkill: Piercing Atk Delay: 25\nDMG: 15\nSTR: +20 DEX: +10 STA: +10 AGI: +10 HP: +100 HASTE: 40%\nSV DISEASE: +10 SV MAGIC: +20 SV POISON: +20\nEffect: Seething Fury (Worn)\nWT: 2.5 Size: SMALL\nClass: ROG\nRace: ALL",
+   "rewardStats": "MAGIC ITEM LORE EQUIPPED NO TRADE REQUIRED LEVEL OF 46.\nSlot: PRIMARY SECONDARY\nSkill: 1H Piercing Atk Delay: 25\nDMG: 17\nSTR: +20 DEX: +10 STA: +10 AGI: +10 HP: +100 ATTACK: +40 HASTE: 40%\nSV DISEASE: +10 SV MAGIC: +20 SV POISON: +20\nEffect: Seething Fury (Worn)\nWT: 2.5 Size: SMALL\nClass: ROG\nRace: ALL",
    "classes": [
     "ROG"
    ],
@@ -4611,6 +4767,12 @@
    "start": "Malka Rale · Qeynos Aqueducts",
    "wiki": "https://eqlwiki.com/Rogue_Epic_Quest",
    "note": "The quill and the dagger can drop from General V`ghera and Renux; the two optional parts are the long way round.",
+   "supply": {
+    "Bottle of Milk": {
+     "how": "buy",
+     "from": "buy from a baking vendor — two bottles, unstacked"
+    }
+   },
    "steps": [
     {
      "id": "pouch",
@@ -4768,7 +4930,8 @@
      "loot": [
       "Translated Parchment"
      ],
-     "note": "She may also drop the Jagged Diamond Dagger."
+     "note": "She may also drop the Jagged Diamond Dagger.",
+     "spawned": "she appears when Yendar Starpyre is handed the parchment and the Book of Souls"
     },
     {
      "id": "box",
@@ -4816,7 +4979,8 @@
      "loot": [
       "General's Pouch"
      ],
-     "note": "He may also drop the Cazic Quill."
+     "note": "He may also drop the Cazic Quill.",
+     "spawned": "he appears when a dark elf is handed the Sealed Box"
     },
     {
      "id": "robes",
@@ -4942,7 +5106,7 @@
    "name": "Paladin Epic",
    "pack": "epics",
    "reward": "Fiery Defender",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 40\nDMG: 35\nAC: 15\nSTR: +20 STA: +10 WIS: +15 HP: +70 MANA: +30\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Holy Shock (Combat, Casting Time: Instant, Req Level 50)\nWT: 0.1 Size: LARGE\nClass: PAL\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 40\nDMG: 35\nAC: 15\nSTR: +20 STA: +10 WIS: +15 HP: +70 MANA: +30\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Holy Shock (Combat, Casting Time: Instant, Req Level 50)\nWT: 0.1 Size: LARGE\nClass: PAL\nRace: ALL",
    "classes": [
     "PAL"
    ],
@@ -4964,17 +5128,19 @@
     },
     {
      "id": "t-breastplate",
-     "title": "Kill a thought destroyer for the Tainted Darksteel Breastplate",
+     "title": "Kill a thought destroyer or corruptor for the Tainted Darksteel Breastplate",
      "kind": "kill",
-     "npc": "thought destroyer",
+     "npc": "",
      "zone": "Plane of Hate",
      "part": "Gleaming Crested Breastplate",
-     "kill": [
-      "thought destroyer"
+     "killAny": [
+      "thought destroyer",
+      "thought corruptor"
      ],
      "loot": [
       "Tainted Darksteel Breastplate"
-     ]
+     ],
+     "note": "Either rises from the corpse of a scorn banshee, at night only."
     },
     {
      "id": "dinner",
@@ -5176,7 +5342,7 @@
    "name": "Necromancer Epic",
    "pack": "epics",
    "reward": "Scythe of the Shadowed Soul",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 34\nDMG: 22\nSTR: +5 STA: +10 CHA: +5 INT: +20 HP: +20 MANA: +80\nSV FIRE: +5 SV DISEASE: +15 SV COLD: +5 SV MAGIC: +10 SV POISON: +15\nEffect: Torment of Shadows (Must Equip, Casting Time: 9.0, Req Level 50)\nWT: 5.0 Size: MEDIUM\nClass: NEC\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 34\nDMG: 22\nSTR: +5 STA: +10 CHA: +5 INT: +20 HP: +20 MANA: +80\nSV FIRE: +5 SV DISEASE: +15 SV COLD: +5 SV MAGIC: +10 SV POISON: +15\nEffect: Torment of Shadows (Must Equip, Casting Time: 9.0, Req Level 50)\nWT: 5.0 Size: MEDIUM\nClass: NEC\nRace: ALL",
    "classes": [
     "NEC"
    ],
@@ -5328,15 +5494,15 @@
      "title": "Kill the sarnak herbalist for the Manisi Herb",
      "kind": "kill",
      "npc": "",
-     "zone": "Chardok",
+     "zone": "Chardok, the herb room",
      "part": "Symbol of Testing",
      "killAny": [
-      "Grand Herbalist Mak`ha",
-      "Royal Sarnak Herbalist"
+      "Grand Herbalist Mak`ha"
      ],
      "loot": [
       "Manisi Herb"
-     ]
+     ],
+     "note": "An uncommon spawn, and not every kill."
     },
     {
      "id": "refined",
@@ -5426,7 +5592,8 @@
      ],
      "loot": [
       "Symbol of Insanity"
-     ]
+     ],
+     "spawned": "Kazen Fecae calls the three when handed the Symbol of Testing"
     },
     {
      "id": "journal",
@@ -5629,7 +5796,7 @@
    "name": "Magician Epic",
    "pack": "epics",
    "reward": "Orb of Mastery",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 30\nDMG: 20\nCHARGES: 1 STR: +15 DEX: +5 STA: +10 INT: +20 MANA: +100\nSV FIRE: +20 SV COLD: +20 SV MAGIC: +10\nEffect: Manifest Elements (Must Equip, Casting Time: 20.0, Req Level 46)\nWT: 1.0 Size: TINY\nClass: MAG\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 30\nDMG: 20\nSTR: +15 STA: +10 DEX: +5 INT: +20 MANA: +100\nSV FIRE: +20 SV COLD: +20 SV MAGIC: +10\nWT: 1.0 Size: TINY\nClass: MAG\nRace: ALL",
    "classes": [
     "MAG"
    ],
@@ -5825,7 +5992,7 @@
      "title": "Loot the four Torn Pages of Mastery",
      "kind": "loot",
      "npc": "",
-     "zone": "Najena · Cazic Thule",
+     "zone": "Najena",
      "part": "Words of Mastery",
      "loot": [
       "Torn Page of Mastery Earth",
@@ -5833,7 +6000,7 @@
       "Torn Page of Mastery Water",
       "Torn Page of Mastery Wind"
      ],
-     "note": "A Magician and A Goblin Magician in Najena, or an alligator in Cazic Thule."
+     "note": "A Magician and A Goblin Magician in Najena."
     },
     {
      "id": "mastery",
@@ -6068,7 +6235,8 @@
      ],
      "loot": [
       "Tears of Erollisi"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: upstairs in the guard tower on the bridge at the entrance of Karnor's Castle."
     },
     {
      "id": "rain",
@@ -6208,7 +6376,7 @@
    "name": "Ranger Epic",
    "pack": "epics",
    "reward": "Swiftwind",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SECONDARY\nSkill: 1H Slashing Atk Delay: 21\nDMG: 13\nSTR: +15 DEX: +5 STA: +10 HP: +50\nSV FIRE: +5 SV DISEASE: +5 SV COLD: +5 SV MAGIC: +5 SV POISON: +5\nEffect: Swift Spirit (Worn)\nWT: 2.0 Size: MEDIUM\nClass: RNG\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 21\nDMG: 13\nSTR: +15 DEX: +5 STA: +10 HP: +50 ATTACK: +30 HASTE: +40%\nSV FIRE: +5 SV DISEASE: +5 SV COLD: +5 SV MAGIC: +5 SV POISON: +5\nWT: 2.0 Size: MEDIUM\nClass: RNG\nRace: ALL",
    "classes": [
     "RNG"
    ],
@@ -6218,6 +6386,28 @@
    "warning": "Usbak the Old appears only when Kinlo Strongarm takes the Hammer of the Ancients, and leaves again — hold the Ancient Longsword for him first.",
    "note": "Two swords: Swiftwind and Earthcaller. They share the bowl and Usbak, and finish apart.",
    "parallel": true,
+   "supply": {
+    "Chilled Tundra Root": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Everfrost"
+    },
+    "Ripened Heartfruit": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Greater Faydark"
+    },
+    "Speckled Molded Mushroom": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Innothule Swamp"
+    },
+    "Sweetened Mudroot": {
+     "how": "forage",
+     "from": "forage",
+     "zone": "Misty Thicket"
+    }
+   },
    "steps": [
     {
      "id": "telin",
@@ -6360,7 +6550,8 @@
      ],
      "loot": [
       "Fleshbound Tome"
-     ]
+     ],
+     "spawned": "he appears when Teloa is handed the Braided Grass Amulet"
     },
     {
      "id": "althele-tome",
@@ -6529,7 +6720,8 @@
      "part": "The Runecrested Bowl",
      "get": [
       "Rose of Firiona"
-     ]
+     ],
+     "note": "EQ Legends calls the zone Tomar's Terrorfields. Tradable."
     },
     {
      "id": "merdan",
@@ -6682,7 +6874,7 @@
      "get": [
       "Spell: Resurrection"
      ],
-     "note": "The level 49 cleric spell."
+     "note": "The level 47 cleric spell."
     },
     {
      "id": "remains",
@@ -6718,15 +6910,18 @@
      "id": "vs",
      "title": "Kill Venril Sathir for a Pulsing Green Stone",
      "kind": "kill",
-     "npc": "Venril Sathir",
+     "npc": "",
      "zone": "Karnor's Castle",
      "part": "Swiftwind",
-     "kill": [
-      "Venril Sathir"
+     "killAny": [
+      "Venril Sathir",
+      "Drusella Sathir"
      ],
      "loot": [
       "Pulsing Green Stone"
-     ]
+     ],
+     "note": "eqlwiki's EQ Legends page differs: there the stone drops from Drusella Sathir in the Karnor's Castle raid, at any time, with no globe, remains or scroll.",
+     "spawned": "only the Venril Sathir the Resurrection scroll raises drops it"
     },
     {
      "id": "foloal",
@@ -6847,7 +7042,8 @@
      ],
      "loot": [
       "Soulbound Hammer"
-     ]
+     ],
+     "spawned": "he takes Jaeil the Wretched's place when handed the Shiny Tin Bowl"
     },
     {
      "id": "mairee",
@@ -6962,7 +7158,7 @@
    "name": "Berserker Epic",
    "pack": "epics",
    "reward": "Kerasian Axe of Ire",
-   "rewardStats": "MAGIC ITEM LORE ITEM NO DROP REQUIRED LEVEL OF 46.\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 37\nDMG: 46\nAC: 5\nSTR: +15 DEX: +15 STA: +20 HP: +125 END: +100 ATTACK: +40 HASTE: 40%\nSV FIRE: +8 SV DISEASE: +10 SV COLD: +15 SV MAGIC: +7 SV POISON: +10\nEffect: Kerasian Axe of Ire (Worn, Req Level 46)\nWT: 6.0 Size: TINY\nClass: BER\nRace: ALL",
+   "rewardStats": "LORE EQUIPPED NO TRADE PLACEABLE\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 43\nDMG: 40\nAC: 25\nSTR: +20 DEX: +15 STA: +15 HP: +100 END: +100 ATTACK: +40\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nEffect: Rage of Keras (Worn)\nWT: 6.0 Size: TINY\nClass: BER\nRace: ALL",
    "classes": [
     "BER"
    ],
@@ -6970,6 +7166,12 @@
    "start": "Keras McArik · Lake of Ill Omen",
    "wiki": "https://eqlwiki.com/Berserker_Epic_Quest",
    "note": "Transcribed from eqlwiki's walkthrough and eqprogression.com's guide.",
+   "supply": {
+    "Philter of Major Translocation": {
+     "how": "make",
+     "from": "Alchemy, or buy from a player — eqlwiki calls it a Gate Potion"
+    }
+   },
    "steps": [
     {
      "id": "keras",
@@ -7013,7 +7215,8 @@
      "loot": [
       "Bloodbeast Tooth"
      ],
-     "note": "Stay at range and throw the Bore Axes; hail Axefall for three more."
+     "note": "Stay at range and throw the Bore Axes; hail Axefall for three more.",
+     "spawned": "it appears when you ask Lingering Axefall what he was sent to defeat"
     },
     {
      "id": "blood",
@@ -7037,6 +7240,18 @@
      ]
     },
     {
+     "id": "mardic-note",
+     "title": "Tell Keras you are ready for this challenge",
+     "kind": "say",
+     "npc": "Keras McArik",
+     "zone": "Lake of Ill Omen, -110, -3400",
+     "part": "Trial of Blood",
+     "get": [
+      "A Sealed Note for Mardic"
+     ],
+     "say": "I am ready for this challenge"
+    },
+    {
      "id": "mardic",
      "title": "Hand Mardic Crimsonsteel the sealed note",
      "kind": "handin",
@@ -7049,7 +7264,7 @@
        "count": 1
       }
      ],
-     "note": "Keras gives you the note when you say you are ready for this challenge. Mardic sends you to a sealed room."
+     "note": "Mardic sends you to a sealed room."
     },
     {
      "id": "image",
@@ -7064,7 +7279,19 @@
      "loot": [
       "Axe of Lost Souls"
      ],
-     "note": "It pauses at intervals so you can bandage. Mardic gives you the Image Essence afterwards."
+     "note": "It pauses at intervals so you can bandage."
+    },
+    {
+     "id": "essence",
+     "title": "Tell Mardic \"return\" and hail him for the Image Essence",
+     "kind": "say",
+     "npc": "Mardic Crimsonsteel",
+     "zone": "Field of Bone",
+     "part": "Trial of Mirages",
+     "get": [
+      "Image Essence"
+     ],
+     "say": "return"
     },
     {
      "id": "mirages",
@@ -7086,6 +7313,18 @@
        "count": 1
       }
      ]
+    },
+    {
+     "id": "treanik-note",
+     "title": "Tell Keras you will strategize in battle",
+     "kind": "say",
+     "npc": "Keras McArik",
+     "zone": "Lake of Ill Omen, -110, -3400",
+     "part": "Trial of Mirages",
+     "get": [
+      "Note for Treanik"
+     ],
+     "say": "I will strategize in battle"
     },
     {
      "id": "treanik",
@@ -7113,7 +7352,8 @@
      ],
      "loot": [
       "Treanik's Tarnished Axe"
-     ]
+     ],
+     "spawned": "he appears after the note and \"What sense of strategy?\" — or at 11pm game time"
     },
     {
      "id": "trinket",
@@ -7310,7 +7550,8 @@
      "loot": [
       "A Maniac's Garbled Tome"
      ],
-     "note": "Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him."
+     "note": "Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him.",
+     "spawned": "he appears once the Lurking Hopeful has her 1000 platinum"
     },
     {
      "id": "axe",
@@ -7393,7 +7634,8 @@
      "loot": [
       "Totem of the Gorilla"
      ],
-     "note": "Handing Scout Vyrak the Official Seal of the Khati Sha calls it."
+     "note": "Handing Scout Vyrak the Official Seal of the Khati Sha calls it.",
+     "spawned": "it appears when Scout Vyrak is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "gorilla-totem",
@@ -7425,7 +7667,8 @@
      "loot": [
       "Totem of the Ice Bear"
      ],
-     "note": "Handing Scout Janomin the Official Seal of the Khati Sha calls it."
+     "note": "Handing Scout Janomin the Official Seal of the Khati Sha calls it.",
+     "spawned": "it appears when Scout Janomin is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "bear-totem",
@@ -7457,7 +7700,8 @@
      "loot": [
       "Totem of the Spider"
      ],
-     "note": "Handing Scout Ahlikal the Official Seal of the Khati Sha calls it."
+     "note": "Handing Scout Ahlikal the Official Seal of the Khati Sha calls it.",
+     "spawned": "it appears when Scout Ahlikal is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "spider-totem",
@@ -7489,7 +7733,8 @@
      "loot": [
       "Totem of the Wolf"
      ],
-     "note": "Handing Scout Rahjiq the Official Seal of the Khati Sha calls it."
+     "note": "Handing Scout Rahjiq the Official Seal of the Khati Sha calls it.",
+     "spawned": "it appears when Scout Rahjiq is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "wolf-totem",
@@ -7521,7 +7766,8 @@
      "loot": [
       "Totem of the Watcher"
      ],
-     "note": "Handing Scout Malom the Official Seal of the Khati Sha calls it. It stands above the waterfall, off the map."
+     "note": "Handing Scout Malom the Official Seal of the Khati Sha calls it. It stands above the waterfall, off the map.",
+     "spawned": "it appears when Scout Malom is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "watcher-totem",
@@ -7553,7 +7799,8 @@
      "loot": [
       "Totem of the Alligator"
      ],
-     "note": "Handing Scout Eyru the Official Seal of the Khati Sha calls it."
+     "note": "Handing Scout Eyru the Official Seal of the Khati Sha calls it.",
+     "spawned": "it appears when Scout Eyru is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "alligator-totem",
@@ -7653,7 +7900,8 @@
      "part": "The Broken Glass",
      "loot": [
       "Shards of Broken Glass"
-     ]
+     ],
+     "spawned": "the images appear when Scout Sihmoj is handed the Seal of Elder Dumul"
     },
     {
      "id": "glass",
@@ -7866,7 +8114,8 @@
      "loot": [
       "Draz Nurakk's Head"
      ],
-     "caution": "He is immune to melee — except the two Jagged Claws of Rending."
+     "caution": "He is immune to melee — except the two Jagged Claws of Rending.",
+     "spawned": "he appears when Scout Halmia is handed the Khati Sha Seal of War"
     },
     {
      "id": "chest",
