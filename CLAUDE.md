@@ -832,6 +832,8 @@ these, so merged cross-machine history survives a reset).
   (`MainWindow.ShowDumpCard` → `InventoryStore.CardOf`): "5 of 7 storages updated", a row per storage — ✓ with its item count
   (Empty slots never counted) or amber ✗ "not in this dump · last seen 27 Dec, 21:10" / "never seen" (the Tools pages' own
   memory, `LoadSectionTimes`, which the card also updates) — and what to open, or "A full dump" in green. Checks in the MAIN suite.
+- **No pack notices** (owner, 31 Dec: "remove the amber pre-Kunark warnings"): the epics' and the Trials' `notice` is ""
+  in both build scripts, so the amber box above the badges is not drawn; a quest's own `Warning` stays.
 - **No "Fits my combo" pill** (owner, 31 Dec): a class pack under ALL always reads your /who combo's quests as cards and the
   other classes folded to a line each (`QuestLinesView.Grouped`); Notable quests shows everything; ★ Tracked stays.
 - **Dungeon Crawl reward card** (28 Dec, mock agreed — `DungeonCrawl` + `DungeonCrawlWindow`, the level-up
