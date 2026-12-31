@@ -3603,6 +3603,52 @@ public partial class App : Application
                     Check("epics: the final hand-in completes the quest — every one of its 41 steps — and the progress survives a reload",
                         eq.IsComplete(enc) && eq.DoneCount(enc) == 41 && eq.NextStep(enc) is null && eq2.IsComplete(enc2)
                         && eq2.DoneCount(eq2.Quests.First(q => q.Key == "epic-shd")) == 8);
+                    // Prefarm (31 Dec): what a quest takes from the world, read off its own steps, against the dump.
+                    {
+                        string pfPath = Path.Combine(Path.GetTempPath(), "eql_test_prefarm.json");
+                        try { File.Delete(pfPath); } catch { /* fresh */ }
+                        var pq = new QuestLines(new ConfigService(), null, pfPath);
+                        var pShd = pq.Quests.First(q => q.Key == "epic-shd");
+                        bool PDone(QuestLines.Step s) => pq.IsDone(pShd, s);
+                        var fresh = QuestPrefarm.Items(pShd, PDone);
+                        var req = fresh.Where(i => !i.Optional).ToList();
+                        Check("prefarm: the shadow knight's list is what its steps take from the world — drops, a purchase — never what an NPC hands over, a combine makes or the reward itself",
+                            req.Select(i => i.Name).SequenceEqual(new[] { "Ghoulbane", "Soul Leech, Dark Sword of Blood", "Blade of Abrogation", "Drake Spine", "Decrepit Hide",
+                                "Enchanted Platinum Bar", "Cell Key", "Blood of Kyrenna", "Heart of Kyrenna", "Head of Glohnor", "Glohnor wrappings" })
+                            && fresh.All(i => i.Name != "Innoruuk's Curse" && i.Name != "Decrepit Sheath" && i.Name != "Heart of the Innocent"));
+                        var key = req.First(i => i.Name == "Cell Key");
+                        var leech = req.First(i => i.Name == "Soul Leech, Dark Sword of Blood");
+                        var bar = req.First(i => i.Name == "Enchanted Platinum Bar");
+                        Check("prefarm: a row says where — \"The Hole, the city bank\" is the zone and the spot, any one of three golems, a purchase is no zone; the optional parts' items are marked",
+                            key is { Zone: "The Hole", Detail: "the city bank", From: "drops from a mimic", How: "kill" }
+                            && leech.From == "drops from Fright, Dread or Terror" && leech.Zone == "Plane of Fear"
+                            && bar is { How: "buy", Zone: "" } && QuestPrefarm.Verb(bar.How) == "BUY"
+                            && fresh.Where(i => i.Optional).Select(i => i.Name).Contains("Dusty Tome"));
+                        var pRows = InventoryStore.CarryAll(InventoryStore.Parse(PrefarmDemoDump())).Rows;
+                        var chk = QuestPrefarm.Check(pShd, req, pRows, PDone);
+                        QuestPrefarm.Row RowOf(string n) => chk.First(r => r.Item.Name == n);
+                        Check("prefarm: the dump says HAVE with the place, and holding the sheath covers the three pieces that went into it — five of eleven in hand",
+                            RowOf("Ghoulbane") is { Have: 1, Where: "General1-Slot1", InHand: true } && RowOf("Cell Key").Where == "Bank3"
+                            && RowOf("Drake Spine") is { Have: 0, CoveredBy: "Decrepit Sheath", InHand: true } && RowOf("Enchanted Platinum Bar").CoveredBy == "Decrepit Sheath"
+                            && RowOf("Blood of Kyrenna") is { InHand: false, CoveredBy: "" } && chk.Count(r => r.InHand) == 5);
+                        var p0 = new DateTime(2026, 12, 30, 20, 0, 0);
+                        string PL(int sec, string body) => $"[{p0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
+                        foreach (var it in new[] { "Drake Spine", "Decrepit Hide", "Enchanted Platinum Bar" }) pq.ProcessLine(PL(0, $"You offered 1 {it} to Teydar."));
+                        pq.ProcessLine(PL(2, "You complete the trade with Teydar."));
+                        var after = QuestPrefarm.Items(pShd, PDone).Where(i => !i.Optional).ToList();
+                        Check("prefarm: an item whose hand-in is done is spent and leaves the list",
+                            after.Count == 8 && after.All(i => i.Name != "Drake Spine" && i.Name != "Enchanted Platinum Bar"));
+                        // Counts and things no step yields — the Trials of Cabilis.
+                        var cab = pq.Quests.First(q => q.Key == "cab-war");
+                        var cItems = QuestPrefarm.Items(cab, s => pq.IsDone(cab, s));
+                        var bones = cItems.FirstOrDefault(i => i.Name == "Bone Fragment");
+                        string T9 = ((char)9).ToString();
+                        var twoBones = InventoryStore.CarryAll(InventoryStore.Parse("Location" + T9 + "Name" + T9 + "ID" + T9 + "Count" + T9 + "Slots\r\nGeneral2" + T9 + "Bone Fragment" + T9 + "13073" + T9 + "2" + T9 + "0\r\n")).Rows;
+                        var short2 = QuestPrefarm.Check(cab, cItems, twoBones, s => pq.IsDone(cab, s)).First(r => r.Item.Name == "Bone Fragment");
+                        Check("prefarm: a consumed item no step yields is yours to bring, with the count its combine asks for — two of eight is not in hand",
+                            bones is { How: "bring", Need: 8 } && short2 is { Have: 2, InHand: false }
+                            && pq.Quests.Where(q => QuestLines.IsClassPack(q.Pack)).All(q => QuestPrefarm.Items(q, _ => false).Count > 0));
+                    }
                     // Names the game may spell its own way: a mob's leading article and a question mark never matter.
                     var war = eq.Quests.First(q => q.Key == "epic-war");
                     var brd = eq.Quests.First(q => q.Key == "epic-brd");
@@ -4896,6 +4942,23 @@ public partial class App : Application
     }
 
     /// <summary>The tab-separated inventory dump behind the Tools demo (real item names, so the wiki table knows them).</summary>
+    /// <summary>A shadow knight's bags for the prefarm render and checks: the Ghoulbane, the Cell Key in the
+    /// bank, the Decrepit Sheath (its three pieces are behind it) and the optional part's Dusty Tome.</summary>
+    internal static string PrefarmDemoDump()
+    {
+        string T = ((char)9).ToString();
+        return string.Join("\r\n", new[]
+        {
+            "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots",
+            "General1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
+            "General1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
+            "General1-Slot2" + T + "Decrepit Sheath" + T + "14381" + T + "1" + T + "0",
+            "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
+            "SharedBank1" + T + "Dusty Tome" + T + "18088" + T + "1" + T + "0",
+            "Held" + T + "Empty" + T + "0" + T + "0" + T + "0",
+        }) + "\r\n";
+    }
+
     internal static string ToolsDemoDump() => string.Join("\r\n", new[]
     {
         "Location\tName\tID\tCount\tSlots",
@@ -8473,7 +8536,7 @@ public partial class App : Application
             mgr = swC;
         }
         else if (page.Equals("quests:epics", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:epics:open", StringComparison.OrdinalIgnoreCase)
-                 || page.Equals("quests:epics:bst", StringComparison.OrdinalIgnoreCase))
+                 || page.Equals("quests:epics:bst", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:epics:prefarm", StringComparison.OrdinalIgnoreCase))
         {
             // The Epics pack mid-quest on a scratch progress file: a shadow knight who has handed Teydar the
             // sheath's three pieces and killed Dread for the sword (quests:epics:open unfolds two more parts).
@@ -8489,7 +8552,15 @@ public partial class App : Application
             el.ProcessLine(RL(601, "--You have looted a Ghoulbane from The froglok shin lord's corpse.--"));
             foreach (var it in new[] { "Drake Spine", "Decrepit Hide", "Enchanted Platinum Bar" }) el.ProcessLine(RL(1200, $"You offered 1 {it} to Teydar."));
             el.ProcessLine(RL(1202, "You complete the trade with Teydar."));
-            var swE = new Views.SkyWindow(new SkyQuests(cse, new LootTracker(cse)), null, () => page.EndsWith(":bst", StringComparison.OrdinalIgnoreCase) ? "WAR/BST" : "SHD/SHM/ENC", el)
+            // quests:epics:prefarm — the prefarm section after "Check what I have", on a scratch dump.
+            string? eDump = null;
+            if (page.EndsWith(":prefarm", StringComparison.OrdinalIgnoreCase))
+            {
+                eDump = Path.Combine(Path.GetTempPath(), "eql_render_prefarm-Inventory.txt");
+                File.WriteAllText(eDump, PrefarmDemoDump());
+                File.SetLastWriteTime(eDump, DateTime.Now.AddHours(-3));
+            }
+            var swE = new Views.SkyWindow(new SkyQuests(cse, new LootTracker(cse)), eDump is null ? null : () => eDump, () => page.EndsWith(":bst", StringComparison.OrdinalIgnoreCase) ? "WAR/BST" : "SHD/SHM/ENC", el)
             {
                 WindowStartupLocation = WindowStartupLocation.Manual,
                 Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
@@ -8497,6 +8568,7 @@ public partial class App : Application
             swE.Show();
             swE.ShowPack("epics");
             if (page.EndsWith(":bst", StringComparison.OrdinalIgnoreCase)) swE.LinesViewForTest.Select("epic-bst"); // a WAR/BST: the Beastlord epic from the second source
+            if (eDump is not null) { swE.Width = 1240; swE.Height = 1250; swE.LinesViewForTest.CheckPrefarmForTest(); } // tall enough for the whole section
             if (page.EndsWith(":open", StringComparison.OrdinalIgnoreCase))
             {
                 swE.LinesViewForTest.FlipPartForTest("epic-shd", "The Corrupted Ghoulbane"); // fold the current part…
