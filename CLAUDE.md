@@ -691,10 +691,14 @@ these, so merged cross-machine history survives a reset).
   consumes it, plus a consumed item NO step yields ("bring": Bone Fragments, a Forging Hammer). Never what an NPC hands over,
   what a combine makes, or the reward. An item whose consuming steps are all done is spent and leaves. Grouped BY ZONE (owner's
   pick; "The Hole, the city bank" = zone + spot, a purchase is "Anywhere"); the optional parts' items fold behind the foot line.
-  "Check what I have" reads the newest inventory dump (the view's `DumpRows`): HAVE · place, "2 of 8", or COVERED — you hold
+  NO BUTTON (owner, 31 Dec: "one button for all quests … the Sky quests update whenever a new dump is done — can we do the same?"):
+  every card is always checked against the newest inventory dump (the view's `DumpRows`; `FollowDump`, a 5 s look at its clock) — HAVE · place, "2 of 8", or COVERED — you hold
   what the item was for (the Decrepit Sheath its three pieces went into), followed through the chain; then the zones still to
   visit come first, IN HAND folds to the bottom, the quest's list card wears "Prefarm n / N", and a 5 s poll re-checks when a
-  newer dump is written (stopped on Unloaded). Before a check a row whose source step the log proved reads LOOTED. THE AUDIT
+  newer dump is written (stopped on Unloaded). A row whose source step the log proved but the dump does not hold is AMBER with the day: "LOOTED 27 Dec, 09:45 · after your dump" / "· not in your dump — it has no Dragon's Hoard" (a partial dump cannot say) /
+  "· no dump to confirm you still hold it"; a FULL dump without the item drops the tag — the row is FARM again. The note under
+  PREFARM is the storage checklist ("5 of 7 storages: ✓ Worn … ✗ Dragon's Hoard", `InventoryStore.Coverage`), and a dump just
+  written flashes `CoverageText` ("Inventory dump: 5 of 7 storages included — missing …") from the live "Outputfile Complete" line. THE AUDIT
   (31 Dec — all 22 lists read against fetched eqlwiki + eqprogression pages; owner: "keep what we learned from EQL over
   progression" — where eqlwiki's EQ Legends page differs from the 1.0 guide the STEPS follow EQL (Drusella Sathir's raid for the
   Pulsing Green Stone and the Gnarled Staff, Faydedar's raid in Lake of Ill Omen, the scales' Skyfire raid chest, Rottgrime's

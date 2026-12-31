@@ -438,6 +438,21 @@ public static class InventoryStore
         ("keyring", "Exaltations & storage"),
     };
 
+    /// <summary>Every storage with whether this dump holds it (owner, 31 Dec: "a storage checklist of what
+    /// was included") — the game writes a storage only while its window is open.</summary>
+    public static List<(string Label, bool In)> Coverage(Dump dump) =>
+        StorageDefs.Select(d => (d.Label, dump.Covered.Contains(d.Key) || (d.Key == "hoard" && dump.HasExtraItemSection))).ToList();
+
+    /// <summary>The one-line word on a dump just written: "5 of 7 storages included — missing …".</summary>
+    public static string CoverageText(Dump dump)
+    {
+        var cov = Coverage(dump);
+        var missing = cov.Where(c => !c.In).Select(c => c.Label).ToList();
+        return missing.Count == 0
+            ? $"Inventory dump: all {cov.Count} storages included."
+            : $"Inventory dump: {cov.Count - missing.Count} of {cov.Count} storages included — missing {string.Join(", ", missing)}. Open them in game and dump again for a full check.";
+    }
+
     /// <summary>The storages this dump does NOT speak for, in the order the
     /// in-game ritual visits them. "Missing" means "the dump does not say" —
     /// the game only writes a storage while its window is open. The Dragon's

@@ -55,9 +55,12 @@ public partial class QuestLinesView : UserControl
     private Segmented? _showSeg;
     private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows)? _dumpCache;
     // Prefarm (31 Dec): the section's fold, whether the owner has asked for the check, the optional parts' rows.
-    private bool _prefarmOpen = true, _prefarmChecked, _prefarmOptional;
+    private bool _prefarmOpen = true, _prefarmChecked = true, _prefarmOptional;   // always against the newest dump — no button (owner, 31 Dec)
     private bool _house;            // the right side shows the pack's left-over quest items instead of a quest
     private DateTime _prefarmStamp;
+    /// <summary>The storages the dump in hand does not speak for (the game writes a storage only while its window is open).</summary>
+    private List<string> _dumpMissing = new();
+    private List<(string Label, bool In)> _dumpCoverage = new();
     private System.Windows.Threading.DispatcherTimer? _prefarmPoll;
     private static readonly Brush Teal = Freeze("#4FB8B0"), CheckBg = Freeze("#16283E"), HaveBg = Freeze("#152419"), HaveLine = Freeze("#3E7B4E");
 
@@ -93,6 +96,8 @@ public partial class QuestLinesView : UserControl
         _classes = classesProvider;
         _lines.Changed += OnChanged;
         Unloaded += (_, _) => { if (_lines is not null) _lines.Changed -= OnChanged; _prefarmPoll?.Stop(); };
+        Loaded += (_, _) => FollowDump();
+        FollowDump();
         BuildPills();
         Refresh();
     }
@@ -708,11 +713,11 @@ public partial class QuestLinesView : UserControl
         return QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done).Where(i => !i.Optional && i.Later.Length == 0).ToList(), rows, Done);
     }
 
-    private void CheckPrefarm()
+    /// <summary>The prefarm lists follow the inventory dump like the Sky tab does (owner, 31 Dec: one check
+    /// for every quest, never a button to press per quest): a 5 s look at the dump's clock, a newer
+    /// dump redraws every card. Stopped on Unloaded, started again on Loaded.</summary>
+    private void FollowDump()
     {
-        _prefarmChecked = true;
-        _dumpCache = null;   // read the file again: the button is the owner asking
-        // A newer dump re-checks by itself: "/outputfile inventory", and the section follows.
         if (_prefarmPoll is null)
         {
             _prefarmPoll = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
@@ -720,11 +725,12 @@ public partial class QuestLinesView : UserControl
             {
                 string? path = _dumpFile?.Invoke();
                 DateTime stamp = path is not null && System.IO.File.Exists(path) ? System.IO.File.GetLastWriteTime(path) : default;
-                if (stamp != _prefarmStamp && IsVisible) Refresh();
+                if (stamp == _prefarmStamp) return;
+                _prefarmStamp = stamp;
+                if (IsVisible && _lines is not null && QuestLines.IsClassPack(_pack)) Refresh();
             };
-            _prefarmPoll.Start();
         }
-        Refresh();
+        if (!_prefarmPoll.IsEnabled) _prefarmPoll.Start();
     }
 
     /// <summary>PREFARM (31 Dec, mock agreed): what the quest takes from the world, by zone; after
@@ -733,7 +739,7 @@ public partial class QuestLinesView : UserControl
     private FrameworkElement? BuildPrefarm(QuestLines.Quest q)
     {
         bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
-        var all = QuestPrefarm.Items(q, Done);
+        var all = QuestPrefarm.Items(q, Done, s => _lines!.MarkOf(q, s)?.When);
         if (all.Count == 0) return null;
         // A mob the quest itself calls cannot be farmed ahead: its drops are listed last, never counted.
         var later = all.Where(i => i.Later.Length > 0 && (_prefarmOptional || !i.Optional)).ToList();
@@ -755,16 +761,6 @@ public partial class QuestLinesView : UserControl
 
         // head: chevron · PREFARM · the count · the button
         var head = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(12, 8, 12, 8) };
-        var button = new Border
-        {
-            CornerRadius = new CornerRadius(11), BorderThickness = new Thickness(1), BorderBrush = PreLine, Background = CheckBg,
-            Padding = new Thickness(11, 3, 11, 4), Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = "Look through your newest /outputfile inventory dump — worn, bags, bank, shared bank, depot and key ring",
-            Child = new TextBlock { Text = _prefarmChecked ? "Check again" : "Check what I have", Foreground = Cyan, FontSize = 11.5, FontWeight = FontWeights.SemiBold },
-        };
-        button.MouseLeftButtonDown += (_, e) => { e.Handled = true; CheckPrefarm(); };
-        DockPanel.SetDock(button, Dock.Right);
-        head.Children.Add(button);
         var fold = new StackPanel { Orientation = Orientation.Horizontal, Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = _prefarmOpen ? "Fold the prefarm list" : "Show the prefarm list" };
         fold.Children.Add(new TextBlock { Text = _prefarmOpen ? "▾" : "▸", Foreground = Hint, FontSize = 11, Width = 14, VerticalAlignment = VerticalAlignment.Center });
         fold.Children.Add(new TextBlock { Text = "PREFARM", Foreground = Gold, FontSize = 11.5, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
@@ -792,11 +788,16 @@ public partial class QuestLinesView : UserControl
             {
                 var note = new TextBlock { Foreground = Hint, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 6, 12, 6) };
                 if (dump is null)
-                    note.Inlines.Add(new System.Windows.Documents.Run("No inventory dump found — type /outputfile inventory in game, then check again.") { Foreground = Amber });
+                    note.Inlines.Add(new System.Windows.Documents.Run("No inventory dump found — type /outputfile inventory in game and every list here checks itself against it.") { Foreground = Amber });
                 else
                 {
                     var inv = System.Globalization.CultureInfo.InvariantCulture;
-                    note.Inlines.Add(new System.Windows.Documents.Run($"Checked against your inventory dump of {_prefarmStamp.ToString("d MMM, HH:mm", inv)} — worn, bags, bank, shared bank, depot and key ring. "));
+                    note.Inlines.Add(new System.Windows.Documents.Run($"Checked by itself against your inventory dump of {_prefarmStamp.ToString("d MMM, HH:mm", inv)} — "));
+                    note.Inlines.Add(new System.Windows.Documents.Run($"{_dumpCoverage.Count(c => c.In)} of {_dumpCoverage.Count} storages") { Foreground = _dumpMissing.Count > 0 ? Amber : Green, FontWeight = FontWeights.SemiBold });
+                    note.Inlines.Add(new System.Windows.Documents.Run(":"));
+                    foreach (var (label, isIn) in _dumpCoverage)
+                        note.Inlines.Add(new System.Windows.Documents.Run((isIn ? "  ✓ " : "  ✗ ") + label) { Foreground = isIn ? Green : Amber });
+                    note.Inlines.Add(new System.Windows.Documents.Run(_dumpMissing.Count > 0 ? ". The game writes a storage only while its window is open — open the missing ones and dump again. " : ". "));
                     var age = DateTime.Now - _prefarmStamp;
                     if (age.TotalMinutes >= 60)
                     {
@@ -816,6 +817,7 @@ public partial class QuestLinesView : UserControl
                 if (sub.Length > 0) z.Inlines.Add(new System.Windows.Documents.Run("   " + sub) { Foreground = Faint, FontWeight = FontWeights.Normal });
                 list.Children.Add(z);
             }
+            static string LootDay(QuestPrefarm.Item i) => i.LootedAt is { } at ? " " + at.ToString("d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "";
             void RowOf(QuestPrefarm.Row r, bool folded, bool isLater = false)
             {
                 var it = r.Item;
@@ -845,12 +847,15 @@ public partial class QuestLinesView : UserControl
                 if (isLater && !have) right = TagOf("LATER", Hint, Line, null);
                 else if (!checkedNow)
                     right = it.Looted
-                        ? TagOf("LOOTED · your log saw it", Green, HaveLine, null)
+                        ? TagOf("LOOTED" + LootDay(it) + " · no dump to confirm you still hold it", Amber, AmberLine, null)
                         : new TextBlock { Text = it.Part, Foreground = Faint, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210, TextTrimming = TextTrimming.CharacterEllipsis };
                 else if (have) right = TagOf("HAVE · " + r.Where, Green, HaveLine, HaveBg);
                 else if (covered) right = TagOf("COVERED · you hold " + r.CoveredBy, Cyan, PreLine, null);
                 else if (r.Have > 0) right = TagOf($"{r.Have} of {it.Need} · {r.Where}", Amber, AmberLine, null);
-                else if (it.Looted) right = TagOf("LOOTED · not in this dump", Amber, AmberLine, null);
+                // Looted, and not in the dump: after the dump = likely still yours; a partial dump cannot say; a FULL
+                // dump without it means it is gone — the row is plain FARM again (owner, 31 Dec).
+                else if (it.Looted && (it.LootedAt is { } at && at > _prefarmStamp || _dumpMissing.Count > 0))
+                    right = TagOf("LOOTED" + LootDay(it) + (it.LootedAt is { } at2 && at2 > _prefarmStamp ? " · after your dump" : " · not in your dump — it has no " + string.Join(", ", _dumpMissing)), Amber, AmberLine, null);
                 else right = TagOf(QuestPrefarm.Verb(it.How), Amber, AmberLine, null);
                 Grid.SetColumn(right, 3);
                 g.Children.Add(right);
@@ -1238,6 +1243,8 @@ public partial class QuestLinesView : UserControl
             {
                 var dump = InventoryStore.Parse(System.IO.File.ReadAllText(path));
                 _dumpCache = (path, t, InventoryStore.CarryAll(dump).Rows);
+                _dumpCoverage = InventoryStore.Coverage(dump);
+                _dumpMissing = _dumpCoverage.Where(c => !c.In).Select(c => c.Label).ToList();
             }
             catch { return null; }
         }

@@ -17,7 +17,7 @@ public static class QuestPrefarm
     /// <param name="Later">Not "" = the drop of a mob the quest itself calls (the step's Spawned):
     /// listed, never counted — it cannot be gathered ahead.</param>
     public sealed record Item(string Name, int Need, string How, string From, string Zone, string Detail,
-        string Part, bool Optional, bool Looted, string Later = "");
+        string Part, bool Optional, bool Looted, string Later = "", DateTime? LootedAt = null);
 
     public sealed record Row(Item Item, int Have, string Where, string CoveredBy)
     {
@@ -29,7 +29,9 @@ public static class QuestPrefarm
     private static IEnumerable<QuestLines.Need> Consumed(QuestLines.Step s) => s.Handin.Concat(s.Bring);
     private static IEnumerable<string> Products(QuestLines.Step s) => s.Make.Concat(s.Get);
 
-    public static List<Item> Items(QuestLines.Quest q, Func<QuestLines.Step, bool> done)
+    /// <param name="when">When the log (or a tick) marked a step — a LOOTED row says the day, so it can be
+    /// held against the dump's own (owner, 31 Dec: "i could have deleted it").</param>
+    public static List<Item> Items(QuestLines.Quest q, Func<QuestLines.Step, bool> done, Func<QuestLines.Step, DateTime?>? when = null)
     {
         var consumers = new Dictionary<string, List<(QuestLines.Step Step, int Count)>>(StringComparer.Ordinal);
         var yielded = new HashSet<string>(StringComparer.Ordinal);
@@ -103,6 +105,7 @@ public static class QuestPrefarm
                 }
                 var item = Make(name, how, from, zone, detail, done(s), later);
                 if (item is null) continue;
+                if (item.Looted && when is not null) item = item with { LootedAt = when(s) };
                 at[k] = items.Count;
                 items.Add(item);
             }

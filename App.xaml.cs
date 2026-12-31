@@ -3628,7 +3628,7 @@ public partial class App : Application
                         var chk = QuestPrefarm.Check(pShd, req, pRows, PDone);
                         QuestPrefarm.Row RowOf(string n) => chk.First(r => r.Item.Name == n);
                         Check("prefarm: the dump says HAVE with the place, and holding the sheath covers the three pieces that went into it — five of eleven in hand",
-                            RowOf("Ghoulbane") is { Have: 1, Where: "General1-Slot1", InHand: true } && RowOf("Cell Key").Where == "Bank3"
+                            RowOf("Ghoulbane") is { Have: 1, Where: "General 1-Slot1", InHand: true } && RowOf("Cell Key").Where == "Bank3"
                             && RowOf("Drake Spine") is { Have: 0, CoveredBy: "Decrepit Sheath", InHand: true } && RowOf("Enchanted Platinum Bar").CoveredBy == "Decrepit Sheath"
                             && RowOf("Blood of Kyrenna") is { InHand: false, CoveredBy: "" } && chk.Count(r => r.InHand) == 5);
                         var p0 = new DateTime(2026, 12, 30, 20, 0, 0);
@@ -3636,6 +3636,21 @@ public partial class App : Application
                         foreach (var it in new[] { "Drake Spine", "Decrepit Hide", "Enchanted Platinum Bar" }) pq.ProcessLine(PL(0, $"You offered 1 {it} to Teydar."));
                         pq.ProcessLine(PL(2, "You complete the trade with Teydar."));
                         var after = QuestPrefarm.Items(pShd, PDone).Where(i => !i.Optional).ToList();
+                        pq.ProcessLine(PL(5, "You have slain a mimic!"));
+                        pq.ProcessLine(PL(6, "--You have looted a Cell Key from a mimic's corpse.--"));
+                        Check("prefarm: a looted row carries the day the log saw it — it is a claim to hold against the dump, not a HAVE",
+                            QuestPrefarm.Items(pShd, PDone, s => pq.MarkOf(pShd, s)?.When).First(i => i.Name == "Cell Key") is { Looted: true, LootedAt: { } la } && la == p0.AddSeconds(6)
+                            && QuestPrefarm.Items(pShd, PDone).First(i => i.Name == "Cell Key").LootedAt is null);
+                        {
+                            string TB = ((char)9).ToString();
+                            var part = InventoryStore.Parse("Location" + TB + "Name" + TB + "ID" + TB + "Count" + TB + "Slots\r\nGeneral 1" + TB + "Cell Key" + TB + "1" + TB + "1" + TB + "0\r\nBank1" + TB + "Rusty Dagger" + TB + "2" + TB + "1" + TB + "0\r\n");
+                            var cov = InventoryStore.Coverage(part);
+                            Check("dump coverage: a dump says which storages it holds — bags and bank in, the hoard and the depot not — and the one-line word counts them",
+                                cov.Count == 7 && cov.First(c => c.Label == "Bags").In && cov.First(c => c.Label == "Bank").In && !cov.First(c => c.Label == "Dragon's Hoard").In
+                                && !cov.First(c => c.Label == "Depot").In
+                                && InventoryStore.CoverageText(part).StartsWith($"Inventory dump: {cov.Count(c => c.In)} of 7 storages included — missing ", StringComparison.Ordinal)
+                                && InventoryStore.CoverageText(part).Contains("Dragon's Hoard"));
+                        }
                         Check("prefarm: an item whose hand-in is done is spent and leaves the list",
                             after.Count == 8 && after.All(i => i.Name != "Drake Spine" && i.Name != "Enchanted Platinum Bar"));
                         // Left-over quest items: the dump against what the open steps still consume (the sheath pieces are handed in).
@@ -4980,9 +4995,9 @@ public partial class App : Application
         return string.Join("\r\n", new[]
         {
             "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots",
-            "General1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
-            "General1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
-            "General1-Slot2" + T + "Decrepit Sheath" + T + "14381" + T + "1" + T + "0",
+            "General 1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
+            "General 1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
+            "General 1-Slot2" + T + "Decrepit Sheath" + T + "14381" + T + "1" + T + "0",
             "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "SharedBank1" + T + "Dusty Tome" + T + "18088" + T + "1" + T + "0",
             "Held" + T + "Empty" + T + "0" + T + "0" + T + "0",
@@ -4999,10 +5014,10 @@ public partial class App : Application
         {
             "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots",
             "Primary" + T + "Soul Leech, Dark Sword of Blood" + T + "5404" + T + "1" + T + "0",
-            "General1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
-            "General1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
-            "General1-Slot3" + T + "Drake Spine" + T + "14380" + T + "1" + T + "0",
-            "General1-Slot4" + T + "Forging Hammer" + T + "6980" + T + "1" + T + "0",
+            "General 1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
+            "General 1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
+            "General 1-Slot3" + T + "Drake Spine" + T + "14380" + T + "1" + T + "0",
+            "General 1-Slot4" + T + "Forging Hammer" + T + "6980" + T + "1" + T + "0",
             "Bank2" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "Bank4" + T + "Decrepit Hide" + T + "14382" + T + "2" + T + "0",

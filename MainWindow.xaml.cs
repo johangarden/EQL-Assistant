@@ -1694,6 +1694,18 @@ public partial class MainWindow : Window
                 Log.Info($"Aliases: {alias} learned from an /outputfile line in {Path.GetFileName(_watcher?.CurrentPath ?? "")}.");
             }
         }
+        // A dump just written says at once how much of you it holds (owner, 31 Dec).
+        if (line.Contains("] Outputfile Complete: ", StringComparison.Ordinal) && line.TrimEnd().EndsWith("-Inventory.txt", StringComparison.Ordinal))
+        {
+            try
+            {
+                string logPath = _watcher?.CurrentPath ?? "";
+                var (dName, dServer) = ProfileOfLog(logPath);
+                string? dPath = logPath.Length == 0 ? null : InventoryStore.FindDumpFile(InventoryStore.EqRootOf(logPath), dName, dServer);
+                if (dPath is not null && File.Exists(dPath)) _vm.Flash(InventoryStore.CoverageText(InventoryStore.Parse(File.ReadAllText(dPath))));
+            }
+            catch (Exception ex) { Log.Info("Dump coverage: " + ex.Message); }
+        }
         _engine.ProcessLine(line);
         _combat.ProcessLine(line);
         _raids.ProcessLine(line);
