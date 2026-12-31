@@ -1,0 +1,150 @@
+namespace EQLOverlay.Services;
+
+/// <summary>What a class quest lets you gather BEFORE you talk to anyone (31 Dec, mock agreed —
+/// owner: "a prefarm section for each of the epic quests and the trial quests and a button to check
+/// for what i already have"). Read off the quest's own steps, nothing typed:
+/// an item is PREFARM when a step takes it from the world — a kill's or a loot step's drop, or what a
+/// buy / forage / ground / pickpocket step gets — and a later hand-in or combine consumes it; and so
+/// is a consumed item NO step yields (Bone Fragments, a Forging Hammer: "bring"). What an NPC hands
+/// you, what a combine makes and the reward itself are not. An item whose consuming steps are all
+/// done is spent and leaves the list. The check is against the inventory dump's rows: HAVE (with the
+/// place), n of N, or COVERED — you hold what the item was for (the Decrepit Sheath its three pieces
+/// went into), followed through the chain. The data cannot tell a mob that only spawns after a
+/// hand-in from one that is always up; such a drop is listed like any other.</summary>
+public static class QuestPrefarm
+{
+    /// <summary>How: kill · loot · buy · forage · ground · pickpocket · bring.</summary>
+    public sealed record Item(string Name, int Need, string How, string From, string Zone, string Detail,
+        string Part, bool Optional, bool Looted);
+
+    public sealed record Row(Item Item, int Have, string Where, string CoveredBy)
+    {
+        public bool InHand => Have >= Item.Need || CoveredBy.Length > 0;
+    }
+
+    private static readonly HashSet<string> WorldKinds = new(StringComparer.OrdinalIgnoreCase) { "buy", "forage", "ground", "pickpocket" };
+
+    private static IEnumerable<QuestLines.Need> Consumed(QuestLines.Step s) => s.Handin.Concat(s.Bring);
+    private static IEnumerable<string> Products(QuestLines.Step s) => s.Make.Concat(s.Get);
+
+    public static List<Item> Items(QuestLines.Quest q, Func<QuestLines.Step, bool> done)
+    {
+        var consumers = new Dictionary<string, List<(QuestLines.Step Step, int Count)>>(StringComparer.Ordinal);
+        var yielded = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var s in q.Steps)
+        {
+            foreach (var n in Consumed(s))
+            {
+                string k = QuestLines.Key(n.Name);
+                if (!consumers.TryGetValue(k, out var l)) consumers[k] = l = new();
+                l.Add((s, Math.Max(1, n.Count)));
+            }
+            foreach (var p in s.Loot.Concat(Products(s))) yielded.Add(QuestLines.Key(p));
+        }
+
+        var items = new List<Item>();
+        var at = new Dictionary<string, int>(StringComparer.Ordinal);
+        Item? Make(string name, string how, string from, string zone, string detail, bool looted)
+        {
+            if (!consumers.TryGetValue(QuestLines.Key(name), out var uses)) return null;   // nothing in the quest asks for it
+            var open = uses.Where(u => !done(u.Step)).ToList();
+            if (open.Count == 0) return null;                                              // spent
+            return new Item(name, open.Max(u => u.Count), how, from, zone, detail, open[0].Step.Part, open.All(u => u.Step.Optional), looted);
+        }
+
+        foreach (var s in q.Steps)
+        {
+            bool world = WorldKinds.Contains(s.Kind);
+            var names = world ? s.Loot.Concat(s.Get) : s.Loot;
+            foreach (string name in names)
+            {
+                string k = QuestLines.Key(name);
+                if (at.ContainsKey(k)) continue;
+                string how = world ? s.Kind.ToLowerInvariant() : s.KillNames.Any() ? "kill" : "loot";
+                string from = how switch
+                {
+                    "kill" => "drops from " + (s.KillAny.Count > 0 ? JoinOr(s.KillAny) : string.Join(", ", s.Kill)),
+                    "loot" => "loot",
+                    "buy" => "buy",
+                    "forage" => "forage",
+                    "ground" => "pick up",
+                    _ => s.Npc.Length > 0 ? "pickpocket from " + s.Npc : "pickpocket",
+                };
+                // "The Hole, the city bank" = a zone and where in it; a buy step's "zone" is a remark.
+                string zone = s.Zone, detail = "";
+                int comma = zone.IndexOf(',');
+                if (how == "buy") { detail = zone; zone = ""; }
+                else if (comma > 0) { detail = zone[(comma + 1)..].Trim(); zone = zone[..comma].Trim(); }
+                var item = Make(name, how, from, zone, detail, done(s));
+                if (item is null) continue;
+                at[k] = items.Count;
+                items.Add(item);
+            }
+        }
+        // Consumed, and no step of the quest yields it: yours to bring.
+        foreach (var s in q.Steps)
+            foreach (var n in Consumed(s))
+            {
+                string k = QuestLines.Key(n.Name);
+                if (yielded.Contains(k) || at.ContainsKey(k)) continue;
+                var item = Make(n.Name, "bring", "bring it — the quest names no source", "", "", false);
+                if (item is null) continue;
+                at[k] = items.Count;
+                items.Add(item);
+            }
+        return items;
+    }
+
+    /// <summary>The items against the dump's rows. Socketed "(Exaltation)" copies are not items.</summary>
+    public static List<Row> Check(QuestLines.Quest q, IReadOnlyList<Item> items, IEnumerable<InventoryStore.CarryRow> rows,
+        Func<QuestLines.Step, bool> done)
+    {
+        var have = new Dictionary<string, (int N, string Where)>(StringComparer.Ordinal);
+        foreach (var r in rows)
+        {
+            if (InventoryStore.IsExaltation(r.Name)) continue;
+            string k = QuestLines.Key(r.Name);
+            have[k] = have.TryGetValue(k, out var h) ? (h.N + r.Count, h.Where) : (r.Count, r.Location);
+        }
+
+        string Covered(string key, HashSet<string> seen)
+        {
+            if (!seen.Add(key)) return "";
+            foreach (var s in q.Steps)
+            {
+                if (!Consumed(s).Any(n => QuestLines.Key(n.Name) == key)) continue;
+                foreach (string p in Products(s))
+                {
+                    string pk = QuestLines.Key(p);
+                    if (pk == key) continue;
+                    if (have.ContainsKey(pk)) return p;
+                    string further = Covered(pk, seen);
+                    if (further.Length > 0) return further;
+                }
+            }
+            return "";
+        }
+
+        var result = new List<Row>();
+        foreach (var it in items)
+        {
+            string k = QuestLines.Key(it.Name);
+            var h = have.GetValueOrDefault(k);
+            result.Add(new Row(it, h.N, h.Where ?? "", h.N >= it.Need ? "" : Covered(k, new HashSet<string>(StringComparer.Ordinal))));
+        }
+        return result;
+    }
+
+    /// <summary>The tag of a row still to get.</summary>
+    public static string Verb(string how) => how switch
+    {
+        "buy" => "BUY", "forage" => "FORAGE", "ground" => "PICK UP", "pickpocket" => "STEAL", "bring" => "BRING", _ => "FARM",
+    };
+
+    private static string JoinOr(IReadOnlyList<string> names) => names.Count switch
+    {
+        0 => "",
+        1 => names[0],
+        _ => string.Join(", ", names.Take(names.Count - 1)) + " or " + names[^1],
+    };
+}

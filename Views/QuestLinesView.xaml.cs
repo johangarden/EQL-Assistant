@@ -54,6 +54,11 @@ public partial class QuestLinesView : UserControl
     private static readonly Brush AmberBg = Freeze("#2A2414");
     private Segmented? _showSeg;
     private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows)? _dumpCache;
+    // Prefarm (31 Dec): the section's fold, whether the owner has asked for the check, the optional parts' rows.
+    private bool _prefarmOpen = true, _prefarmChecked, _prefarmOptional;
+    private DateTime _prefarmStamp;
+    private System.Windows.Threading.DispatcherTimer? _prefarmPoll;
+    private static readonly Brush Teal = Freeze("#4FB8B0"), CheckBg = Freeze("#16283E"), HaveBg = Freeze("#152419"), HaveLine = Freeze("#3E7B4E");
 
     public QuestLinesView()
     {
@@ -86,7 +91,7 @@ public partial class QuestLinesView : UserControl
         _dumpFile = dumpFile;
         _classes = classesProvider;
         _lines.Changed += OnChanged;
-        Unloaded += (_, _) => { if (_lines is not null) _lines.Changed -= OnChanged; };
+        Unloaded += (_, _) => { if (_lines is not null) _lines.Changed -= OnChanged; _prefarmPoll?.Stop(); };
         BuildPills();
         Refresh();
     }
@@ -330,6 +335,11 @@ public partial class QuestLinesView : UserControl
             }
             int partCount = q.Steps.Select(x => x.Part).Where(x => x.Length > 0).Distinct().Count();
             if (partCount > 1) chips.Children.Add(Badge($"{partCount} parts", Hint, Line));
+            if (_prefarmChecked && QuestLines.IsClassPack(q.Pack) && PrefarmRows(q) is { Count: > 0 } pf)
+            {
+                int inHand = pf.Count(r => r.InHand);
+                chips.Children.Add(Badge($"Prefarm {inHand} / {pf.Count}", inHand == pf.Count ? Green : Amber, inHand == pf.Count ? GreenLine : AmberLine));
+            }
             grid.Children.Add(chips);
 
             // progress ring
@@ -566,6 +576,8 @@ public partial class QuestLinesView : UserControl
             });
         }
 
+        if (QuestLines.IsClassPack(q.Pack) && BuildPrefarm(q) is { } prefarm) DetailHost.Children.Add(prefarm);
+
         // steps
         var steps = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
         int hidden = 0;
@@ -605,6 +617,203 @@ public partial class QuestLinesView : UserControl
             Foreground = Faint, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 8),
         });
     }
+
+    // ---------------------------------------------------------------- prefarm
+
+    internal void CheckPrefarmForTest() { _prefarmChecked = true; Refresh(); }
+    internal void ShowPrefarmOptionalForTest() { _prefarmOptional = true; Refresh(); }
+
+    /// <summary>The quest's required prefarm items against the dump — null without a dump.</summary>
+    private List<QuestPrefarm.Row>? PrefarmRows(QuestLines.Quest q)
+    {
+        var rows = DumpRows();
+        if (rows is null) return null;
+        bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
+        return QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done).Where(i => !i.Optional).ToList(), rows, Done);
+    }
+
+    private void CheckPrefarm()
+    {
+        _prefarmChecked = true;
+        _dumpCache = null;   // read the file again: the button is the owner asking
+        // A newer dump re-checks by itself: "/outputfile inventory", and the section follows.
+        if (_prefarmPoll is null)
+        {
+            _prefarmPoll = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _prefarmPoll.Tick += (_, _) =>
+            {
+                string? path = _dumpFile?.Invoke();
+                DateTime stamp = path is not null && System.IO.File.Exists(path) ? System.IO.File.GetLastWriteTime(path) : default;
+                if (stamp != _prefarmStamp && IsVisible) Refresh();
+            };
+            _prefarmPoll.Start();
+        }
+        Refresh();
+    }
+
+    /// <summary>PREFARM (31 Dec, mock agreed): what the quest takes from the world, by zone; after
+    /// "Check what I have" each row says HAVE and where, or what is left to do — the zones still to
+    /// visit first, everything in hand folded to the bottom.</summary>
+    private FrameworkElement? BuildPrefarm(QuestLines.Quest q)
+    {
+        bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
+        var all = QuestPrefarm.Items(q, Done);
+        if (all.Count == 0) return null;
+        var optional = all.Where(i => i.Optional).ToList();
+        var items = _prefarmOptional ? all : all.Where(i => !i.Optional).ToList();
+
+        List<InventoryStore.CarryRow>? dump = _prefarmChecked ? DumpRows() : null;
+        string? dumpPath = _dumpFile?.Invoke();
+        _prefarmStamp = dumpPath is not null && System.IO.File.Exists(dumpPath) ? System.IO.File.GetLastWriteTime(dumpPath) : default;
+        var rows = dump is null
+            ? items.Select(i => new QuestPrefarm.Row(i, 0, "", "")).ToList()
+            : QuestPrefarm.Check(q, items, dump, Done);
+        bool checkedNow = dump is not null;
+        static string ZoneOf(QuestPrefarm.Item i) => i.Zone.Length > 0 ? i.Zone : "Anywhere";
+
+        var body = new StackPanel();
+
+        // head: chevron · PREFARM · the count · the button
+        var head = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(12, 8, 12, 8) };
+        var button = new Border
+        {
+            CornerRadius = new CornerRadius(11), BorderThickness = new Thickness(1), BorderBrush = PreLine, Background = CheckBg,
+            Padding = new Thickness(11, 3, 11, 4), Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center,
+            ToolTip = "Look through your newest /outputfile inventory dump — worn, bags, bank, shared bank, depot and key ring",
+            Child = new TextBlock { Text = _prefarmChecked ? "Check again" : "Check what I have", Foreground = Cyan, FontSize = 11.5, FontWeight = FontWeights.SemiBold },
+        };
+        button.MouseLeftButtonDown += (_, e) => { e.Handled = true; CheckPrefarm(); };
+        DockPanel.SetDock(button, Dock.Right);
+        head.Children.Add(button);
+        var fold = new StackPanel { Orientation = Orientation.Horizontal, Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = _prefarmOpen ? "Fold the prefarm list" : "Show the prefarm list" };
+        fold.Children.Add(new TextBlock { Text = _prefarmOpen ? "▾" : "▸", Foreground = Hint, FontSize = 11, Width = 14, VerticalAlignment = VerticalAlignment.Center });
+        fold.Children.Add(new TextBlock { Text = "PREFARM", Foreground = Gold, FontSize = 11.5, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
+        var count = new TextBlock { Foreground = Hint, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+        int inHand = rows.Count(r => r.InHand), zonesLeft = rows.Where(r => !r.InHand).Select(r => ZoneOf(r.Item)).Distinct().Count();
+        if (checkedNow)
+        {
+            count.Inlines.Add(new System.Windows.Documents.Run($"{inHand} of {rows.Count} in hand") { Foreground = Green, FontWeight = FontWeights.SemiBold });
+            count.Inlines.Add(new System.Windows.Documents.Run(inHand == rows.Count ? " · nothing left to gather"
+                : $" · {rows.Count - inHand} to get in {zonesLeft} zone{(zonesLeft == 1 ? "" : "s")}"));
+        }
+        else
+        {
+            int zones = rows.Select(r => ZoneOf(r.Item)).Distinct().Count();
+            count.Text = $"{rows.Count} item{(rows.Count == 1 ? "" : "s")} · {zones} zone{(zones == 1 ? "" : "s")}";
+        }
+        fold.Children.Add(count);
+        fold.MouseLeftButtonDown += (_, _) => { _prefarmOpen = !_prefarmOpen; Refresh(); };
+        head.Children.Add(fold);
+        body.Children.Add(head);
+
+        if (_prefarmOpen)
+        {
+            if (_prefarmChecked)
+            {
+                var note = new TextBlock { Foreground = Hint, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 6, 12, 6) };
+                if (dump is null)
+                    note.Inlines.Add(new System.Windows.Documents.Run("No inventory dump found — type /outputfile inventory in game, then check again.") { Foreground = Amber });
+                else
+                {
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    note.Inlines.Add(new System.Windows.Documents.Run($"Checked against your inventory dump of {_prefarmStamp.ToString("d MMM, HH:mm", inv)} — worn, bags, bank, shared bank, depot and key ring. "));
+                    var age = DateTime.Now - _prefarmStamp;
+                    if (age.TotalMinutes >= 60)
+                    {
+                        string old = age.TotalDays >= 2 ? $"{(int)age.TotalDays} days" : age.TotalHours >= 2 ? $"{(int)age.TotalHours} hours" : "an hour";
+                        note.Inlines.Add(new System.Windows.Documents.Run($"It is {old} old") { Foreground = Amber });
+                        note.Inlines.Add(new System.Windows.Documents.Run(" — type /outputfile inventory in game and it re-checks by itself."));
+                    }
+                }
+                body.Children.Add(new Border { BorderBrush = Rule, BorderThickness = new Thickness(0, 1, 0, 0), Child = note });
+            }
+
+            var list = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+            void Zone(string name, string sub, Brush ink)
+            {
+                var z = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = ink, Margin = new Thickness(12, 8, 12, 2) };
+                z.Inlines.Add(new System.Windows.Documents.Run(name.ToUpperInvariant()));
+                if (sub.Length > 0) z.Inlines.Add(new System.Windows.Documents.Run("   " + sub) { Foreground = Faint, FontWeight = FontWeights.Normal });
+                list.Children.Add(z);
+            }
+            void RowOf(QuestPrefarm.Row r, bool folded)
+            {
+                var it = r.Item;
+                var g = new Grid { Margin = new Thickness(12, 3, 12, 3) };
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) });   // fixed: every row is its own grid, the sources must line up
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                bool covered = r.CoveredBy.Length > 0 && r.Have < it.Need, have = r.Have >= it.Need;
+                g.Children.Add(new Border
+                {
+                    Width = 13, Height = 13, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
+                    BorderBrush = have ? HaveLine : covered ? PreLine : Line, Background = have ? HaveBg : covered ? CheckBg : Brushes.Transparent,
+                    Child = have || covered ? new TextBlock { Text = "✓", FontSize = 9, FontWeight = FontWeights.Bold, Foreground = have ? Green : Cyan, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -1, 0, 0) } : null,
+                });
+                var name = new TextBlock { Foreground = r.InHand ? Hint : Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), ToolTip = it.Name };
+                if (it.Need > 1) name.Inlines.Add(new System.Windows.Documents.Run($"×{it.Need} ") { Foreground = Gold, FontWeight = FontWeights.Bold });
+                name.Inlines.Add(new System.Windows.Documents.Run(it.Name));
+                if (it.Optional) name.Inlines.Add(new System.Windows.Documents.Run("  optional") { Foreground = Faint, FontSize = 10.5 });
+                Grid.SetColumn(name, 1);
+                g.Children.Add(name);
+                string from = folded ? ZoneOf(it) : it.From + (it.Detail.Length > 0 ? " · " + it.Detail : "");
+                var src = new TextBlock { Text = from, Foreground = Hint, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), ToolTip = it.From + (it.Zone.Length > 0 ? " · " + it.Zone : "") + (it.Detail.Length > 0 ? " · " + it.Detail : "") };
+                Grid.SetColumn(src, 2);
+                g.Children.Add(src);
+                FrameworkElement right;
+                if (!checkedNow)
+                    right = it.Looted
+                        ? TagOf("LOOTED · your log saw it", Green, HaveLine, null)
+                        : new TextBlock { Text = it.Part, Foreground = Faint, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210, TextTrimming = TextTrimming.CharacterEllipsis };
+                else if (have) right = TagOf("HAVE · " + r.Where, Green, HaveLine, HaveBg);
+                else if (covered) right = TagOf("COVERED · you hold " + r.CoveredBy, Cyan, PreLine, null);
+                else if (r.Have > 0) right = TagOf($"{r.Have} of {it.Need} · {r.Where}", Amber, AmberLine, null);
+                else if (it.Looted) right = TagOf("LOOTED · not in this dump", Amber, AmberLine, null);
+                else right = TagOf(QuestPrefarm.Verb(it.How), Amber, AmberLine, null);
+                Grid.SetColumn(right, 3);
+                g.Children.Add(right);
+                list.Children.Add(g);
+            }
+
+            var todo = rows.Where(r => !r.InHand).ToList();
+            foreach (var zone in todo.Select(r => ZoneOf(r.Item)).Distinct().ToList())
+            {
+                var inZone = todo.Where(r => ZoneOf(r.Item) == zone).ToList();
+                Zone(zone, checkedNow ? $"{inZone.Count} to get" : inZone.Count > 1 ? $"{inZone.Count} items" : "", Teal);
+                foreach (var r in inZone) RowOf(r, false);
+            }
+            var held = rows.Where(r => r.InHand).ToList();
+            if (held.Count > 0)
+            {
+                var cleared = held.Select(r => ZoneOf(r.Item)).Distinct().Where(z => z != "Anywhere" && todo.All(r => ZoneOf(r.Item) != z)).ToList();
+                Zone("In hand", $"{held.Count} item{(held.Count == 1 ? "" : "s")}" + (cleared.Count > 0 ? " — nothing left to do in " + string.Join(", ", cleared) : ""), Faint);
+                foreach (var r in held) RowOf(r, true);
+            }
+            body.Children.Add(new Border { BorderBrush = Rule, BorderThickness = new Thickness(0, 1, 0, 0), Child = list });
+
+            if (optional.Count > 0)
+            {
+                var foot = new TextBlock
+                {
+                    Text = _prefarmOptional
+                        ? $"▾ {optional.Count} of these are for the optional parts — hide them"
+                        : $"▸ {optional.Count} more for the optional parts ({string.Join(" · ", optional.Take(4).Select(i => i.Name))}{(optional.Count > 4 ? " …" : "")})",
+                    Foreground = Faint, FontSize = 11, Cursor = Cursors.Hand, Margin = new Thickness(12, 6, 12, 8), TextTrimming = TextTrimming.CharacterEllipsis,
+                };
+                foot.MouseLeftButtonDown += (_, _) => { _prefarmOptional = !_prefarmOptional; Refresh(); };
+                body.Children.Add(new Border { BorderBrush = Rule, BorderThickness = new Thickness(0, 1, 0, 0), Child = foot });
+            }
+        }
+        return new Border { Background = WinBg, BorderBrush = Rule, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 10, 0, 0), Child = body };
+    }
+
+    private static Border TagOf(string text, Brush fg, Brush line, Brush? bg) => new()
+    {
+        CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), BorderBrush = line, Background = bg ?? Brushes.Transparent,
+        Padding = new Thickness(7, 1, 7, 2), VerticalAlignment = VerticalAlignment.Center, MaxWidth = 280,
+        Child = new TextBlock { Text = text, FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = fg, TextTrimming = TextTrimming.CharacterEllipsis },
+    };
 
     /// <summary>A part's header line: chevron · PART n · its name · OPTIONAL · a rule · the count.</summary>
     private FrameworkElement PartHeader(QuestLines.Quest q, string part, int no, List<QuestLines.Step> inPart, bool open, string flipKey)
