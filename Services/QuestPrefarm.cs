@@ -135,6 +135,66 @@ public static class QuestPrefarm
         return result;
     }
 
+    /// <summary>A quest item lying around that no open step wants any more (31 Dec — owner: "we have a
+    /// duplicate / left over feature for the sky quests, let's have that for epics / trials as well").
+    /// Held = the dump's copies outside what you wear; Wanted = what the open steps of every quest
+    /// still consume.</summary>
+    public sealed record Leftover(string Item, int Spare, int Held, int Wanted, string Quest, string Why,
+        List<InventoryStore.CarryRow> Rows);
+
+    /// <summary>The pack's quest items the dump holds beyond what any open step still asks for.
+    /// Only items a quest step YIELDS and a step CONSUMES count: a reward is yours to keep, and a
+    /// Forging Hammer or a Bone Fragment is no quest item. A finished quest wants nothing; an open
+    /// quest wants everything its undone steps consume — its optional steps too, and whether or not
+    /// it is your class (the careful reading: nothing is called spare that a quest could still take).
+    /// Wanted is counted over EVERY quest the engine knows, so an item two packs share is not spare
+    /// while either wants it. Worn copies are in use and never counted.</summary>
+    public static List<Leftover> Leftovers(IReadOnlyList<QuestLines.Quest> all, IReadOnlyList<QuestLines.Quest> pack,
+        Func<QuestLines.Quest, QuestLines.Step, bool> done, Func<QuestLines.Quest, bool> complete,
+        IEnumerable<InventoryStore.CarryRow> rows)
+    {
+        var wanted = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var q in all)
+        {
+            if (complete(q)) continue;
+            foreach (var s in q.Steps)
+                if (!done(q, s))
+                    foreach (var n in Consumed(s))
+                    {
+                        string k = QuestLines.Key(n.Name);
+                        wanted[k] = wanted.GetValueOrDefault(k) + Math.Max(1, n.Count);
+                    }
+        }
+        var held = new Dictionary<string, List<InventoryStore.CarryRow>>(StringComparer.Ordinal);
+        foreach (var r in rows)
+        {
+            if (InventoryStore.IsExaltation(r.Name) || r.Lane == "worn") continue;
+            string k = QuestLines.Key(r.Name);
+            if (!held.TryGetValue(k, out var l)) held[k] = l = new();
+            l.Add(r);
+        }
+
+        var result = new List<Leftover>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var q in pack)
+        {
+            var consumed = new HashSet<string>(q.Steps.SelectMany(Consumed).Select(n => QuestLines.Key(n.Name)), StringComparer.Ordinal);
+            foreach (var s in q.Steps)
+                foreach (string name in s.Loot.Concat(Products(s)))
+                {
+                    string k = QuestLines.Key(name);
+                    if (!consumed.Contains(k) || !seen.Add(k) || !held.TryGetValue(k, out var at)) continue;
+                    int have = at.Sum(r => Math.Max(1, r.Count)), want = wanted.GetValueOrDefault(k);
+                    if (have <= want) continue;
+                    string why = want > 0 ? $"you hold {have}, the open steps still want {want}"
+                        : complete(q) ? "the quest is done"
+                        : "every step that takes it is done";
+                    result.Add(new Leftover(name, have - want, have, want, q.Name, why, at));
+                }
+        }
+        return result;
+    }
+
     /// <summary>The tag of a row still to get.</summary>
     public static string Verb(string how) => how switch
     {
