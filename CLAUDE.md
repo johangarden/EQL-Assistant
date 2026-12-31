@@ -694,8 +694,10 @@ these, so merged cross-machine history survives a reset).
   what the item was for (the Decrepit Sheath its three pieces went into), followed through the chain; then the zones still to
   visit come first, IN HAND folds to the bottom, the quest's list card wears "Prefarm n / N", and a 5 s poll re-checks when a
   newer dump is written (stopped on Unloaded). Before a check a row whose source step the log proved reads LOOTED. THE AUDIT
-  (31 Dec — all 22 lists read against fetched eqlwiki + eqprogression pages; owner: eqprogression's 1.0 epic guides "should hold
-  water", so where eqlwiki's EQ Legends page differs the STEPS stay eqprogression's and the difference is the step's note):
+  (31 Dec — all 22 lists read against fetched eqlwiki + eqprogression pages; owner: "keep what we learned from EQL over
+  progression" — where eqlwiki's EQ Legends page differs from the 1.0 guide the STEPS follow EQL (Drusella Sathir's raid for the
+  Pulsing Green Stone and the Gnarled Staff, Faydedar's raid in Lake of Ill Omen, the scales' Skyfire raid chest, Rottgrime's
+  tower) and the 1.0 route is the step's note or an optional step; eqprogression fills what eqlwiki leaves out):
   `Step.Spawned` = what calls the mob (or "a temporary item") → the row goes to ONLY DURING THE QUEST, tagged LATER, never
   counted; `Step.Times` (grind 8 fragments seven times = 56); `Quest.Supply` item → `Source{How,From,Zone,Count,Later}` for what
   the steps cannot say — where a BRING item comes from (kill · buy · forage · make · quest, tags FARM/BUY/FORAGE/MAKE/QUEST),

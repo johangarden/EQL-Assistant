@@ -3661,7 +3661,8 @@ public partial class App : Application
                         Check("prefarm: the drop of a mob the quest itself calls is marked — Kyrenna comes for the Cell Key, the key itself is farmed ahead; a temporary skull likewise",
                             Pf("epic-shd", "Blood of Kyrenna").Later.Contains("Cell Key") && Pf("epic-shd", "Cell Key").Later == ""
                             && Pf("epic-bst", "Totem of the Wolf").Later.Contains("Scout Rahjiq") && Pf("cab-shd", "Glowing Skull").Later.Contains("temporary")
-                            && Pf("epic-dru", "Pulsing Green Stone").Later.Length > 0 && Pf("epic-clr", "Pearlescent Fragment") is { Need: 4, Later: "", Zone: "Skyfire Mountains" });
+                            && Pf("epic-dru", "Pulsing Green Stone") is { Later: "", Zone: "Karnor's Castle" } pg && pg.From.StartsWith("drops from Drusella Sathir", StringComparison.Ordinal)
+                            && Pf("epic-dru", "Pod of Seawater") is { Later: "", Zone: "Lake of Ill Omen" } && Pf("epic-clr", "Pearlescent Fragment") is { Need: 4, Later: "", Zone: "Skyfire Mountains" });
                         Check("prefarm: a copy an NPC gives or a combine makes is not farmed — two of the three heads, nine of the ten pages, one hand, one totem",
                             Pf("cab-war", "Froglok Head").Need == 2 && Pf("cab-shd", "Page of a Tome").Need == 9
                             && Pf("cab-mnk", "Iksar Left Hand").Need == 1 && Pf("cab-shm", "Ton Warrior Totem").Need == 1 && Pf("cab-bst", "Battle Plans").Need == 8);
