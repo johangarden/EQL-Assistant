@@ -643,8 +643,9 @@ these, so merged cross-machine history survives a reset).
   pack's `notice` says so). SECOND SOURCE (owner, 25 Nov: "a pretty stable proven information site"):
   eqprogression.com's 1.0 epic guides for original EverQuest — they name the items eqlwiki leaves
   unnamed (the shaman's three books, the enchanter's four sacks, the wizard's bag, the necromancer's
-  head and boxes) and carry the whole BEASTLORD epic, which eqlwiki has no page for (it is the Luclin
-  quest — Shar Vahl, Grimling Forest… — so the quest wears a warning that EQL has no Luclin). Where
+  head and boxes). The BEASTLORD epic was eqprogression's Luclin quest until 31 Dec, when eqlwiki's
+  own "Beastlord Epic Quest" page (24 Dec) showed EQ Legends moved it into classic + Kunark zones — Elder
+  Animist Dumu in the Field of Bone, new scout names, Kaesora for Draz Nurakk; `bst()` is that page now. Where
   the two disagree and our item table knows one spelling, the table's wins (Golem Sprocket).
   Transcription law: a name enters a matched list (kill / killAny / loot / handin / make / say) only
   when a source spells it; a step no source can name a taker or item for is a hand-ticked kind. What epics added to the
@@ -657,14 +658,14 @@ these, so merged cross-machine history survives a reset).
   never "everything earlier" (parts run side by side); only the last step marks the whole quest. The
   view (`QuestLinesView.Pack`) opens epics on "Fits my combo" and folds the other classes to one line
   each. In: all 16 classes — 454 steps (Berserker from eqlwiki's narrative walkthrough plus
-  eqprogression; Beastlord from eqprogression alone, no reward stats — `NO_STATS_YET` in the script). Two more matching laws for unverified names: a mob's leading
+  eqprogression; Beastlord from eqlwiki's EQ Legends page, no reward stats — `NO_STATS_YET` in the script). Two more matching laws for unverified names: a mob's leading
   a/an/the is ignored (`KillSeen` — the wiki's "Spiroc Lord" is the game's "The Spiroc Lord") and a said
   keyword matches with or without "?". `Quest.Parallel` (the ranger's Swiftwind + Earthcaller): no step
   vouches for the whole quest. Hand-ticked kinds: buy · forage · ground · pickpocket · talk · cast ·
   quest · give (a hand-in whose taker the wiki does not name).
 - **Class badges on every quest pack** (26 Dec, mock agreed): `QuestLinesView.BuildBadges` draws the Plane of Sky's
   overview header (`SkyWindow.ClassBadges` / `BuildArc` / `RankClasses`, `ClassGlyphs`) above the pills — ALL, the
-  finished classes, the rest most complete first, a blue dot on your /who classes. Only classes the pack has a quest
+  rest most complete first, then the finished classes behind a rule ("N done" — owner, 31 Dec: undone first, on the Sky tab too), a blue dot on your /who classes. Only classes the pack has a quest
   for get a badge. A class pack's ring counts that quest's STEPS, Notable quests counts quest LINES (any-class lines
   count under ALL and show under every class). A click = that class alone (`_class`; a class pack selects its quest),
   ALL = everything — the old "All N" pill is gone; Fits my combo / ★ Tracked stay, clear the badge, and a second

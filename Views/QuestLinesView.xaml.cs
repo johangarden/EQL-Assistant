@@ -204,7 +204,7 @@ public partial class QuestLinesView : UserControl
         {
             var (name, abbr, hex) = ranked[k];
             var (d, n) = Tally(abbr);
-            Add(name, abbr, hex, d, n, k == 0 || (doneClasses > 0 && k == doneClasses), doneClasses > 0 && k == doneClasses - 1 ? $"{doneClasses} done" : "");
+            Add(name, abbr, hex, d, n, k == 0 || (doneClasses > 0 && k == ranked.Count - doneClasses), doneClasses > 0 && k == ranked.Count - 1 ? $"{doneClasses} done" : "");
         }
     }
 

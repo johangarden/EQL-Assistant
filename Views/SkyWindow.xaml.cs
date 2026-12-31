@@ -315,7 +315,8 @@ public partial class SkyWindow : Window
     /// quests left, then the game's class order. Finished classes lead.</summary>
     public static List<T> RankClasses<T>(IEnumerable<T> items, Func<T, (int Done, int Total)> tally) =>
         items.Select((x, i) => (x, i, t: tally(x)))
-            .OrderByDescending(e => e.t.Total == 0 ? -1.0 : (double)e.t.Done / e.t.Total)
+            .OrderBy(e => e.t.Total > 0 && e.t.Done == e.t.Total)      // what is left to do leads, the finished close the row (owner, 31 Dec)
+            .ThenByDescending(e => e.t.Total == 0 ? -1.0 : (double)e.t.Done / e.t.Total)
             .ThenBy(e => e.t.Total - e.t.Done)
             .ThenBy(e => e.i)
             .Select(e => e.x)
@@ -371,8 +372,9 @@ public partial class SkyWindow : Window
         for (int k = 0; k < ranked.Count; k++)
         {
             var (name, abbr, hex) = ranked[k];
-            bool sep = k == 0 || (doneClasses > 0 && k == doneClasses);
-            string cap = doneClasses > 0 && k == doneClasses - 1 ? $"{doneClasses} done" : "";
+            int firstDone = ranked.Count - doneClasses;
+            bool sep = k == 0 || (doneClasses > 0 && k == firstDone);
+            string cap = doneClasses > 0 && k == ranked.Count - 1 ? $"{doneClasses} done" : "";
             badges.Add(Make(name, abbr, (Color)ColorConverter.ConvertFromString(hex), sep, cap));
         }
 
