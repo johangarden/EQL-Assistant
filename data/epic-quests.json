@@ -2134,12 +2134,12 @@
      "title": "Forage a Rose of Firiona",
      "kind": "forage",
      "npc": "",
-     "zone": "Firiona Vie",
+     "zone": "Tomar's Terrorfields",
      "part": "The Runecrested Bowl",
      "get": [
       "Rose of Firiona"
      ],
-     "note": "EQ Legends calls the zone Tomar's Terrorfields. Tradable."
+     "note": "Tomar's Terrorfields is EQ Legends' name for Firiona Vie. Tradable."
     },
     {
      "id": "merdan",
@@ -2277,6 +2277,7 @@
      "npc": "",
      "zone": "anywhere, at night",
      "part": "The Elaborate Scimitar",
+     "optional": true,
      "get": [
       "Summoned: Firefly Globe"
      ],
@@ -2289,10 +2290,11 @@
      "npc": "A cleric spell vendor",
      "zone": "",
      "part": "The Elaborate Scimitar",
+     "optional": true,
      "get": [
       "Spell: Resurrection"
      ],
-     "note": "The level 47 cleric spell."
+     "note": "The level 47 cleric spell. Original EverQuest's route (eqprogression) — eqlwiki's EQ Legends page has no globe, remains or scroll."
     },
     {
      "id": "remains",
@@ -2301,6 +2303,7 @@
      "npc": "Venril Sathir Remains",
      "zone": "Karnor's Castle",
      "part": "The Elaborate Scimitar",
+     "optional": true,
      "handin": [
       {
        "name": "Summoned: Firefly Globe",
@@ -2316,6 +2319,7 @@
      "npc": "Spirit of Venril Sathir",
      "zone": "Karnor's Castle",
      "part": "The Elaborate Scimitar",
+     "optional": true,
      "handin": [
       {
        "name": "Spell: Resurrection",
@@ -2326,20 +2330,19 @@
     },
     {
      "id": "vs",
-     "title": "Kill Venril Sathir for a Pulsing Green Stone",
+     "title": "Kill Drusella Sathir — or the raised Venril Sathir — for a Pulsing Green Stone",
      "kind": "kill",
      "npc": "",
      "zone": "Karnor's Castle",
      "part": "The Elaborate Scimitar",
      "killAny": [
-      "Venril Sathir",
-      "Drusella Sathir"
+      "Drusella Sathir",
+      "Venril Sathir"
      ],
      "loot": [
       "Pulsing Green Stone"
      ],
-     "note": "eqlwiki's EQ Legends page differs: there the stone drops from Drusella Sathir in the Karnor's Castle raid, at any time, with no globe, remains or scroll.",
-     "spawned": "only the Venril Sathir the Resurrection scroll raises drops it"
+     "note": "eqlwiki (EQ Legends): Drusella Sathir in the Karnor's Castle raid, at any time. eqprogression (original EverQuest): only the Venril Sathir the Resurrection scroll raises."
     },
     {
      "id": "foloal",
@@ -2596,20 +2599,21 @@
      "npc": "Dolgin Codslayer",
      "zone": "Timorous Deep",
      "part": "The Cleansed Spirits",
+     "optional": true,
      "handin": [
       {
        "name": "Froglok Essence",
        "count": 1
       }
      ],
-     "note": "He hands it back and leaves (a 14-hour respawn); this spawns Faydedar."
+     "note": "Original EverQuest's way to a weaker Faydedar in Timorous Deep (he hands it back and leaves, a 14-hour respawn) — eqlwiki's EQ Legends page has the raid instead."
     },
     {
      "id": "faydedar",
      "title": "Kill Faydedar for a Pod of Seawater",
      "kind": "kill",
      "npc": "Faydedar",
-     "zone": "Timorous Deep",
+     "zone": "Lake of Ill Omen",
      "part": "The Cleansed Spirits",
      "kill": [
       "Faydedar"
@@ -2617,8 +2621,7 @@
      "loot": [
       "Pod of Seawater"
      ],
-     "note": "eqlwiki's EQ Legends page differs: there it is the Faydedar raid in Lake of Ill Omen, at any time.",
-     "spawned": "a weaker Faydedar appears when Dolgin Codslayer is shown the Froglok Essence"
+     "note": "eqlwiki (EQ Legends): the Faydedar raid in Lake of Ill Omen, at any time. eqprogression (original EverQuest): a weaker Faydedar that Dolgin Codslayer calls in Timorous Deep."
     },
     {
      "id": "nekexin",
@@ -2692,7 +2695,7 @@
    "minLevel": 46,
    "start": "Baldric Slezaf · Dreadlands",
    "wiki": "https://eqlwiki.com/Bard_Epic_Quest",
-   "note": "eqlwiki: in EQ Legends the dragon scales are in the Skyfire Mountains raid chest, once all three dragons are dead.",
+   "note": "In EQ Legends the dragon scales are in the Skyfire Mountains raid chest, once all three dragons are dead (eqlwiki).",
    "supply": {
     "Metal Bits": {
      "how": "make",
@@ -3125,7 +3128,7 @@
      "title": "Kill a white dragon for White Dragon Scales",
      "kind": "kill",
      "npc": "",
-     "zone": "Permafrost Caverns · Dreadlands",
+     "zone": "Permafrost Caverns · Skyfire Mountains",
      "part": "Mystical Lute Body",
      "killAny": [
       "Lady Vox",
@@ -3134,7 +3137,7 @@
      "loot": [
       "White Dragon Scales"
      ],
-     "note": "eqlwiki's EQ Legends page differs: Lady Vox, or the Skyfire Mountains raid chest once all three dragons are dead — Gorenaire is one of them there."
+     "note": "eqlwiki: Lady Vox, or the Skyfire Mountains raid chest once all three dragons are dead — Gorenaire is one of them in EQ Legends."
     },
     {
      "id": "lute-body",
@@ -3396,19 +3399,19 @@
     },
     {
      "id": "gnarled",
-     "title": "Kill Venril Sathir for the Gnarled Staff",
+     "title": "Kill Drusella Sathir for the Gnarled Staff",
      "kind": "kill",
      "npc": "",
      "zone": "Karnor's Castle",
      "part": "The Three Staves",
      "killAny": [
-      "Venril Sathir",
-      "Drusella Sathir"
+      "Drusella Sathir",
+      "Venril Sathir"
      ],
      "loot": [
       "Gnarled Staff"
      ],
-     "note": "eqlwiki's EQ Legends page differs: Drusella Sathir in the Karnor's Castle raid, or Venril Sathir in Veeshan's Peak."
+     "note": "eqlwiki (EQ Legends): Drusella Sathir in the Karnor's Castle raid, or Venril Sathir in Veeshan's Peak. Original EverQuest: Venril Sathir in Karnor's Castle."
     },
     {
      "id": "sprocket",
@@ -3864,7 +3867,7 @@
      "title": "Kill a green dragon for Green Dragon Scales",
      "kind": "kill",
      "npc": "",
-     "zone": "Emerald Jungle · Veeshan's Peak",
+     "zone": "Skyfire Mountains · Veeshan's Peak",
      "part": "The Red Scabbard",
      "killAny": [
       "Severilous",
@@ -3873,7 +3876,7 @@
      "loot": [
       "Green Dragon Scales"
      ],
-     "note": "eqlwiki's EQ Legends page differs: the Skyfire Mountains raid chest once all three dragons are dead (Severilous is one of them there), or Hoshkar."
+     "note": "eqlwiki: the Skyfire Mountains raid chest once all three dragons are dead (Severilous is one of them in EQ Legends), or Hoshkar."
     },
     {
      "id": "mark",
@@ -3902,20 +3905,20 @@
     },
     {
      "id": "maestro",
-     "title": "Kill the Maestro for his hand",
+     "title": "Kill the Maestro of Rancor for his hand",
      "kind": "kill",
      "npc": "",
      "zone": "Plane of Hate",
      "part": "The Red Scabbard",
      "killAny": [
-      "Hand of the Maestro",
       "Maestro of Rancor",
+      "Hand of the Maestro",
       "Maestro"
      ],
      "loot": [
       "Hand of the Maestro"
      ],
-     "note": "A rare drop. eqprogression names the dropper Hand of the Maestro; eqlwiki the Maestro of Rancor (the other gave none in 13 kills there)."
+     "note": "A rare drop. eqlwiki: the mob called Hand of the Maestro, eqprogression's dropper, gave none in 13 kills."
     },
     {
      "id": "tenal-note",
@@ -6228,7 +6231,7 @@
      "title": "Kill Captain Rottgrime for the Tears of Erollisi",
      "kind": "kill",
      "npc": "Captain Rottgrime",
-     "zone": "The Overthere",
+     "zone": "Karnor's Castle, the guard tower on the bridge at the entrance",
      "part": "Element of Water",
      "kill": [
       "Captain Rottgrime"
@@ -6236,7 +6239,7 @@
      "loot": [
       "Tears of Erollisi"
      ],
-     "note": "eqlwiki's EQ Legends page differs: upstairs in the guard tower on the bridge at the entrance of Karnor's Castle."
+     "note": "eqlwiki's place for EQ Legends; in original EverQuest he stood in The Overthere."
     },
     {
      "id": "rain",
@@ -6716,12 +6719,12 @@
      "title": "Forage a Rose of Firiona",
      "kind": "forage",
      "npc": "",
-     "zone": "Firiona Vie",
+     "zone": "Tomar's Terrorfields",
      "part": "The Runecrested Bowl",
      "get": [
       "Rose of Firiona"
      ],
-     "note": "EQ Legends calls the zone Tomar's Terrorfields. Tradable."
+     "note": "Tomar's Terrorfields is EQ Legends' name for Firiona Vie. Tradable."
     },
     {
      "id": "merdan",
@@ -6859,6 +6862,7 @@
      "npc": "",
      "zone": "anywhere, at night",
      "part": "Swiftwind",
+     "optional": true,
      "get": [
       "Summoned: Firefly Globe"
      ],
@@ -6871,10 +6875,11 @@
      "npc": "A cleric spell vendor",
      "zone": "",
      "part": "Swiftwind",
+     "optional": true,
      "get": [
       "Spell: Resurrection"
      ],
-     "note": "The level 47 cleric spell."
+     "note": "The level 47 cleric spell. Original EverQuest's route (eqprogression) — eqlwiki's EQ Legends page has no globe, remains or scroll."
     },
     {
      "id": "remains",
@@ -6883,6 +6888,7 @@
      "npc": "Venril Sathir Remains",
      "zone": "Karnor's Castle",
      "part": "Swiftwind",
+     "optional": true,
      "handin": [
       {
        "name": "Summoned: Firefly Globe",
@@ -6898,6 +6904,7 @@
      "npc": "Spirit of Venril Sathir",
      "zone": "Karnor's Castle",
      "part": "Swiftwind",
+     "optional": true,
      "handin": [
       {
        "name": "Spell: Resurrection",
@@ -6908,20 +6915,19 @@
     },
     {
      "id": "vs",
-     "title": "Kill Venril Sathir for a Pulsing Green Stone",
+     "title": "Kill Drusella Sathir — or the raised Venril Sathir — for a Pulsing Green Stone",
      "kind": "kill",
      "npc": "",
      "zone": "Karnor's Castle",
      "part": "Swiftwind",
      "killAny": [
-      "Venril Sathir",
-      "Drusella Sathir"
+      "Drusella Sathir",
+      "Venril Sathir"
      ],
      "loot": [
       "Pulsing Green Stone"
      ],
-     "note": "eqlwiki's EQ Legends page differs: there the stone drops from Drusella Sathir in the Karnor's Castle raid, at any time, with no globe, remains or scroll.",
-     "spawned": "only the Venril Sathir the Resurrection scroll raises drops it"
+     "note": "eqlwiki (EQ Legends): Drusella Sathir in the Karnor's Castle raid, at any time. eqprogression (original EverQuest): only the Venril Sathir the Resurrection scroll raises."
     },
     {
      "id": "foloal",
