@@ -900,14 +900,15 @@ def ber():
     part("Trial of Blood")
     S += [give("axefall", "Hand Lingering Axefall the Throwing Axe of the Spirit", "Lingering Axefall", "Lake of Ill Omen, +65, +2490",
                ["Throwing Axe of the Spirit"], note="He does not answer hails. He hands you three Bore Axes; ask what he was sent to defeat."),
-          kill("bloodbeast", "Kill the Impervious Bloodbeast for a tooth", ["Impervious Bloodbeast"], "Lake of Ill Omen", ["Bloodbeast Tooth"], spawned="it appears when you ask Lingering Axefall what he was sent to defeat",
+          kill("bloodbeast", "Kill the Impervious Bloodbeast for a tooth", ["Impervious Bloodbeast"], "Lake of Ill Omen, near 635, 2455", ["Bloodbeast Tooth"], spawned="it appears when you ask Lingering Axefall what he was sent to defeat",
                note="Stay at range and throw the Bore Axes; hail Axefall for three more."),
-          give("blood", "Hand Keras the tooth and the Medal of Blood", "Keras McArik", KERAS, ["Bloodbeast Tooth", "Medal of Blood"], get=["Medal of Mirages"]),
-          say("mardic-note", "Tell Keras you are ready for this challenge", "Keras McArik", KERAS, "I am ready for this challenge", get=["A Sealed Note for Mardic"])]
+          give("blood", "Hand Keras the tooth and the Medal of Blood", "Keras McArik", KERAS, ["Bloodbeast Tooth", "Medal of Blood"], get=["Medal of Mirages", "McArik-Crafted Bandage"],
+               note="The bandage heals three times — it is for the fight alone."),
+          say("mardic-note", "Tell Keras you are ready for this challenge", "Keras McArik", KERAS, "I am ready for this challenge", get=["Sealed Note for Mardic"])]
     part("Trial of Mirages")
-    S += [give("mardic", "Hand Mardic Crimsonsteel the sealed note", "Mardic Crimsonsteel", "Field of Bone, +2115, +3625", ["A Sealed Note for Mardic"],
+    S += [give("mardic", "Hand Mardic Crimsonsteel the sealed note", "Mardic Crimsonsteel", "Field of Bone, +2115, +3625", ["Sealed Note for Mardic"],
                note="Mardic sends you to a sealed room."),
-          kill("image", "Kill the Berserker's Image, alone", ["Berserker's Image"], "a sealed room", ["Axe of Lost Souls"],
+          kill("image", "Kill the Berserker's Image, alone", ["Berserker`s Image"], "Field of Bone, the sealed room", ["Axe of Lost Souls"],
                note="It pauses at intervals so you can bandage."),
           say("essence", "Tell Mardic \"return\" and hail him for the Image Essence", "Mardic Crimsonsteel", "Field of Bone", "return", get=["Image Essence"]),
           give("mirages", "Hand Keras the Image Essence and the Medal of Mirages", "Keras McArik", KERAS, ["Image Essence", "Medal of Mirages"], get=["Medal of Strategy"]),
@@ -916,86 +917,95 @@ def ber():
     S += [give("treanik", "Hand Treanik Ireblade the note", "Treanik Ireblade", "Dagnor's Cauldron, -1585, +210", ["Note for Treanik"]),
           kill("praklion", "Kill Praklion of the Cauldron for Treanik's axe", ["Praklion of the Cauldron"], "Dagnor's Cauldron, -525, -1400", ["Treanik's Tarnished Axe"],
                spawned="he appears after the note and \"What sense of strategy?\" — or at 11pm game time"),
-          give("trinket", "Hand Treanik her Tarnished Axe", "Treanik Ireblade", "Dagnor's Cauldron", ["Treanik's Tarnished Axe"], get=["A Bone Trinket"]),
-          give("strategy", "Hand Keras the trinket and the Medal of Strategy", "Keras McArik", KERAS, ["A Bone Trinket", "Medal of Strategy"], get=["Medal of Fervid Rage"])]
+          give("trinket", "Hand Treanik her Tarnished Axe", "Treanik Ireblade", "Dagnor's Cauldron", ["Treanik's Tarnished Axe"], get=["Bone Trinket"]),
+          give("strategy", "Hand Keras the trinket and the Medal of Strategy", "Keras McArik", KERAS, ["Bone Trinket", "Medal of Strategy"], get=["Medal of Fervid Rage"])]
     part("Trial of Fervid Rage")
     S += [kill("imp", "Kill the Ireblind Imp for the Burning Essence of Rage", ["Ireblind Imp"], "Plane of Fear", ["Burning Essence of Rage"],
                note="Kill scarelings until the Enraged Imp appears; its death calls the Ireblind Imp.",
                caution="The Ireblind Imp has near-zonewide aggro and an area mesmerize."),
           give("rage", "Hand Keras the essence and the Medal of Fervid Rage", "Keras McArik", KERAS, ["Medal of Fervid Rage", "Burning Essence of Rage"],
-               get=["Medal of Hunting", "McArik Reagent Satchel"], note="Say \"must do\" for the satchel.")]
+               get=["Medal of Hunting"])]
     part("Trial of Hunting")
-    S += [kill("liver", "Kill the Disease-Ridden Gorilla for a Decaying Liver", ["Disease-Ridden Gorilla"], "Emerald Jungle", ["Decaying Liver"],
-               note="Its placeholder is a tottering ape near -1525, -90."),
+    S += [say("satchel", "Ask Keras what you must do, for the reagent satchel", "Keras McArik", KERAS, "What must I do?", get=["McArik Reagent Satchel"]),
+          kill("liver", "Kill the Disease-Ridden Gorilla for a Decaying Liver", ["Disease-Ridden Gorilla"], "Emerald Jungle", ["Decaying Liver"],
+               note="Its placeholder is a tottering ape at -1523, -89, back every five or six minutes."),
           kill("paw", "Kill the Gnashing Kobold for its paw", ["Gnashing Kobold"], "Stonebrunt Mountains", ["Gnashing Kobold Paw"],
                note="Its placeholder is A Kobold at +1885, +2340."),
           kill("gland", "Kill the Reeking Skunk for a Scent Gland", ["Reeking Skunk"], "Toxxulia Forest", ["Scent Gland"]),
-          combine("dust", "Combine the three with a Philter of Major Translocation in the satchel", "In the McArik Reagent Satchel",
-                  ["Decaying Liver", "Gnashing Kobold Paw", "Scent Gland", "Philter of Major Translocation"], ["Bag of Image Essence Dust"],
-                  note="A shaman makes the philter."),
+          combine("dust", "Combine the three with a Gate Potion in the satchel", "In the McArik Reagent Satchel",
+                  ["Decaying Liver", "Gnashing Kobold Paw", "Scent Gland", "Gate Potion"], ["Bag of Image Essence Dust"],
+                  note="The Gate Potion is Alchemy (trivial 176): three Heliotrope. Original EverQuest called it a Philter of Major Translocation."),
           give("hunting", "Hand Keras the bag and the Medal of Hunting", "Keras McArik", KERAS, ["Bag of Image Essence Dust", "Medal of Hunting"],
                get=["Medal of Mastery"])]
     part("Trial of Mastery")
-    S += [step("hopeful", "Pay the Lurking Hopeful 1000 platinum", "handin", "Lurking Hopeful", "Warsliks Woods, +175, +630", coins="1000 platinum",
+    S += [say("mastery-ask", "Ask Keras about the next challenge, then the next test", "Keras McArik", KERAS, "What next challenge?", note="Then: \"What next test?\""),
+          step("hopeful", "Pay the Lurking Hopeful 1000 platinum", "handin", "Lurking Hopeful", "Warsliks Woods, +175, +630", coins="1000 platinum",
                note="She is there from 11pm to 7am game time, then leaves."),
-          kill("tome", "Kill the Raving Goblinmaster for A Maniac's Garbled Tome", ["Raving Goblinmaster"], "Warsliks Woods, north along the shore",
-               ["A Maniac's Garbled Tome"], spawned="he appears once the Lurking Hopeful has her 1000 platinum",
-               note="Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him."),
-          give("axe", "Hand Keras the tome and the Medal of Mastery", "Keras McArik", KERAS, ["Medal of Mastery", "A Maniac's Garbled Tome"], get=["Kerasian Axe of Ire"])]
+          kill("tome", "Kill the Raving Goblinmaster for the Maniac's Garbled Tome", ["Raving Goblinmaster"], "Warsliks Woods, north along the shore",
+               ["Maniac's Garbled Tome"], spawned="he appears once the Lurking Hopeful has her 1000 platinum",
+               note="Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him. He starts at 770, 387; the last fight is at 3542, 770."),
+          give("axe", "Hand Keras the tome and the Medal of Mastery", "Keras McArik", KERAS, ["Medal of Mastery", "Maniac's Garbled Tome"], get=["Kerasian Axe of Ire"])]
     return S
 
-# ---- Beastlord (from eqprogression.com — eqlwiki has no page) ----------------------------
+# ---- Beastlord (eqlwiki's EQ Legends page, 24 Dec 2026 — the quest moved out of Luclin) ----
 def bst():
     S = []
-    DUMUL = "Shar Vahl, +310, +100"
-    part("Copper Medal of War")
-    S += [step("medal", "Win a Copper Medal of War in the grimling war", "loot", "", "Grimling Forest, the town in the south-east", loot=["Copper Medal of War"],
-               note="Tell Captain Necin you are ready to go, follow him to a camp, say you are ready to fight and clear it. A named there may carry the medal; it can take several tries."),
-          give("dumul-medal", "Hand Elder Animist Dumul the medal", "Elder Animist Dumul", DUMUL, ["Copper Medal of War"],
-               get=["Official Seal of the Khati Sha", "Carved Wooden Chest"])]
-    part("The Six Totems")
-    for sid, scout, zone, spirit, totem in [
-            ("gorilla", "Scout Vyrak", "Emerald Jungle, +230, +4200", "The Spirit of Rage", "Gorilla"),
-            ("bear", "Scout Janomin", "Permafrost Caverns", "The Icebound Spirit", "Ice Bear"),
-            ("spider", "Scout Ahlikal", "The Feerrott", "The Spirit of Decay", "Spider"),
-            ("wolf", "Scout Rahjiq", "Lesser Faydark", "The Spirit of Malevolence", "Wolf"),
-            ("watcher", "Scout Malom", "Stonebrunt Mountains", "The Spirit of Torment", "Watcher"),
-            ("alligator", "Scout Eyru", "Swamp of No Hope", "The Spirit of Sorrow", "Alligator")]:
-        S += [kill(sid + "-spirit", f"Show {scout} the seal and kill {spirit}", [spirit], zone, [f"Totem of the {totem}"], spawned=f"it appears when {scout} is handed the Official Seal of the Khati Sha",
-                   note=f"Handing {scout} the Official Seal of the Khati Sha calls it." + (" It stands above the waterfall, off the map." if sid == "watcher" else "")),
+    DUMU = "Field of Bone, the small island at the north end, 3296, 2065"
+    part("The Official Seal")
+    S += [kill("medal", "Kill a Skeletal warlord for the Ancient War Commendation", ["Skeletal warlord"], "Karnor's Castle", ["Ancient War Commendation"],
+               note="Three spawn points, placeholders every 27 minutes. No Trade — it can be looted before you start."),
+          say("dumu-ask", "Hail Elder Animist Dumu and ask what beast", "Elder Animist Dumu", DUMU, "what beast"),
+          give("dumul-medal", "Hand Elder Animist Dumu the commendation", "Elder Animist Dumu", DUMU, ["Ancient War Commendation"],
+               get=["Official Seal of the Khati Sha", "Carved Wooden Chest"], note="A lost seal can be asked for again.")]
+    part("The Six Spirit Totems")
+    for sid, scout, zone, spirit, totem, where in [
+            ("gorilla", "Scout Vyrak", "Emerald Jungle, 225, 4218", "The Spirit of Rage", "Gorilla", "In the ruins south of the scout, -568, 4053."),
+            ("bear", "Scout Saoirse", "Permafrost, just inside, -220, -10", "The Icebound Spirit", "Ice Bear", "A bear deeper in — if she refuses the totem, zone out and back."),
+            ("spider", "Scout Noglak", "The Feerrott, 383, -2453", "The Spirit of Decay", "Spider", "In the ruins to the north, 1104, -2828."),
+            ("wolf", "Scout Rauntiq", "Lesser Faydark, 197, -1889", "The Spirit of Malevolence", "Wolf", "At -267, -1649."),
+            ("watcher", "Scout Skogsra", "Stonebrunt Mountains, the north-east corner, 3642, -3532", "The Spirit of Torment", "Watcher", "At the top of the waterfall, 4167, -3367 — you need Levitate."),
+            ("alligator", "Scout ODyer", "Swamp of No Hope, by the Tomar's Terrorfields line, -3641, 2309", "The Spirit of Sorrow", "Alligator", "Near the water's surface, -2900, 2187.")]:
+        S += [kill(sid + "-spirit", f"Show {scout} the seal and kill {spirit}", [spirit], zone, [f"Totem of the {totem}"],
+                   spawned=f"it appears when {scout} is handed the Official Seal of the Khati Sha",
+                   note=f"Handing {scout} the Official Seal of the Khati Sha calls it; the seal comes back. " + where),
               give(sid + "-totem", f"Hand {scout} the Totem of the {totem}", scout, zone, [f"Totem of the {totem}"], get=[f"Wrapped {totem} Totem"])]
     S += [combine("totems", "Combine the six wrapped totems in the Carved Wooden Chest", "In the Carved Wooden Chest",
                   ["Wrapped Gorilla Totem", "Wrapped Ice Bear Totem", "Wrapped Spider Totem", "Wrapped Wolf Totem", "Wrapped Watcher Totem", "Wrapped Alligator Totem"],
                   ["Sealed Box of Totems"]),
-          give("dumul-totems", "Hand Elder Animist Dumul the Sealed Box of Totems", "Elder Animist Dumul", DUMUL, ["Sealed Box of Totems"], get=["Seal of Elder Dumul"])]
-    part("The Broken Glass")
-    S += [give("sihmoj", "Hand Scout Sihmoj the Seal of Elder Dumul", "Scout Sihmoj", "Timorous Deep, from the Butcherblock dock", ["Seal of Elder Dumul"],
-               get=["Black Silk Sack"], note="Six images appear on the island to the east."),
-          step("shards", "Kill the six images and loot their Shards of Broken Glass", "loot", "", "Timorous Deep", loot=["Shards of Broken Glass"], spawned="the images appear when Scout Sihmoj is handed the Seal of Elder Dumul"),
+          give("dumul-totems", "Hand Elder Animist Dumu the Sealed Box of Totems", "Elder Animist Dumu", DUMU, ["Sealed Box of Totems"], get=["Seal of Elder Dumu"])]
+    part("Draz Nurakk's Images")
+    S += [give("sihmoj", "Hand Scout Shmoj the Seal of Elder Dumu", "Scout Shmoj", "Timorous Deep, the island with the great statue in the south-west, -8962, 2956", ["Seal of Elder Dumu"],
+               get=["Black Silk Sack"], note="Translocator Srathus in the Field of Bone (ask for \"Elves\") or Translocator Gethia in Butcherblock take you there."),
+          kill("shards", "Kill the six Draz Nurakk`s Images for their Shards of Broken Glass", ["Draz Nurakk`s Image"], "Timorous Deep, the ruined building on the next island, -9203, 1982",
+               ["Shards of Broken Glass"], spawned="the images are part of Scout Shmoj's task"),
           combine("glass", "Combine the six shards in the Black Silk Sack", "In the Black Silk Sack", [("Shards of Broken Glass", 6)], ["Sack of Broken Glass"]),
-          give("sihmoj-sack", "Show Scout Sihmoj the Sack of Broken Glass", "Scout Sihmoj", "Timorous Deep", ["Sack of Broken Glass"], note="He hands it back and leaves."),
-          give("dumul-sack", "Hand Elder Animist Dumul the Sack of Broken Glass", "Elder Animist Dumul", DUMUL, ["Sack of Broken Glass"], get=["Note for Historian Qua"]),
-          give("qua", "Hand Arms Historian Qua the note", "Arms Historian Qua", "Shar Vahl", ["Note for Historian Qua"], get=["Qua's Receipt"]),
-          give("rahoul", "Hand Weapons Master Rahoul the receipt", "Weapons Master Rahoul", "Shar Vahl", ["Qua's Receipt"], get=["Rahoul's Collection Box"])]
-    part("The Jagged Claws")
-    S += [step("void", "Loot two Gems of the Void", "loot", "", "Maiden's Eye", loot=["Gem of the Void"], note="From the Xi Xaui and the reaper-shaped mobs. You need two."),
-          kill("padding", "Kill an ancient shrieker for a Chunk of Dense Fungal Padding", ["an ancient shrieker"], "The Deep", ["Chunk of Dense Fungal Padding"]),
-          step("ore", "Loot a Perfect Acrylia Ore from a trap golem", "loot", "", "The Grey", loot=["Perfect Acrylia Ore"], note="Only the golems that spring from traps carry it."),
-          combine("collection", "Combine the four in Rahoul's Collection Box", "In Rahoul's Collection Box",
-                  [("Gem of the Void", 2), "Chunk of Dense Fungal Padding", "Perfect Acrylia Ore"], ["Sealed Collection Box"]),
-          give("claws", "Hand Weapons Master Rahoul the Sealed Collection Box", "Weapons Master Rahoul", "Shar Vahl", ["Sealed Collection Box"],
+          give("sihmoj-sack", "Show Scout Shmoj the Sack of Broken Glass", "Scout Shmoj", "Timorous Deep", ["Sack of Broken Glass"], note="He sends you back with it."),
+          give("dumul-sack", "Hand Elder Animist Dumu the Sack of Broken Glass", "Elder Animist Dumu", DUMU, ["Sack of Broken Glass"], get=["Note for Zimor"])]
+    part("The Jagged Claws of Rending")
+    S += [give("qua", "Hand Librarian Zimor the note", "Librarian Zimor", "Cabilis, near the Shadow Knight guild, 957, 303", ["Note for Zimor"], get=["Zimor's Receipt"]),
+          give("rahoul", "Hand Weapons Master Paqas the receipt", "Weapons Master Paqas", "Butcherblock Mountains, near the Greater Faydark line, -1163, -1954", ["Zimor's Receipt"],
+               get=["Paqas's Collection Box"]),
+          kill_any("void", "Kill Spectral Champions or Commanders for two Gems of the Void", ["Spectral Champion", "Spectral Commander"], "Trakanon's Teeth", ["Gem of the Void"],
+                   note="They always drop one. The ruins at 3700, 2200 · 3625, 1025 · 3600, 325 · 2700, 750 · -2500, 2500."),
+          kill_any("padding", "Kill myconids for a Chunk of Dense Fungal Padding",
+                   ["Myconid Adept", "Myconid priest", "Myconid Reaver", "Myconid Spore King", "Myconid Warrior"], "Old Sebilis", ["Chunk of Dense Fungal Padding"]),
+          kill("ore", "Kill the Mighty Golem for a Shard of Skyiron", ["Mighty Golem"], "City of Mist", ["Shard of Skyiron"]),
+          combine("collection", "Combine the four in Paqas's Collection Box", "In Paqas's Collection Box",
+                  [("Gem of the Void", 2), "Chunk of Dense Fungal Padding", "Shard of Skyiron"], ["Sealed Collection Box"],
+                  caution="Combine first — do not hand him the parts loose."),
+          give("claws", "Hand Weapons Master Paqas the Sealed Collection Box", "Weapons Master Paqas", "Butcherblock Mountains", ["Sealed Collection Box"],
                get=["Jagged Claw of Rending"], note="He gives you two."),
-          give("dumul-claws", "Show Elder Animist Dumul the two Jagged Claws of Rending", "Elder Animist Dumul", DUMUL, [("Jagged Claw of Rending", 2)],
+          give("dumul-claws", "Show Elder Animist Dumu the two Jagged Claws of Rending", "Elder Animist Dumu", DUMU, [("Jagged Claw of Rending", 2)],
                get=["Khati Sha Seal of War", "Acrylia Gilded Box"], note="He hands the claws back.")]
-    part("Draz Nurakk")
-    S += [give("halmia", "Hand Scout Halmia the Khati Sha Seal of War", "Scout Halmia", "Fungus Grove, by the Twilight Sea portal", ["Khati Sha Seal of War"],
-               note="This calls Draz Nurakk at +640, -10."),
-          kill("draz", "Kill Draz Nurakk for his head", ["Draz Nurakk"], "Fungus Grove", ["Draz Nurakk's Head"], spawned="he appears when Scout Halmia is handed the Khati Sha Seal of War",
-               caution="He is immune to melee — except the two Jagged Claws of Rending.")]
-    part("Claw of the Savage Spirit")
-    S += [combine("chest", "Combine the claws, the seal and the head in the Acrylia Gilded Box", "In the Acrylia Gilded Box",
+    part("Claws of the Savage Spirit")
+    S += [give("halmia", "Hand Scout Zydox the Khati Sha Seal of War", "Scout Zydox", "Kaesora, the cave toward the eastern end, 13, -612", ["Khati Sha Seal of War"],
+               note="This calls Draz Nurakk. The seal comes back — keep it."),
+          kill("draz", "Kill Draz Nurakk for his head", ["Draz Nurakk"], "Kaesora, 52, -660", ["Draz Nurakk's Head"],
+               spawned="he appears when Scout Zydox is handed the Khati Sha Seal of War",
+               caution="He is immune to normal melee — the two Jagged Claws of Rending and spells work."),
+          combine("chest", "Combine the claws, the seal and the head in the Acrylia Gilded Box", "In the Acrylia Gilded Box",
                   [("Jagged Claw of Rending", 2), "Khati Sha Seal of War", "Draz Nurakk's Head"], ["Sealed Gilded Wooden Chest"]),
-          give("savage", "Hand Elder Animist Dumul the Sealed Gilded Wooden Chest", "Elder Animist Dumul", DUMUL, ["Sealed Gilded Wooden Chest"],
+          give("savage", "Hand Elder Animist Dumu the Sealed Gilded Wooden Chest", "Elder Animist Dumu", DUMU, ["Sealed Gilded Wooden Chest"],
                get=["Claw of the Savage Spirit"], note="He gives you two claws.")]
     return S
 
@@ -1043,12 +1053,10 @@ QUESTS = [
                   "Speckled Molded Mushroom": src("forage", "forage", "Innothule Swamp"), "Sweetened Mudroot": src("forage", "forage", "Misty Thicket")}),
     quest("epic-ber", "Berserker Epic", "BER", "Kerasian Axe of Ire", 46, "Keras McArik · Lake of Ill Omen", "Berserker Epic Quest", ber,
           note="Transcribed from eqlwiki's walkthrough and eqprogression.com's guide.",
-          supply={"Philter of Major Translocation": src("make", "Alchemy, or buy from a player — eqlwiki calls it a Gate Potion")}),
-    quest("epic-bst", "Beastlord Epic", "BST", "Claw of the Savage Spirit", 46, "Captain Necin · Grimling Forest", "", bst,
-          url="https://www.eqprogression.com/beastlord-1-0-epic-quest/",
-          warning="This is original EverQuest's quest, and most of it happens on Luclin: Shar Vahl, Grimling Forest, Maiden's Eye, The Deep, The Grey and Fungus Grove. "
-                  "EQ Legends has no Luclin, so expect its Beastlord epic to be different, or to come later.",
-          note="From eqprogression.com's guide; eqlwiki has no Beastlord epic page, and its item table does not know the reward yet."),
+          supply={"Gate Potion": src("make", "Alchemy (trivial 176): three Heliotrope — or buy from a player")}),
+    quest("epic-bst", "Beastlord Epic", "BST", "Claw of the Savage Spirit", 50, "Elder Animist Dumu · Field of Bone", "Beastlord Epic Quest", bst,
+          warning="Best done alone: in a group everyone hands in their own seal and totem, and no seal can be handed in while a spirit is up.",
+          note="From eqlwiki's EQ Legends page (24 Dec 2026): the quest left Luclin for classic and Kunark zones. The item table does not know the two claws yet."),
 ]
 
 DOC = OrderedDict(
@@ -1056,7 +1064,7 @@ DOC = OrderedDict(
     pack="epics",
     notice="Before Kunark (8 Dec): these steps come from eqlwiki's classic-era walkthroughs and eqprogression.com's guides for original EverQuest, and are unverified in EQ Legends. "
            "A name the game spells differently will not tick by itself — tick the step by hand; the steps get corrected once the epics are live.",
-    footer="All 16 class epics, from eqlwiki and eqprogression.com. The Beastlord's is original EverQuest's Luclin quest — see its warning.",
+    footer="All 16 class epics, from eqlwiki and eqprogression.com. The Beastlord's is EQ Legends' own version, moved out of Luclin.",
     quests=QUESTS)
 
 OUT = os.path.join(ROOT, "data", "epic-quests.json")

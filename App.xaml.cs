@@ -242,8 +242,8 @@ public partial class App : Application
                     throw new Exception("sky badges: ALL + 16 classes, no MINE — got " + string.Join(",", order));
                 var ranked = Views.SkyWindow.RankClasses(new[] { ("PAL", 2, 4), ("MNK", 6, 6), ("SHD", 5, 7), ("WAR", 5, 6), ("RNG", 3, 6), ("SHM", 6, 6) }, x => (x.Item2, x.Item3))
                     .Select(x => x.Item1).ToList();
-                if (string.Join(",", ranked) != "MNK,SHM,WAR,SHD,PAL,RNG")
-                    throw new Exception("sky badges: rank by share, then fewest left, then class order — got " + string.Join(",", ranked));
+                if (string.Join(",", ranked) != "WAR,SHD,PAL,RNG,MNK,SHM")
+                    throw new Exception("sky badges: the unfinished first — by share, then fewest left, then class order — and the finished last; got " + string.Join(",", ranked));
             }
             skyWin.Show();
             skyWin.Close();
@@ -3543,7 +3543,7 @@ public partial class App : Application
                     string EL(int sec, string body) => $"[{e0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
                     Check("epics: the epics load as their own pack beside the three notable lines; the shadow knight's 33 steps count 20 — 13 are optional",
                         eq.QuestsIn("epics").Count == 16 && eq.QuestsIn("epics").Select(q => q.Classes[0]).Distinct().Count() == 16
-                        && eq.QuestsIn("epics").Sum(q => q.Steps.Count) == 460
+                        && eq.QuestsIn("epics").Sum(q => q.Steps.Count) == 463
                         && eq.QuestsIn("epics").All(q => q.Classes.Count == 1 && q.Reward.Length > 0 && q.Wiki.StartsWith("https://", StringComparison.Ordinal)
                             && (q.RewardStats.Contains("Slot:", StringComparison.Ordinal) || q.Key == "epic-bst") && q.Steps.All(x => x.Part.Length > 0 && x.Title.Length > 0))
                         && eq.QuestsIn("").Count == 3 && shd.Pack == "epics" && shd.Steps.Count == 33
@@ -3660,7 +3660,7 @@ public partial class App : Application
                         QuestPrefarm.Item Pf(string quest, string item) { var aq = pq.Quests.First(q => q.Key == quest); return QuestPrefarm.Items(aq, _ => false).First(i => i.Name == item); }
                         Check("prefarm: the drop of a mob the quest itself calls is marked — Kyrenna comes for the Cell Key, the key itself is farmed ahead; a temporary skull likewise",
                             Pf("epic-shd", "Blood of Kyrenna").Later.Contains("Cell Key") && Pf("epic-shd", "Cell Key").Later == ""
-                            && Pf("epic-bst", "Totem of the Wolf").Later.Contains("Scout Rahjiq") && Pf("cab-shd", "Glowing Skull").Later.Contains("temporary")
+                            && Pf("epic-bst", "Totem of the Wolf").Later.Contains("Scout Rauntiq") && Pf("cab-shd", "Glowing Skull").Later.Contains("temporary")
                             && Pf("epic-dru", "Pulsing Green Stone") is { Later: "", Zone: "Karnor's Castle" } pg && pg.From.StartsWith("drops from Drusella Sathir", StringComparison.Ordinal)
                             && Pf("epic-dru", "Pod of Seawater") is { Later: "", Zone: "Lake of Ill Omen" } && Pf("epic-clr", "Pearlescent Fragment") is { Need: 4, Later: "", Zone: "Skyfire Mountains" });
                         Check("prefarm: a copy an NPC gives or a combine makes is not farmed — two of the three heads, nine of the ten pages, one hand, one totem",
@@ -3710,9 +3710,13 @@ public partial class App : Application
                         && !eq.IsDone(shd, St(shd, "kurron-kill"))
                         && new QuestLines(new ConfigService(), null, epPath) is var eq3 && eq3.IsComplete(eq3.Quests.First(q => q.Key == "epic-wiz"))
                         && eq3.IsComplete(eq3.Quests.First(q => q.Key == "epic-shd")));
-                    Check("epics: the Beastlord epic comes from eqprogression.com — its link says so, its warning names Luclin, six scouts make twelve totem steps",
-                        bst.Wiki.Contains("eqprogression.com", StringComparison.Ordinal) && bst.Warning.Contains("Luclin", StringComparison.Ordinal)
-                        && bst.RewardStats == "" && bst.Steps.Count(x => x.Part == "The Six Totems") == 14
+                    Check("epics: the Beastlord epic is EQ Legends' own (eqlwiki) — Dumu in the Field of Bone, no Luclin zone left, six scouts make twelve totem steps, its prefarm is the commendation, two gems, the padding and the skyiron",
+                        bst.Wiki == "https://eqlwiki.com/Beastlord_Epic_Quest" && bst.Start.StartsWith("Elder Animist Dumu ·", StringComparison.Ordinal)
+                        && !bst.Steps.Any(x => new[] { "Shar Vahl", "Grimling", "Fungus Grove", "Maiden's Eye", "The Deep", "The Grey" }.Any(zn => x.Zone.Contains(zn, StringComparison.Ordinal)))
+                        && QuestPrefarm.Items(bst, _ => false).Where(i => i.Later.Length == 0).Select(i => (i.Name, i.Need, i.Zone)).SequenceEqual(new[] {
+                            ("Ancient War Commendation", 1, "Karnor's Castle"), ("Gem of the Void", 2, "Trakanon's Teeth"), ("Chunk of Dense Fungal Padding", 1, "Old Sebilis"), ("Shard of Skyiron", 1, "City of Mist") })
+                        && QuestPrefarm.Items(eq.Quests.First(q => q.Key == "epic-ber"), _ => false).First(i => i.Name == "Gate Potion").How == "make"
+                        && bst.RewardStats == "" && bst.Steps.Count(x => x.Part == "The Six Spirit Totems") == 14
                         && bst.Steps.Count(x => x.Id.EndsWith("-spirit", StringComparison.Ordinal)) == 6 && eq.RequiredCount(bst) == bst.Steps.Count);
                     try { File.Delete(epPath); } catch { /* temp */ }
 

@@ -2,7 +2,7 @@
  "credit": "Epic quest steps transcribed from eqlwiki.com's class epic pages and eqprogression.com's 1.0 epic guides; step-tracking design EQL Assistant.",
  "pack": "epics",
  "notice": "Before Kunark (8 Dec): these steps come from eqlwiki's classic-era walkthroughs and eqprogression.com's guides for original EverQuest, and are unverified in EQ Legends. A name the game spells differently will not tick by itself — tick the step by hand; the steps get corrected once the epics are live.",
- "footer": "All 16 class epics, from eqlwiki and eqprogression.com. The Beastlord's is original EverQuest's Luclin quest — see its warning.",
+ "footer": "All 16 class epics, from eqlwiki and eqprogression.com. The Beastlord's is EQ Legends' own version, moved out of Luclin.",
  "quests": [
   {
    "key": "epic-shd",
@@ -7173,9 +7173,9 @@
    "wiki": "https://eqlwiki.com/Berserker_Epic_Quest",
    "note": "Transcribed from eqlwiki's walkthrough and eqprogression.com's guide.",
    "supply": {
-    "Philter of Major Translocation": {
+    "Gate Potion": {
      "how": "make",
-     "from": "Alchemy, or buy from a player — eqlwiki calls it a Gate Potion"
+     "from": "Alchemy (trivial 176): three Heliotrope — or buy from a player"
     }
    },
    "steps": [
@@ -7213,7 +7213,7 @@
      "title": "Kill the Impervious Bloodbeast for a tooth",
      "kind": "kill",
      "npc": "Impervious Bloodbeast",
-     "zone": "Lake of Ill Omen",
+     "zone": "Lake of Ill Omen, near 635, 2455",
      "part": "Trial of Blood",
      "kill": [
       "Impervious Bloodbeast"
@@ -7232,7 +7232,8 @@
      "zone": "Lake of Ill Omen, -110, -3400",
      "part": "Trial of Blood",
      "get": [
-      "Medal of Mirages"
+      "Medal of Mirages",
+      "McArik-Crafted Bandage"
      ],
      "handin": [
       {
@@ -7243,7 +7244,8 @@
        "name": "Medal of Blood",
        "count": 1
       }
-     ]
+     ],
+     "note": "The bandage heals three times — it is for the fight alone."
     },
     {
      "id": "mardic-note",
@@ -7253,7 +7255,7 @@
      "zone": "Lake of Ill Omen, -110, -3400",
      "part": "Trial of Blood",
      "get": [
-      "A Sealed Note for Mardic"
+      "Sealed Note for Mardic"
      ],
      "say": "I am ready for this challenge"
     },
@@ -7266,7 +7268,7 @@
      "part": "Trial of Mirages",
      "handin": [
       {
-       "name": "A Sealed Note for Mardic",
+       "name": "Sealed Note for Mardic",
        "count": 1
       }
      ],
@@ -7276,11 +7278,11 @@
      "id": "image",
      "title": "Kill the Berserker's Image, alone",
      "kind": "kill",
-     "npc": "Berserker's Image",
-     "zone": "a sealed room",
+     "npc": "Berserker`s Image",
+     "zone": "Field of Bone, the sealed room",
      "part": "Trial of Mirages",
      "kill": [
-      "Berserker's Image"
+      "Berserker`s Image"
      ],
      "loot": [
       "Axe of Lost Souls"
@@ -7369,7 +7371,7 @@
      "zone": "Dagnor's Cauldron",
      "part": "Trial of Strategy",
      "get": [
-      "A Bone Trinket"
+      "Bone Trinket"
      ],
      "handin": [
       {
@@ -7390,7 +7392,7 @@
      ],
      "handin": [
       {
-       "name": "A Bone Trinket",
+       "name": "Bone Trinket",
        "count": 1
       },
       {
@@ -7423,8 +7425,7 @@
      "zone": "Lake of Ill Omen, -110, -3400",
      "part": "Trial of Fervid Rage",
      "get": [
-      "Medal of Hunting",
-      "McArik Reagent Satchel"
+      "Medal of Hunting"
      ],
      "handin": [
       {
@@ -7435,8 +7436,19 @@
        "name": "Burning Essence of Rage",
        "count": 1
       }
+     ]
+    },
+    {
+     "id": "satchel",
+     "title": "Ask Keras what you must do, for the reagent satchel",
+     "kind": "say",
+     "npc": "Keras McArik",
+     "zone": "Lake of Ill Omen, -110, -3400",
+     "part": "Trial of Hunting",
+     "get": [
+      "McArik Reagent Satchel"
      ],
-     "note": "Say \"must do\" for the satchel."
+     "say": "What must I do?"
     },
     {
      "id": "liver",
@@ -7451,7 +7463,7 @@
      "loot": [
       "Decaying Liver"
      ],
-     "note": "Its placeholder is a tottering ape near -1525, -90."
+     "note": "Its placeholder is a tottering ape at -1523, -89, back every five or six minutes."
     },
     {
      "id": "paw",
@@ -7484,7 +7496,7 @@
     },
     {
      "id": "dust",
-     "title": "Combine the three with a Philter of Major Translocation in the satchel",
+     "title": "Combine the three with a Gate Potion in the satchel",
      "kind": "combine",
      "npc": "",
      "zone": "In the McArik Reagent Satchel",
@@ -7506,11 +7518,11 @@
        "count": 1
       },
       {
-       "name": "Philter of Major Translocation",
+       "name": "Gate Potion",
        "count": 1
       }
      ],
-     "note": "A shaman makes the philter."
+     "note": "The Gate Potion is Alchemy (trivial 176): three Heliotrope. Original EverQuest called it a Philter of Major Translocation."
     },
     {
      "id": "hunting",
@@ -7534,6 +7546,16 @@
      ]
     },
     {
+     "id": "mastery-ask",
+     "title": "Ask Keras about the next challenge, then the next test",
+     "kind": "say",
+     "npc": "Keras McArik",
+     "zone": "Lake of Ill Omen, -110, -3400",
+     "part": "Trial of Mastery",
+     "say": "What next challenge?",
+     "note": "Then: \"What next test?\""
+    },
+    {
      "id": "hopeful",
      "title": "Pay the Lurking Hopeful 1000 platinum",
      "kind": "handin",
@@ -7545,7 +7567,7 @@
     },
     {
      "id": "tome",
-     "title": "Kill the Raving Goblinmaster for A Maniac's Garbled Tome",
+     "title": "Kill the Raving Goblinmaster for the Maniac's Garbled Tome",
      "kind": "kill",
      "npc": "Raving Goblinmaster",
      "zone": "Warsliks Woods, north along the shore",
@@ -7554,9 +7576,9 @@
       "Raving Goblinmaster"
      ],
      "loot": [
-      "A Maniac's Garbled Tome"
+      "Maniac's Garbled Tome"
      ],
-     "note": "Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him.",
+     "note": "Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him. He starts at 770, 387; the last fight is at 3542, 770.",
      "spawned": "he appears once the Lurking Hopeful has her 1000 platinum"
     },
     {
@@ -7575,7 +7597,7 @@
        "count": 1
       },
       {
-       "name": "A Maniac's Garbled Tome",
+       "name": "Maniac's Garbled Tome",
        "count": 1
       }
      ]
@@ -7591,56 +7613,69 @@
    "classes": [
     "BST"
    ],
-   "minLevel": 46,
-   "start": "Captain Necin · Grimling Forest",
-   "wiki": "https://www.eqprogression.com/beastlord-1-0-epic-quest/",
-   "warning": "This is original EverQuest's quest, and most of it happens on Luclin: Shar Vahl, Grimling Forest, Maiden's Eye, The Deep, The Grey and Fungus Grove. EQ Legends has no Luclin, so expect its Beastlord epic to be different, or to come later.",
-   "note": "From eqprogression.com's guide; eqlwiki has no Beastlord epic page, and its item table does not know the reward yet.",
+   "minLevel": 50,
+   "start": "Elder Animist Dumu · Field of Bone",
+   "wiki": "https://eqlwiki.com/Beastlord_Epic_Quest",
+   "warning": "Best done alone: in a group everyone hands in their own seal and totem, and no seal can be handed in while a spirit is up.",
+   "note": "From eqlwiki's EQ Legends page (24 Dec 2026): the quest left Luclin for classic and Kunark zones. The item table does not know the two claws yet.",
    "steps": [
     {
      "id": "medal",
-     "title": "Win a Copper Medal of War in the grimling war",
-     "kind": "loot",
-     "npc": "",
-     "zone": "Grimling Forest, the town in the south-east",
-     "part": "Copper Medal of War",
-     "loot": [
-      "Copper Medal of War"
+     "title": "Kill a Skeletal warlord for the Ancient War Commendation",
+     "kind": "kill",
+     "npc": "Skeletal warlord",
+     "zone": "Karnor's Castle",
+     "part": "The Official Seal",
+     "kill": [
+      "Skeletal warlord"
      ],
-     "note": "Tell Captain Necin you are ready to go, follow him to a camp, say you are ready to fight and clear it. A named there may carry the medal; it can take several tries."
+     "loot": [
+      "Ancient War Commendation"
+     ],
+     "note": "Three spawn points, placeholders every 27 minutes. No Trade — it can be looted before you start."
+    },
+    {
+     "id": "dumu-ask",
+     "title": "Hail Elder Animist Dumu and ask what beast",
+     "kind": "say",
+     "npc": "Elder Animist Dumu",
+     "zone": "Field of Bone, the small island at the north end, 3296, 2065",
+     "part": "The Official Seal",
+     "say": "what beast"
     },
     {
      "id": "dumul-medal",
-     "title": "Hand Elder Animist Dumul the medal",
+     "title": "Hand Elder Animist Dumu the commendation",
      "kind": "handin",
-     "npc": "Elder Animist Dumul",
-     "zone": "Shar Vahl, +310, +100",
-     "part": "Copper Medal of War",
+     "npc": "Elder Animist Dumu",
+     "zone": "Field of Bone, the small island at the north end, 3296, 2065",
+     "part": "The Official Seal",
      "get": [
       "Official Seal of the Khati Sha",
       "Carved Wooden Chest"
      ],
      "handin": [
       {
-       "name": "Copper Medal of War",
+       "name": "Ancient War Commendation",
        "count": 1
       }
-     ]
+     ],
+     "note": "A lost seal can be asked for again."
     },
     {
      "id": "gorilla-spirit",
      "title": "Show Scout Vyrak the seal and kill The Spirit of Rage",
      "kind": "kill",
      "npc": "The Spirit of Rage",
-     "zone": "Emerald Jungle, +230, +4200",
-     "part": "The Six Totems",
+     "zone": "Emerald Jungle, 225, 4218",
+     "part": "The Six Spirit Totems",
      "kill": [
       "The Spirit of Rage"
      ],
      "loot": [
       "Totem of the Gorilla"
      ],
-     "note": "Handing Scout Vyrak the Official Seal of the Khati Sha calls it.",
+     "note": "Handing Scout Vyrak the Official Seal of the Khati Sha calls it; the seal comes back. In the ruins south of the scout, -568, 4053.",
      "spawned": "it appears when Scout Vyrak is handed the Official Seal of the Khati Sha"
     },
     {
@@ -7648,8 +7683,8 @@
      "title": "Hand Scout Vyrak the Totem of the Gorilla",
      "kind": "handin",
      "npc": "Scout Vyrak",
-     "zone": "Emerald Jungle, +230, +4200",
-     "part": "The Six Totems",
+     "zone": "Emerald Jungle, 225, 4218",
+     "part": "The Six Spirit Totems",
      "get": [
       "Wrapped Gorilla Totem"
      ],
@@ -7662,27 +7697,27 @@
     },
     {
      "id": "bear-spirit",
-     "title": "Show Scout Janomin the seal and kill The Icebound Spirit",
+     "title": "Show Scout Saoirse the seal and kill The Icebound Spirit",
      "kind": "kill",
      "npc": "The Icebound Spirit",
-     "zone": "Permafrost Caverns",
-     "part": "The Six Totems",
+     "zone": "Permafrost, just inside, -220, -10",
+     "part": "The Six Spirit Totems",
      "kill": [
       "The Icebound Spirit"
      ],
      "loot": [
       "Totem of the Ice Bear"
      ],
-     "note": "Handing Scout Janomin the Official Seal of the Khati Sha calls it.",
-     "spawned": "it appears when Scout Janomin is handed the Official Seal of the Khati Sha"
+     "note": "Handing Scout Saoirse the Official Seal of the Khati Sha calls it; the seal comes back. A bear deeper in — if she refuses the totem, zone out and back.",
+     "spawned": "it appears when Scout Saoirse is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "bear-totem",
-     "title": "Hand Scout Janomin the Totem of the Ice Bear",
+     "title": "Hand Scout Saoirse the Totem of the Ice Bear",
      "kind": "handin",
-     "npc": "Scout Janomin",
-     "zone": "Permafrost Caverns",
-     "part": "The Six Totems",
+     "npc": "Scout Saoirse",
+     "zone": "Permafrost, just inside, -220, -10",
+     "part": "The Six Spirit Totems",
      "get": [
       "Wrapped Ice Bear Totem"
      ],
@@ -7695,27 +7730,27 @@
     },
     {
      "id": "spider-spirit",
-     "title": "Show Scout Ahlikal the seal and kill The Spirit of Decay",
+     "title": "Show Scout Noglak the seal and kill The Spirit of Decay",
      "kind": "kill",
      "npc": "The Spirit of Decay",
-     "zone": "The Feerrott",
-     "part": "The Six Totems",
+     "zone": "The Feerrott, 383, -2453",
+     "part": "The Six Spirit Totems",
      "kill": [
       "The Spirit of Decay"
      ],
      "loot": [
       "Totem of the Spider"
      ],
-     "note": "Handing Scout Ahlikal the Official Seal of the Khati Sha calls it.",
-     "spawned": "it appears when Scout Ahlikal is handed the Official Seal of the Khati Sha"
+     "note": "Handing Scout Noglak the Official Seal of the Khati Sha calls it; the seal comes back. In the ruins to the north, 1104, -2828.",
+     "spawned": "it appears when Scout Noglak is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "spider-totem",
-     "title": "Hand Scout Ahlikal the Totem of the Spider",
+     "title": "Hand Scout Noglak the Totem of the Spider",
      "kind": "handin",
-     "npc": "Scout Ahlikal",
-     "zone": "The Feerrott",
-     "part": "The Six Totems",
+     "npc": "Scout Noglak",
+     "zone": "The Feerrott, 383, -2453",
+     "part": "The Six Spirit Totems",
      "get": [
       "Wrapped Spider Totem"
      ],
@@ -7728,27 +7763,27 @@
     },
     {
      "id": "wolf-spirit",
-     "title": "Show Scout Rahjiq the seal and kill The Spirit of Malevolence",
+     "title": "Show Scout Rauntiq the seal and kill The Spirit of Malevolence",
      "kind": "kill",
      "npc": "The Spirit of Malevolence",
-     "zone": "Lesser Faydark",
-     "part": "The Six Totems",
+     "zone": "Lesser Faydark, 197, -1889",
+     "part": "The Six Spirit Totems",
      "kill": [
       "The Spirit of Malevolence"
      ],
      "loot": [
       "Totem of the Wolf"
      ],
-     "note": "Handing Scout Rahjiq the Official Seal of the Khati Sha calls it.",
-     "spawned": "it appears when Scout Rahjiq is handed the Official Seal of the Khati Sha"
+     "note": "Handing Scout Rauntiq the Official Seal of the Khati Sha calls it; the seal comes back. At -267, -1649.",
+     "spawned": "it appears when Scout Rauntiq is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "wolf-totem",
-     "title": "Hand Scout Rahjiq the Totem of the Wolf",
+     "title": "Hand Scout Rauntiq the Totem of the Wolf",
      "kind": "handin",
-     "npc": "Scout Rahjiq",
-     "zone": "Lesser Faydark",
-     "part": "The Six Totems",
+     "npc": "Scout Rauntiq",
+     "zone": "Lesser Faydark, 197, -1889",
+     "part": "The Six Spirit Totems",
      "get": [
       "Wrapped Wolf Totem"
      ],
@@ -7761,27 +7796,27 @@
     },
     {
      "id": "watcher-spirit",
-     "title": "Show Scout Malom the seal and kill The Spirit of Torment",
+     "title": "Show Scout Skogsra the seal and kill The Spirit of Torment",
      "kind": "kill",
      "npc": "The Spirit of Torment",
-     "zone": "Stonebrunt Mountains",
-     "part": "The Six Totems",
+     "zone": "Stonebrunt Mountains, the north-east corner, 3642, -3532",
+     "part": "The Six Spirit Totems",
      "kill": [
       "The Spirit of Torment"
      ],
      "loot": [
       "Totem of the Watcher"
      ],
-     "note": "Handing Scout Malom the Official Seal of the Khati Sha calls it. It stands above the waterfall, off the map.",
-     "spawned": "it appears when Scout Malom is handed the Official Seal of the Khati Sha"
+     "note": "Handing Scout Skogsra the Official Seal of the Khati Sha calls it; the seal comes back. At the top of the waterfall, 4167, -3367 — you need Levitate.",
+     "spawned": "it appears when Scout Skogsra is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "watcher-totem",
-     "title": "Hand Scout Malom the Totem of the Watcher",
+     "title": "Hand Scout Skogsra the Totem of the Watcher",
      "kind": "handin",
-     "npc": "Scout Malom",
-     "zone": "Stonebrunt Mountains",
-     "part": "The Six Totems",
+     "npc": "Scout Skogsra",
+     "zone": "Stonebrunt Mountains, the north-east corner, 3642, -3532",
+     "part": "The Six Spirit Totems",
      "get": [
       "Wrapped Watcher Totem"
      ],
@@ -7794,27 +7829,27 @@
     },
     {
      "id": "alligator-spirit",
-     "title": "Show Scout Eyru the seal and kill The Spirit of Sorrow",
+     "title": "Show Scout ODyer the seal and kill The Spirit of Sorrow",
      "kind": "kill",
      "npc": "The Spirit of Sorrow",
-     "zone": "Swamp of No Hope",
-     "part": "The Six Totems",
+     "zone": "Swamp of No Hope, by the Tomar's Terrorfields line, -3641, 2309",
+     "part": "The Six Spirit Totems",
      "kill": [
       "The Spirit of Sorrow"
      ],
      "loot": [
       "Totem of the Alligator"
      ],
-     "note": "Handing Scout Eyru the Official Seal of the Khati Sha calls it.",
-     "spawned": "it appears when Scout Eyru is handed the Official Seal of the Khati Sha"
+     "note": "Handing Scout ODyer the Official Seal of the Khati Sha calls it; the seal comes back. Near the water's surface, -2900, 2187.",
+     "spawned": "it appears when Scout ODyer is handed the Official Seal of the Khati Sha"
     },
     {
      "id": "alligator-totem",
-     "title": "Hand Scout Eyru the Totem of the Alligator",
+     "title": "Hand Scout ODyer the Totem of the Alligator",
      "kind": "handin",
-     "npc": "Scout Eyru",
-     "zone": "Swamp of No Hope",
-     "part": "The Six Totems",
+     "npc": "Scout ODyer",
+     "zone": "Swamp of No Hope, by the Tomar's Terrorfields line, -3641, 2309",
+     "part": "The Six Spirit Totems",
      "get": [
       "Wrapped Alligator Totem"
      ],
@@ -7831,7 +7866,7 @@
      "kind": "combine",
      "npc": "",
      "zone": "In the Carved Wooden Chest",
-     "part": "The Six Totems",
+     "part": "The Six Spirit Totems",
      "make": [
       "Sealed Box of Totems"
      ],
@@ -7864,13 +7899,13 @@
     },
     {
      "id": "dumul-totems",
-     "title": "Hand Elder Animist Dumul the Sealed Box of Totems",
+     "title": "Hand Elder Animist Dumu the Sealed Box of Totems",
      "kind": "handin",
-     "npc": "Elder Animist Dumul",
-     "zone": "Shar Vahl, +310, +100",
-     "part": "The Six Totems",
+     "npc": "Elder Animist Dumu",
+     "zone": "Field of Bone, the small island at the north end, 3296, 2065",
+     "part": "The Six Spirit Totems",
      "get": [
-      "Seal of Elder Dumul"
+      "Seal of Elder Dumu"
      ],
      "handin": [
       {
@@ -7881,33 +7916,36 @@
     },
     {
      "id": "sihmoj",
-     "title": "Hand Scout Sihmoj the Seal of Elder Dumul",
+     "title": "Hand Scout Shmoj the Seal of Elder Dumu",
      "kind": "handin",
-     "npc": "Scout Sihmoj",
-     "zone": "Timorous Deep, from the Butcherblock dock",
-     "part": "The Broken Glass",
+     "npc": "Scout Shmoj",
+     "zone": "Timorous Deep, the island with the great statue in the south-west, -8962, 2956",
+     "part": "Draz Nurakk's Images",
      "get": [
       "Black Silk Sack"
      ],
      "handin": [
       {
-       "name": "Seal of Elder Dumul",
+       "name": "Seal of Elder Dumu",
        "count": 1
       }
      ],
-     "note": "Six images appear on the island to the east."
+     "note": "Translocator Srathus in the Field of Bone (ask for \"Elves\") or Translocator Gethia in Butcherblock take you there."
     },
     {
      "id": "shards",
-     "title": "Kill the six images and loot their Shards of Broken Glass",
-     "kind": "loot",
-     "npc": "",
-     "zone": "Timorous Deep",
-     "part": "The Broken Glass",
+     "title": "Kill the six Draz Nurakk`s Images for their Shards of Broken Glass",
+     "kind": "kill",
+     "npc": "Draz Nurakk`s Image",
+     "zone": "Timorous Deep, the ruined building on the next island, -9203, 1982",
+     "part": "Draz Nurakk's Images",
+     "kill": [
+      "Draz Nurakk`s Image"
+     ],
      "loot": [
       "Shards of Broken Glass"
      ],
-     "spawned": "the images appear when Scout Sihmoj is handed the Seal of Elder Dumul"
+     "spawned": "the images are part of Scout Shmoj's task"
     },
     {
      "id": "glass",
@@ -7915,7 +7953,7 @@
      "kind": "combine",
      "npc": "",
      "zone": "In the Black Silk Sack",
-     "part": "The Broken Glass",
+     "part": "Draz Nurakk's Images",
      "make": [
       "Sack of Broken Glass"
      ],
@@ -7928,28 +7966,28 @@
     },
     {
      "id": "sihmoj-sack",
-     "title": "Show Scout Sihmoj the Sack of Broken Glass",
+     "title": "Show Scout Shmoj the Sack of Broken Glass",
      "kind": "handin",
-     "npc": "Scout Sihmoj",
+     "npc": "Scout Shmoj",
      "zone": "Timorous Deep",
-     "part": "The Broken Glass",
+     "part": "Draz Nurakk's Images",
      "handin": [
       {
        "name": "Sack of Broken Glass",
        "count": 1
       }
      ],
-     "note": "He hands it back and leaves."
+     "note": "He sends you back with it."
     },
     {
      "id": "dumul-sack",
-     "title": "Hand Elder Animist Dumul the Sack of Broken Glass",
+     "title": "Hand Elder Animist Dumu the Sack of Broken Glass",
      "kind": "handin",
-     "npc": "Elder Animist Dumul",
-     "zone": "Shar Vahl, +310, +100",
-     "part": "The Broken Glass",
+     "npc": "Elder Animist Dumu",
+     "zone": "Field of Bone, the small island at the north end, 3296, 2065",
+     "part": "Draz Nurakk's Images",
      "get": [
-      "Note for Historian Qua"
+      "Note for Zimor"
      ],
      "handin": [
       {
@@ -7960,59 +7998,67 @@
     },
     {
      "id": "qua",
-     "title": "Hand Arms Historian Qua the note",
+     "title": "Hand Librarian Zimor the note",
      "kind": "handin",
-     "npc": "Arms Historian Qua",
-     "zone": "Shar Vahl",
-     "part": "The Broken Glass",
+     "npc": "Librarian Zimor",
+     "zone": "Cabilis, near the Shadow Knight guild, 957, 303",
+     "part": "The Jagged Claws of Rending",
      "get": [
-      "Qua's Receipt"
+      "Zimor's Receipt"
      ],
      "handin": [
       {
-       "name": "Note for Historian Qua",
+       "name": "Note for Zimor",
        "count": 1
       }
      ]
     },
     {
      "id": "rahoul",
-     "title": "Hand Weapons Master Rahoul the receipt",
+     "title": "Hand Weapons Master Paqas the receipt",
      "kind": "handin",
-     "npc": "Weapons Master Rahoul",
-     "zone": "Shar Vahl",
-     "part": "The Broken Glass",
+     "npc": "Weapons Master Paqas",
+     "zone": "Butcherblock Mountains, near the Greater Faydark line, -1163, -1954",
+     "part": "The Jagged Claws of Rending",
      "get": [
-      "Rahoul's Collection Box"
+      "Paqas's Collection Box"
      ],
      "handin": [
       {
-       "name": "Qua's Receipt",
+       "name": "Zimor's Receipt",
        "count": 1
       }
      ]
     },
     {
      "id": "void",
-     "title": "Loot two Gems of the Void",
-     "kind": "loot",
+     "title": "Kill Spectral Champions or Commanders for two Gems of the Void",
+     "kind": "kill",
      "npc": "",
-     "zone": "Maiden's Eye",
-     "part": "The Jagged Claws",
+     "zone": "Trakanon's Teeth",
+     "part": "The Jagged Claws of Rending",
+     "killAny": [
+      "Spectral Champion",
+      "Spectral Commander"
+     ],
      "loot": [
       "Gem of the Void"
      ],
-     "note": "From the Xi Xaui and the reaper-shaped mobs. You need two."
+     "note": "They always drop one. The ruins at 3700, 2200 · 3625, 1025 · 3600, 325 · 2700, 750 · -2500, 2500."
     },
     {
      "id": "padding",
-     "title": "Kill an ancient shrieker for a Chunk of Dense Fungal Padding",
+     "title": "Kill myconids for a Chunk of Dense Fungal Padding",
      "kind": "kill",
-     "npc": "an ancient shrieker",
-     "zone": "The Deep",
-     "part": "The Jagged Claws",
-     "kill": [
-      "an ancient shrieker"
+     "npc": "",
+     "zone": "Old Sebilis",
+     "part": "The Jagged Claws of Rending",
+     "killAny": [
+      "Myconid Adept",
+      "Myconid priest",
+      "Myconid Reaver",
+      "Myconid Spore King",
+      "Myconid Warrior"
      ],
      "loot": [
       "Chunk of Dense Fungal Padding"
@@ -8020,23 +8066,25 @@
     },
     {
      "id": "ore",
-     "title": "Loot a Perfect Acrylia Ore from a trap golem",
-     "kind": "loot",
-     "npc": "",
-     "zone": "The Grey",
-     "part": "The Jagged Claws",
-     "loot": [
-      "Perfect Acrylia Ore"
+     "title": "Kill the Mighty Golem for a Shard of Skyiron",
+     "kind": "kill",
+     "npc": "Mighty Golem",
+     "zone": "City of Mist",
+     "part": "The Jagged Claws of Rending",
+     "kill": [
+      "Mighty Golem"
      ],
-     "note": "Only the golems that spring from traps carry it."
+     "loot": [
+      "Shard of Skyiron"
+     ]
     },
     {
      "id": "collection",
-     "title": "Combine the four in Rahoul's Collection Box",
+     "title": "Combine the four in Paqas's Collection Box",
      "kind": "combine",
      "npc": "",
-     "zone": "In Rahoul's Collection Box",
-     "part": "The Jagged Claws",
+     "zone": "In Paqas's Collection Box",
+     "part": "The Jagged Claws of Rending",
      "make": [
       "Sealed Collection Box"
      ],
@@ -8050,18 +8098,19 @@
        "count": 1
       },
       {
-       "name": "Perfect Acrylia Ore",
+       "name": "Shard of Skyiron",
        "count": 1
       }
-     ]
+     ],
+     "caution": "Combine first — do not hand him the parts loose."
     },
     {
      "id": "claws",
-     "title": "Hand Weapons Master Rahoul the Sealed Collection Box",
+     "title": "Hand Weapons Master Paqas the Sealed Collection Box",
      "kind": "handin",
-     "npc": "Weapons Master Rahoul",
-     "zone": "Shar Vahl",
-     "part": "The Jagged Claws",
+     "npc": "Weapons Master Paqas",
+     "zone": "Butcherblock Mountains",
+     "part": "The Jagged Claws of Rending",
      "get": [
       "Jagged Claw of Rending"
      ],
@@ -8075,11 +8124,11 @@
     },
     {
      "id": "dumul-claws",
-     "title": "Show Elder Animist Dumul the two Jagged Claws of Rending",
+     "title": "Show Elder Animist Dumu the two Jagged Claws of Rending",
      "kind": "handin",
-     "npc": "Elder Animist Dumul",
-     "zone": "Shar Vahl, +310, +100",
-     "part": "The Jagged Claws",
+     "npc": "Elder Animist Dumu",
+     "zone": "Field of Bone, the small island at the north end, 3296, 2065",
+     "part": "The Jagged Claws of Rending",
      "get": [
       "Khati Sha Seal of War",
       "Acrylia Gilded Box"
@@ -8094,34 +8143,34 @@
     },
     {
      "id": "halmia",
-     "title": "Hand Scout Halmia the Khati Sha Seal of War",
+     "title": "Hand Scout Zydox the Khati Sha Seal of War",
      "kind": "handin",
-     "npc": "Scout Halmia",
-     "zone": "Fungus Grove, by the Twilight Sea portal",
-     "part": "Draz Nurakk",
+     "npc": "Scout Zydox",
+     "zone": "Kaesora, the cave toward the eastern end, 13, -612",
+     "part": "Claws of the Savage Spirit",
      "handin": [
       {
        "name": "Khati Sha Seal of War",
        "count": 1
       }
      ],
-     "note": "This calls Draz Nurakk at +640, -10."
+     "note": "This calls Draz Nurakk. The seal comes back — keep it."
     },
     {
      "id": "draz",
      "title": "Kill Draz Nurakk for his head",
      "kind": "kill",
      "npc": "Draz Nurakk",
-     "zone": "Fungus Grove",
-     "part": "Draz Nurakk",
+     "zone": "Kaesora, 52, -660",
+     "part": "Claws of the Savage Spirit",
      "kill": [
       "Draz Nurakk"
      ],
      "loot": [
       "Draz Nurakk's Head"
      ],
-     "caution": "He is immune to melee — except the two Jagged Claws of Rending.",
-     "spawned": "he appears when Scout Halmia is handed the Khati Sha Seal of War"
+     "caution": "He is immune to normal melee — the two Jagged Claws of Rending and spells work.",
+     "spawned": "he appears when Scout Zydox is handed the Khati Sha Seal of War"
     },
     {
      "id": "chest",
@@ -8129,7 +8178,7 @@
      "kind": "combine",
      "npc": "",
      "zone": "In the Acrylia Gilded Box",
-     "part": "Claw of the Savage Spirit",
+     "part": "Claws of the Savage Spirit",
      "make": [
       "Sealed Gilded Wooden Chest"
      ],
@@ -8150,11 +8199,11 @@
     },
     {
      "id": "savage",
-     "title": "Hand Elder Animist Dumul the Sealed Gilded Wooden Chest",
+     "title": "Hand Elder Animist Dumu the Sealed Gilded Wooden Chest",
      "kind": "handin",
-     "npc": "Elder Animist Dumul",
-     "zone": "Shar Vahl, +310, +100",
-     "part": "Claw of the Savage Spirit",
+     "npc": "Elder Animist Dumu",
+     "zone": "Field of Bone, the small island at the north end, 3296, 2065",
+     "part": "Claws of the Savage Spirit",
      "get": [
       "Claw of the Savage Spirit"
      ],
