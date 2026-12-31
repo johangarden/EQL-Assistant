@@ -56,6 +56,7 @@ public partial class QuestLinesView : UserControl
     private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows)? _dumpCache;
     // Prefarm (31 Dec): the section's fold, whether the owner has asked for the check, the optional parts' rows.
     private bool _prefarmOpen = true, _prefarmChecked, _prefarmOptional;
+    private bool _house;            // the right side shows the pack's left-over quest items instead of a quest
     private DateTime _prefarmStamp;
     private System.Windows.Threading.DispatcherTimer? _prefarmPoll;
     private static readonly Brush Teal = Freeze("#4FB8B0"), CheckBg = Freeze("#16283E"), HaveBg = Freeze("#152419"), HaveLine = Freeze("#3E7B4E");
@@ -224,6 +225,16 @@ public partial class QuestLinesView : UserControl
             pill.MouseLeftButtonDown += (_, _) => { _lens = _lens == id ? "all" : id; _class = ""; Refresh(); }; // a second click = back to ALL
             Pills.Children.Add(pill);
         }
+        if (QuestLines.IsClassPack(_pack))
+        {
+            // Left-over quest items, the Sky tab's housekeeping for the class packs (31 Dec).
+            var house = Chip("Left-over items", "house");
+            house.ToolTip = "Quest items in your bags and bank that no open step wants any more — per your inventory dump";
+            house.Padding = new Thickness(10, 2, 10, 3);
+            house.Margin = new Thickness(10, 0, 6, 0);
+            house.MouseLeftButtonDown += (_, _) => { _house = !_house; if (_house) _dumpCache = null; Refresh(); };
+            Pills.Children.Add(house);
+        }
         ShowRow.Children.Clear();
         ShowRow.Children.Add(new TextBlock { Text = "Show:", Foreground = Hint, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         _showSeg = new Segmented(new[]
@@ -241,7 +252,7 @@ public partial class QuestLinesView : UserControl
         foreach (var child in Pills.Children)
         {
             if (child is not Border pill || pill.Tag is not string id) continue;
-            bool on = id == _lens;
+            bool on = id == "house" ? _house : id == _lens;
             pill.Background = on ? Freeze("#16283E") : Field;
             pill.BorderBrush = on ? Cyan : Line;
             if (pill.Child is TextBlock tb) tb.Foreground = on ? Cyan : Hint;
@@ -286,7 +297,8 @@ public partial class QuestLinesView : UserControl
         BuildList(quests, mine, all);
         var sel = all.FirstOrDefault(q => q.Key == _selected);
         DetailHost.Children.Clear();
-        if (sel is not null) BuildDetail(sel, mine);
+        if (_house && QuestLines.IsClassPack(_pack)) BuildLeftovers(all);
+        else if (sel is not null) BuildDetail(sel, mine);
     }
 
     // ---------------------------------------------------------------- the list
@@ -296,7 +308,7 @@ public partial class QuestLinesView : UserControl
         ListHost.Children.Clear();
         foreach (var q in quests)
         {
-            bool sel = q.Key == _selected;
+            bool sel = q.Key == _selected && !_house;
             int done = _lines!.DoneCount(q), total = _lines.RequiredCount(q);
             bool complete = _lines.IsComplete(q);
 
@@ -362,7 +374,7 @@ public partial class QuestLinesView : UserControl
                 Tag = q.Key,
             };
             string key = q.Key;
-            card.MouseLeftButtonDown += (_, _) => { _selected = key; Refresh(); };
+            card.MouseLeftButtonDown += (_, _) => { _selected = key; _house = false; Refresh(); };
             ListHost.Children.Add(card);
         }
         // The classes outside your combo, folded to one line each (epics: fifteen classes, three yours).
@@ -392,7 +404,7 @@ public partial class QuestLinesView : UserControl
                         FontWeight = sel ? FontWeights.SemiBold : FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 8, 3),
                     });
                     string key = q.Key;
-                    row.MouseLeftButtonDown += (_, _) => { _selected = key; Refresh(); };
+                    row.MouseLeftButtonDown += (_, _) => { _selected = key; _house = false; Refresh(); };
                     ListHost.Children.Add(row);
                 }
         }
@@ -616,6 +628,70 @@ public partial class QuestLinesView : UserControl
                 : "A later step proving itself marks the earlier ones done, so a quest you started before EQL Assistant still fills in."),
             Foreground = Faint, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 8),
         });
+    }
+
+    // ---------------------------------------------------------------- left-over items
+
+    internal void ShowLeftoversForTest() { _house = true; Refresh(); }
+
+    /// <summary>The pack's left-over quest items (31 Dec): what the dump holds that no open step still
+    /// wants, a block per quest, every copy with its place — the Sky tab's housekeeping, read from
+    /// the dump alone (these packs keep no loot ledger of their own).</summary>
+    private void BuildLeftovers(IReadOnlyList<QuestLines.Quest> pack)
+    {
+        var head = new StackPanel();
+        head.Children.Add(new TextBlock { Text = "Left-over quest items", FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
+        var hint = new TextBlock { Foreground = Hint, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
+        head.Children.Add(hint);
+        DetailHost.Children.Add(new Border { Background = Card, CornerRadius = new CornerRadius(6), Padding = new Thickness(14, 12, 14, 12), Child = head });
+
+        var rows = DumpRows();
+        if (rows is null)
+        {
+            hint.Text = "No inventory dump found — type /outputfile inventory in game, then open this again.";
+            hint.Foreground = Amber;
+            return;
+        }
+        var left = QuestPrefarm.Leftovers(_lines!.Quests, pack, (q, s) => _lines.IsDone(q, s), q => _lines.IsComplete(q), rows);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string stamp = _dumpCache is { } c ? c.Stamp.ToString("d MMM, HH:mm", inv) : "?";
+        hint.Text = left.Count == 0
+            ? $"Nothing to clear out — every quest item in your inventory dump of {stamp} is still wanted by an open step."
+            : $"{left.Count} item{(left.Count == 1 ? "" : "s")} · {left.Sum(l => l.Spare)} spare. Quest items in your inventory dump of {stamp} that no open step still asks for: the step that took them is done, or you hold more than the quests want. " +
+              "Worn items are left out. A step you finished without the log seeing it still counts as open — tick it and its items show up here.";
+
+        foreach (var group in left.GroupBy(l => l.Quest))
+        {
+            var box = new StackPanel();
+            var title = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Teal, Margin = new Thickness(12, 9, 12, 4) };
+            title.Inlines.Add(new System.Windows.Documents.Run(group.Key.ToUpperInvariant()));
+            title.Inlines.Add(new System.Windows.Documents.Run($"   {group.Count()} item{(group.Count() == 1 ? "" : "s")} · {group.Sum(l => l.Spare)} spare") { Foreground = Faint, FontWeight = FontWeights.Normal });
+            box.Children.Add(title);
+            foreach (var l in group)
+            {
+                var g = new Grid { Margin = new Thickness(12, 4, 12, 4) };
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(26) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                if (SkyWindow.IconFor(l.Item) is { } icon)
+                    g.Children.Add(new Image { Source = icon, Width = 20, Height = 20, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 0, 0) });
+                var text = new TextBlock { FontSize = 12, Foreground = Text, TextWrapping = TextWrapping.Wrap };
+                text.Inlines.Add(new System.Windows.Documents.Run(l.Item) { FontWeight = FontWeights.SemiBold });
+                text.Inlines.Add(new System.Windows.Documents.LineBreak());
+                text.Inlines.Add(new System.Windows.Documents.Run(string.Join("  ·  ", l.Rows.Select(r => r.Count > 1 ? $"{r.Location} ×{r.Count}" : r.Location))) { Foreground = Dim, FontSize = 11.5 });
+                text.Inlines.Add(new System.Windows.Documents.LineBreak());
+                text.Inlines.Add(new System.Windows.Documents.Run(l.Why) { Foreground = Faint, FontSize = 11 });
+                Grid.SetColumn(text, 1);
+                g.Children.Add(text);
+                var tag = TagOf($"×{l.Spare} spare", Amber, AmberLine, null);
+                tag.VerticalAlignment = VerticalAlignment.Top;
+                Grid.SetColumn(tag, 2);
+                g.Children.Add(tag);
+                box.Children.Add(g);
+            }
+            box.Children.Add(new Border { Height = 6 });
+            DetailHost.Children.Add(new Border { Background = WinBg, BorderBrush = Rule, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 10, 0, 0), Child = box });
+        }
     }
 
     // ---------------------------------------------------------------- prefarm

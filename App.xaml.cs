@@ -3638,6 +3638,13 @@ public partial class App : Application
                         var after = QuestPrefarm.Items(pShd, PDone).Where(i => !i.Optional).ToList();
                         Check("prefarm: an item whose hand-in is done is spent and leaves the list",
                             after.Count == 8 && after.All(i => i.Name != "Drake Spine" && i.Name != "Enchanted Platinum Bar"));
+                        // Left-over quest items: the dump against what the open steps still consume (the sheath pieces are handed in).
+                        var lRows = InventoryStore.CarryAll(InventoryStore.Parse(LeftoverDemoDump())).Rows;
+                        var left = QuestPrefarm.Leftovers(pq.Quests, pq.QuestsIn("epics"), (q, s) => pq.IsDone(q, s), q => pq.IsComplete(q), lRows);
+                        Check("left-over: an item whose hand-in is done is spare, a second copy where one is wanted is one spare — a wanted sword, a worn one and a plain hammer are not",
+                            left.Select(l => (l.Item, l.Spare)).OrderBy(x => x.Item).SequenceEqual(new[] { ("Cell Key", 1), ("Decrepit Hide", 2), ("Drake Spine", 1) })
+                            && left.First(l => l.Item == "Cell Key") is { Held: 2, Wanted: 1, Quest: "Shadow Knight Epic" } gb && gb.Rows.Select(r => r.Location).SequenceEqual(new[] { "Bank2", "Bank3" })
+                            && left.First(l => l.Item == "Drake Spine").Why == "every step that takes it is done");
                         // Counts and things no step yields — the Trials of Cabilis.
                         var cab = pq.Quests.First(q => q.Key == "cab-war");
                         var cItems = QuestPrefarm.Items(cab, s => pq.IsDone(cab, s));
@@ -4955,6 +4962,27 @@ public partial class App : Application
             "General1-Slot2" + T + "Decrepit Sheath" + T + "14381" + T + "1" + T + "0",
             "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
             "SharedBank1" + T + "Dusty Tome" + T + "18088" + T + "1" + T + "0",
+            "Held" + T + "Empty" + T + "0" + T + "0" + T + "0",
+        }) + "\r\n";
+    }
+
+    /// <summary>Bags for the left-over render and checks, on the render's progress (sheath pieces handed in):
+    /// a second Drake Spine and a Decrepit Hide nobody wants any more, two Cell Keys where one is wanted,
+    /// a Ghoulbane still wanted, and a worn Soul Leech.</summary>
+    internal static string LeftoverDemoDump()
+    {
+        string T = ((char)9).ToString();
+        return string.Join("\r\n", new[]
+        {
+            "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots",
+            "Primary" + T + "Soul Leech, Dark Sword of Blood" + T + "5404" + T + "1" + T + "0",
+            "General1" + T + "Backpack" + T + "17005" + T + "1" + T + "8",
+            "General1-Slot1" + T + "Ghoulbane" + T + "5403" + T + "1" + T + "0",
+            "General1-Slot3" + T + "Drake Spine" + T + "14380" + T + "1" + T + "0",
+            "General1-Slot4" + T + "Forging Hammer" + T + "6980" + T + "1" + T + "0",
+            "Bank2" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
+            "Bank3" + T + "Cell Key" + T + "20650" + T + "1" + T + "0",
+            "Bank4" + T + "Decrepit Hide" + T + "14382" + T + "2" + T + "0",
             "Held" + T + "Empty" + T + "0" + T + "0" + T + "0",
         }) + "\r\n";
     }
@@ -8536,7 +8564,8 @@ public partial class App : Application
             mgr = swC;
         }
         else if (page.Equals("quests:epics", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:epics:open", StringComparison.OrdinalIgnoreCase)
-                 || page.Equals("quests:epics:bst", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:epics:prefarm", StringComparison.OrdinalIgnoreCase))
+                 || page.Equals("quests:epics:bst", StringComparison.OrdinalIgnoreCase) || page.Equals("quests:epics:prefarm", StringComparison.OrdinalIgnoreCase)
+                 || page.Equals("quests:epics:left", StringComparison.OrdinalIgnoreCase))
         {
             // The Epics pack mid-quest on a scratch progress file: a shadow knight who has handed Teydar the
             // sheath's three pieces and killed Dread for the sword (quests:epics:open unfolds two more parts).
@@ -8554,10 +8583,11 @@ public partial class App : Application
             el.ProcessLine(RL(1202, "You complete the trade with Teydar."));
             // quests:epics:prefarm — the prefarm section after "Check what I have", on a scratch dump.
             string? eDump = null;
-            if (page.EndsWith(":prefarm", StringComparison.OrdinalIgnoreCase))
+            bool eLeft = page.EndsWith(":left", StringComparison.OrdinalIgnoreCase); // the left-over items on the same progress, a dump with spares
+            if (page.EndsWith(":prefarm", StringComparison.OrdinalIgnoreCase) || eLeft)
             {
                 eDump = Path.Combine(Path.GetTempPath(), "eql_render_prefarm-Inventory.txt");
-                File.WriteAllText(eDump, PrefarmDemoDump());
+                File.WriteAllText(eDump, eLeft ? LeftoverDemoDump() : PrefarmDemoDump());
                 File.SetLastWriteTime(eDump, DateTime.Now.AddHours(-3));
             }
             var swE = new Views.SkyWindow(new SkyQuests(cse, new LootTracker(cse)), eDump is null ? null : () => eDump, () => page.EndsWith(":bst", StringComparison.OrdinalIgnoreCase) ? "WAR/BST" : "SHD/SHM/ENC", el)
@@ -8568,7 +8598,8 @@ public partial class App : Application
             swE.Show();
             swE.ShowPack("epics");
             if (page.EndsWith(":bst", StringComparison.OrdinalIgnoreCase)) swE.LinesViewForTest.Select("epic-bst"); // a WAR/BST: the Beastlord epic from the second source
-            if (eDump is not null) { swE.Width = 1240; swE.Height = 1250; swE.LinesViewForTest.CheckPrefarmForTest(); } // tall enough for the whole section
+            if (eDump is not null) { swE.Width = 1240; swE.Height = eLeft ? 900 : 1250; swE.LinesViewForTest.CheckPrefarmForTest(); } // tall enough for the whole section
+            if (eLeft) swE.LinesViewForTest.ShowLeftoversForTest();
             if (page.EndsWith(":open", StringComparison.OrdinalIgnoreCase))
             {
                 swE.LinesViewForTest.FlipPartForTest("epic-shd", "The Corrupted Ghoulbane"); // fold the current part…
