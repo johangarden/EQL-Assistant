@@ -1,7 +1,7 @@
 {
  "credit": "Trials of Cabilis steps transcribed from eqlwiki.com's Cabilis class quest pages; step-tracking design EQL Assistant.",
  "pack": "cabilis",
- "notice": "The Trials of Cabilis are by class, not race — a non-Iksar starts with the penance and some faction work. The steps are eqlwiki's write-ups, not yet checked against the live game: a name the game spells differently will not tick by itself — tick the step by hand.",
+ "notice": "",
  "footer": "Six class quest lines from eqlwiki. The Warrior, Monk, Shaman and Necromancer pages stop before the final reward — the missing steps are added as they are written up.",
  "quests": [
   {

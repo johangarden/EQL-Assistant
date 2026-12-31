@@ -3586,7 +3586,7 @@ public partial class App : Application
                             && (q.RewardStats.Contains("Slot:", StringComparison.Ordinal) || q.Key == "epic-bst") && q.Steps.All(x => x.Part.Length > 0 && x.Title.Length > 0))
                         && eq.QuestsIn("").Count == 3 && shd.Pack == "epics" && shd.Steps.Count == 33
                         && eq.RequiredCount(shd) == 20 && eq.NextStep(shd) == St(shd, "ghoulbane")
-                        && eq.NoticeOf("epics").StartsWith("Before Kunark", StringComparison.Ordinal) && eq.NoticeOf("") == ""
+                        && eq.NoticeOf("epics") == "" && eq.NoticeOf("") == ""
                         && eq.FooterOf("epics").Contains("Beastlord", StringComparison.Ordinal)
                         && shd.Steps.Select(x => x.Part).Distinct().Count() == 5 && shd.Warning.Length > 0 && shd.Start == "Kurron Ni · The Overthere");
 
@@ -3786,7 +3786,7 @@ public partial class App : Application
                             && cshd.Steps.Take(8).All(x => x.Optional && x.Part.StartsWith("The Penance", StringComparison.Ordinal))
                             && eq.NextStep(cshd) == St(cshd, "pawn-ask") && St(cshd, "gm-forge2").Make.Contains("Greenmist")
                             && cmnk.Reward == "Whistling Fists" && cmnk.Steps[^1] is { Id: "fists", Kind: "quest" } && cab.First(q => q.Key == "cab-bst").Steps.All(x => !x.Part.StartsWith("The Penance", StringComparison.Ordinal))
-                            && eq.NoticeOf("cabilis").Contains("by class, not race", StringComparison.Ordinal) && eq.QuestsIn("epics").Count == 16 && eq.QuestsIn("").Count == 3
+                            && eq.NoticeOf("cabilis") == "" && eq.QuestsIn("epics").Count == 16 && eq.QuestsIn("").Count == 3
                             && QuestLines.IsClassPack("cabilis") && QuestLines.IsClassPack("epics") && !QuestLines.IsClassPack(""));
 
                         string cbPath = Path.Combine(Path.GetTempPath(), "eql_test_cabilis.json");
@@ -3812,7 +3812,7 @@ public partial class App : Application
                     skyE.ShowPack("cabilis");
                     var cabTexts = skyE.LinesViewForTest.ListTextsForTest.ToList();
                     Check("cabilis view: its own tab — a SHD/SHM/NEC sees those three trials as cards, the warrior, monk and beastlord folded, the pack's notice up",
-                        skyE.Pack == "cabilis" && skyE.LinesViewForTest.Pack == "cabilis" && skyE.LinesViewForTest.NoticeForTest.Contains("by class, not race", StringComparison.Ordinal)
+                        skyE.Pack == "cabilis" && skyE.LinesViewForTest.Pack == "cabilis" && skyE.LinesViewForTest.NoticeForTest == ""
                         && cabTexts.Contains("Trial of the Shadow Knight") && cabTexts.Contains("Trial of the Shaman") && cabTexts.Contains("Trial of the Necromancer")
                         && !cabTexts.Contains("Trial of the Monk") && cabTexts.Any(t => t.Contains("3 other classes", StringComparison.Ordinal)));
                     skyE.ShowPack("epics");
@@ -3820,7 +3820,7 @@ public partial class App : Application
                     var listTexts = epicView.ListTextsForTest.ToList();
                     var detail = epicView.DetailTextsForTest.ToList();
                     Check("epics view: the tab shows the pack — notice up, your combo's epics as cards, the rest folded under \"N other classes\", the shadow knight selected",
-                        skyE.Pack == "epics" && epicView.Pack == "epics" && epicView.NoticeForTest.StartsWith("Before Kunark", StringComparison.Ordinal)
+                        skyE.Pack == "epics" && epicView.Pack == "epics" && epicView.NoticeForTest == ""
                         && listTexts.Contains("Shadow Knight Epic") && listTexts.Contains("Shaman Epic") && !listTexts.Contains("Enchanter Epic")
                         && !listTexts.Contains("Druid Epic") && listTexts.Any(t => t.Contains(" other classes", StringComparison.Ordinal)) && epicView.SelectedKey == "epic-shd");
                     Check("epics view: parts head the steps — five of them, the two optional ones tagged, only the part holding the next step open; the whole-quest warning shows",

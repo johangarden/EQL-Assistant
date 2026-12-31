@@ -1062,8 +1062,7 @@ QUESTS = [
 DOC = OrderedDict(
     credit="Epic quest steps transcribed from eqlwiki.com's class epic pages and eqprogression.com's 1.0 epic guides; step-tracking design EQL Assistant.",
     pack="epics",
-    notice="Before Kunark (8 Dec): these steps come from eqlwiki's classic-era walkthroughs and eqprogression.com's guides for original EverQuest, and are unverified in EQ Legends. "
-           "A name the game spells differently will not tick by itself — tick the step by hand; the steps get corrected once the epics are live.",
+    notice="",
     footer="All 16 class epics, from eqlwiki and eqprogression.com. The Beastlord's is EQ Legends' own version, moved out of Luclin.",
     quests=QUESTS)
 
