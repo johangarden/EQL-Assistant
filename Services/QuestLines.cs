@@ -31,6 +31,17 @@ public sealed class QuestLines
         public string Item { get; set; } = "";
     }
 
+    /// <summary>A prefarm item's source as a guide gives it. How: kill · buy · forage · ground · make ·
+    /// quest · bring. Count 0 = the steps' own count. Later = why it cannot be gathered ahead.</summary>
+    public sealed class Source
+    {
+        public string How { get; set; } = "bring";
+        public string From { get; set; } = "";
+        public string Zone { get; set; } = "";
+        public int Count { get; set; }
+        public string Later { get; set; } = "";
+    }
+
     public sealed class Step
     {
         public string Id { get; set; } = "";
@@ -72,6 +83,12 @@ public sealed class QuestLines
         /// <summary>What a combine produces, when the wiki names it — proven by the game's own
         /// "You have fashioned the items together to create something new: X." line.</summary>
         public List<string> Make { get; set; } = new();
+        /// <summary>Prefarm (31 Dec): what calls this step's mob into the world when it is not there
+        /// by itself ("he attacks when you hand him the note") — its drop cannot be gathered ahead.</summary>
+        public string Spawned { get; set; } = "";
+        /// <summary>How often the step is done ("grind 8 Bone Fragments — seven times" = 7): the
+        /// prefarm count of what it consumes is its count times this.</summary>
+        public int Times { get; set; } = 1;
         [JsonIgnore] public IEnumerable<string> NpcNames => Npcs.Count > 0 ? Npcs : new[] { Npc };
         [JsonIgnore] public bool HasTrade => Handin.Count > 0 || Coins.Length > 0;
         [JsonIgnore] public IEnumerable<string> KillNames => Kill.Concat(KillAny);
@@ -98,6 +115,10 @@ public sealed class QuestLines
         /// <summary>The quest ends in TWO rewards that finish apart (the ranger's Swiftwind and
         /// Earthcaller): no step vouches for the whole quest, only for what made its items.</summary>
         public bool Parallel { get; set; }
+        /// <summary>Prefarm (31 Dec, the audit against the guides): what the steps cannot say about an
+        /// item — where a thing the quest only CONSUMES comes from, or how many the whole quest takes
+        /// when several steps each eat one (three Raw Pike Heads).</summary>
+        public Dictionary<string, Source> Supply { get; set; } = new();
         public List<Step> Steps { get; set; } = new();
     }
 

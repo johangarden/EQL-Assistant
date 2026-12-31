@@ -693,8 +693,16 @@ these, so merged cross-machine history survives a reset).
   "Check what I have" reads the newest inventory dump (the view's `DumpRows`): HAVE · place, "2 of 8", or COVERED — you hold
   what the item was for (the Decrepit Sheath its three pieces went into), followed through the chain; then the zones still to
   visit come first, IN HAND folds to the bottom, the quest's list card wears "Prefarm n / N", and a 5 s poll re-checks when a
-  newer dump is written (stopped on Unloaded). Before a check a row whose source step the log proved reads LOOTED. Not known to
-  the data: a mob that only spawns after a hand-in is listed like any other drop. Render `quests:epics:prefarm`; checks in the
+  newer dump is written (stopped on Unloaded). Before a check a row whose source step the log proved reads LOOTED. THE AUDIT
+  (31 Dec — all 22 lists read against fetched eqlwiki + eqprogression pages; owner: eqprogression's 1.0 epic guides "should hold
+  water", so where eqlwiki's EQ Legends page differs the STEPS stay eqprogression's and the difference is the step's note):
+  `Step.Spawned` = what calls the mob (or "a temporary item") → the row goes to ONLY DURING THE QUEST, tagged LATER, never
+  counted; `Step.Times` (grind 8 fragments seven times = 56); `Quest.Supply` item → `Source{How,From,Zone,Count,Later}` for what
+  the steps cannot say — where a BRING item comes from (kill · buy · forage · make · quest, tags FARM/BUY/FORAGE/MAKE/QUEST),
+  a count when several steps each eat one (three Raw Pike Heads), or the own zone of one item of a four-zone forage step; a
+  copy an NPC gives or a combine makes is taken off the count (two of three Froglok Heads); one item from several kill steps
+  names every mob; a hand-ticked "loot" step's `get` is a world item. Set them in the build scripts (`spawned=`, `times=`,
+  `quest(supply={item: src(...)})`). Still open: eqlwiki now writes up later tiers the Cabilis data ends before. Render `quests:epics:prefarm`; checks in the
   ENGINE suite. LEFT-OVER ITEMS (31 Dec — the Sky tab's housekeeping for the class packs): the "Left-over items" pill beside
   Fits my combo / ★ Tracked turns the right side into `BuildLeftovers` — `QuestPrefarm.Leftovers`: quest items the DUMP holds
   beyond what open steps still consume (these packs keep no loot ledger). Only items a step yields AND a step consumes count

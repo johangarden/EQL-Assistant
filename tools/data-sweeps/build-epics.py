@@ -72,11 +72,22 @@ def step(id, title, kind, npc="", zone="", **kw):
     for k in ("handin", "bring"):
         v = kw.pop(k, None)
         if v: s[k] = [{"name": n, "count": c} for n, c in (x if isinstance(x, tuple) else (x, 1) for x in v)]
-    for k in ("coins", "say", "reply", "faction", "note", "caution"):
+    for k in ("coins", "say", "reply", "faction", "note", "caution", "spawned"):
         v = kw.pop(k, None)
         if v: s[k] = v
+    times = kw.pop("times", 1)      # the step is done this often: prefarm counts what it consumes times this
+    if times != 1: s["times"] = times
     assert not kw, f"unknown fields on {id}: {kw}"
     return s
+
+def src(how, frm, zone="", count=0, later=""):
+    """A prefarm source the steps cannot say (quest(supply={item: src(...)})): how = kill · buy · forage · ground · make · quest · bring."""
+    d = OrderedDict(how=how)
+    d["from"] = frm
+    if zone: d["zone"] = zone
+    if count: d["count"] = count
+    if later: d["later"] = later
+    return d
 
 def hail(id, npc, zone, **kw):   return step(id, f"Hail {npc}", "say", npc, zone, say=f"Hail, {npc}", **kw)
 def say(id, title, npc, zone, words, **kw): return step(id, title, "say", npc, zone, say=words, **kw)
@@ -86,13 +97,14 @@ def kill_any(id, title, mobs, zone, loot=(), **kw): return step(id, title, "kill
 def combine(id, title, where, items, makes=(), **kw): return step(id, title, "combine", "", where, bring=items, make=makes, **kw)
 def by_hand(id, title, kind, npc="", zone="", **kw): return step(id, title, kind, npc, zone, **kw)   # buy · forage · ground · pickpocket · talk
 
-def quest(key, name, cls, reward, level, start, wiki, steps, warning="", note="", parallel=False, url=""):
+def quest(key, name, cls, reward, level, start, wiki, steps, warning="", note="", parallel=False, url="", supply=None):
     _seen.clear(); part("")
     q = OrderedDict(key=key, name=name, pack="epics", reward=reward, rewardStats=reward_stats(reward), classes=[cls],
                     minLevel=level, start=start, wiki=url or "https://eqlwiki.com/" + wiki.replace(" ", "_"))
     if warning: q["warning"] = warning
     if note: q["note"] = note
     if parallel: q["parallel"] = True   # two rewards: no step vouches for the whole quest
+    if supply: q["supply"] = OrderedDict(supply)   # prefarm: sources and counts the steps cannot say
     q["steps"] = steps()
     assert all(s["title"] for s in q["steps"])
     return q
@@ -107,7 +119,8 @@ def shd():
           give("kurron-armor", "Hand Kurron Ni the three Darkforge pieces and 900 platinum", "Kurron Ni", "The Overthere, the outpost",
                ["Darkforge Breastplate", "Darkforge Greaves", "Darkforge Helm"], coins="900 platinum",
                note="The armor comes from the Darkforge Armor quests."),
-          kill("kurron-kill", "Kill Kurron Ni for the Letter to Duriek", ["Kurron Ni"], "The Overthere", ["Letter to Duriek"])]
+          kill("kurron-kill", "Kill Kurron Ni for the Letter to Duriek", ["Kurron Ni"], "The Overthere", ["Letter to Duriek"],
+               spawned="he attacks only once he has the Darkforge armor and the 900 platinum")]
     part("The Dusty Tome", optional=True)
     S += [give("duriek-letter", "Hand Duriek Bloodpool the letter", "Duriek Bloodpool", "Paineel", ["Letter to Duriek"], caution=HIDE),
           hail("smaka-hail", "Smaka", "Neriak Foreign Quarter"),
@@ -118,8 +131,8 @@ def shd():
           give("duriek-tome", "Hand Duriek the Dusty Tome", "Duriek Bloodpool", "Paineel", ["Dusty Tome"], caution=HIDE)]
     part("The Corrupted Ghoulbane")
     S += [kill("ghoulbane", "Kill the froglok shin lord for the Ghoulbane", ["The froglok shin lord"], "Ruins of Upper Guk", ["Ghoulbane"]),
-          kill_any("soul-leech", "Kill a Fear golem for the Soul Leech, Dark Sword of Blood", ["Fright", "Dread", "Terror"], "Plane of Fear",
-                   ["Soul Leech, Dark Sword of Blood"], note="Cazic-Thule carried it before the Fear revamp."),
+          kill_any("soul-leech", "Kill Cazic-Thule or a Fear golem for the Soul Leech, Dark Sword of Blood", ["Cazic-Thule", "Fright", "Dread", "Terror"], "Plane of Fear",
+                   ["Soul Leech, Dark Sword of Blood"], note="eqlwiki names Cazic-Thule alone (a rare drop); eqprogression the three golems too."),
           step("abrogation", "Loot a Blade of Abrogation in the Plane of Sky", "loot", "", "Plane of Sky", loot=["Blade of Abrogation"]),
           kill("drake-spine", "Kill Rharzar for a Drake Spine", ["Rharzar"], "Rathe Mountains", ["Drake Spine"]),
           kill("hide", "Kill an ashenbone drake for a Decrepit Hide", ["An ashenbone drake"], "Plane of Hate", ["Decrepit Hide"]),
@@ -139,14 +152,15 @@ def shd():
               "What heart of an innocent?", get=["Soulcase"]),
           kill("cell-key", "Kill a mimic for a Cell Key", ["a mimic"], "The Hole, the city bank", ["Cell Key"], note="It looks like a chest."),
           give("caradon", "Hand Caradon the Cell Key", "Caradon", "The Hole", ["Cell Key"], caution=HIDE, note="This spawns Kyrenna."),
-          kill("kyrenna", "Kill Kyrenna for her blood and her heart", ["Kyrenna"], "The Hole", ["Blood of Kyrenna", "Heart of Kyrenna"],
+          kill("kyrenna", "Kill Kyrenna for her blood and her heart", ["Kyrenna"], "The Hole", ["Blood of Kyrenna", "Heart of Kyrenna"], spawned="she appears when Caradon is handed the Cell Key",
                note="Kill Kyrenna, not Caradon, if it can be avoided."),
           give("shroud", "Hand Marl Kastane the Blood of Kyrenna", "Marl Kastane", "Kerra Isle", ["Blood of Kyrenna"], get=["Dark Shroud"],
                caution="Con indifferent first — hide, and never feign death on this hand-in.")]
     part("Lhranc's Coin")
     S += [give("glohnor", "Hand the Ghost of Glohnor the Dark Shroud", "Ghost of Glohnor", "The Hole", ["Dark Shroud"],
                caution="Con indifferent with invisibility to undead before you trade."),
-          kill("mummy", "Kill the Mummy of Glohnor for his head and wrappings", ["Mummy of Glohnor"], "The Hole", ["Head of Glohnor", "Glohnor wrappings"]),
+          kill("mummy", "Kill the Mummy of Glohnor for his head and wrappings", ["Mummy of Glohnor"], "The Hole", ["Head of Glohnor", "Glohnor wrappings"],
+               spawned="the mummy appears when the Ghost of Glohnor is handed the Dark Shroud"),
           give("valiant", "Hand Gerot Kastane the Head of Glohnor", "Gerot Kastane", "Paineel", ["Head of Glohnor"], get=["Head of the Valiant"], caution=HIDE),
           give("will", "Hand Marl Kastane the Glohnor wrappings", "Marl Kastane", "Kerra Isle", ["Glohnor wrappings"], get=["Will of Innoruuk"], caution=HIDE),
           combine("heart", "Combine the Heart of Kyrenna in the Soulcase", "In the Soulcase", ["Heart of Kyrenna", "Soulcase"], ["Heart of the Innocent"]),
@@ -165,19 +179,21 @@ def enc():
     S += [hail("stofo", "Stofo Olan", "Erudin", note="You must be level 50."),
           by_hand("vial", "Get an Empty Ink Vial from Reania Jukle", "talk", "Reania Jukle", "Qeynos Catacombs", get=["Empty Ink Vial"]),
           give("ink", "Charm a ghoul scribe and hand him the Empty Ink Vial", "a ghoul scribe", "Lower Guk", ["Empty Ink Vial"], get=["Ink of the Dark"]),
-          kill("robes", "Kill the ghoul arch magus for the Shining Metallic Robes", ["the ghoul arch magus"], "Lower Guk", ["Shining Metallic Robes"]),
+          kill_any("robes", "Kill the ghoul arch magus for the Shining Metallic Robes", ["the ghoul arch magus", "the ghoul arch magi"], "Lower Guk", ["Shining Metallic Robes"],
+                   note="eqlwiki spells him \"the ghoul arch magi\". Yendar Starpyre in Steamfont Mountains always drops the robes too (eqprogression); they are tradable."),
           give("pen", "Hand Rilgor Plegnog the Shining Metallic Robes", "Rilgor Plegnog", "Ak'Anon", ["Shining Metallic Robes"], get=["Mechanical Pen"]),
           by_hand("quill", "Buy a Quill and a Piece of Parchment", "buy", "Any merchant", "", get=["Quill", "Piece of Parchment"]),
           give("chrislin", "Hand Chrislin Baker the Quill and the Piece of Parchment", "Chrislin Baker", "Western Karana",
                ["Quill", "Piece of Parchment"], note="This spawns Thrackin Griften."),
-          kill("thrackin", "Kill Thrackin Griften for a White Paper", ["Thrackin Griften"], "Western Karana", ["White Paper"]),
+          kill("thrackin", "Kill Thrackin Griften for a White Paper", ["Thrackin Griften"], "Western Karana", ["White Paper"],
+               spawned="he appears when Chrislin Baker is handed the quill and the parchment"),
           give("notes", "Hand Stofo Olan the ink, the pen and the paper", "Stofo Olan", "Erudin",
                ["Ink of the Dark", "Mechanical Pen", "White Paper"], get=["Copy of Notes"]),
           give("seal", "Hand Jeb Lumsed the Copy of Notes", "a sarnak imitator", "Burning Woods", ["Copy of Notes"], get=["Jeb's Seal"],
                npcs=["a sarnak imitator", "Jeb Lumsed"], note="Jeb Lumsed stands there as a sarnak imitator.")]
     part("1st Piece of Staff — Test of Illusion")
     S += [kill("rod", "Kill Vessel Drozlin for the Xolion Rod", ["Vessel Drozlin"], "Cabilis East", ["Xolion Rod"]),
-          kill("word", "Kill Verina Tomb for Innoruuk's Word", ["Verina Tomb"], "Neriak", ["Innoruuk's Word"]),
+          kill("word", "Kill Verina Tomb for Innoruuk's Word", ["Verina Tomb"], "Neriak Third Gate, the cleric guild", ["Innoruuk's Word"]),
           kill("prince", "Kill Prince Selrach Di'zok for the Head of a Prince", ["Prince Selrach Di'zok"], "Chardok", ["Head of a Prince"]),
           give("chalice", "Hand Joren Nobleheart the Head of a Prince", "Joren Nobleheart", "Felwithe", ["Head of a Prince"], get=["Chalice of Kings"]),
           by_hand("sandals", "Pick up the Large Muddy Sandals", "ground", "", "Oggok", get=["Large Muddy Sandals"]),
@@ -277,16 +293,16 @@ def shm():
                caution="Not the Spirit Sentinel near the City of Mist — the second one, under water in the lake."),
           by_hand("icon", "Pick up the Icon of the High Scale", "ground", "", "City of Mist, the temple", get=["Icon of the High Scale"]),
           give("kirn-icon", "Hand High Scale Kirn the icon", "High Scale Kirn", "The Hole", ["Icon of the High Scale"]),
-          kill("kirn", "Kill High Scale Kirn for the Engraved Ring", ["High Scale Kirn"], "The Hole", ["Engraved Ring"]),
+          kill("kirn", "Kill High Scale Kirn for the Engraved Ring", ["High Scale Kirn"], "The Hole", ["Engraved Ring"], spawned="he attacks when handed the Icon of the High Scale"),
           give("neh-ring", "Hand Neh`Ashiir the Engraved Ring", "Neh`Ashiir", "City of Mist", ["Engraved Ring"],
                note="A black reaver in the hut on the last floating island calls Neh`Ashiir."),
-          kill("neh", "Kill Neh`Ashiir for the diary", ["Neh`Ashiir"], "City of Mist", ["Neh`Ashiir's Diary"]),
+          kill("neh", "Kill Neh`Ashiir for the diary", ["Neh`Ashiir"], "City of Mist", ["Neh`Ashiir's Diary"], spawned="she attacks when handed the Engraved Ring"),
           give("diary", "Hand the Spirit Sentinel in the lake the diary", "Spirit Sentinel", "Emerald Jungle, the lake in the north", ["Neh`Ashiir's Diary"]),
           kill("tear", "Kill the Iksar Broodling for a Child's Tear", ["Iksar Broodling"], "Plane of Fear", ["Child's Tear"],
                note="It appears at random when a golem dies — Dread, Fright or Terror."),
           give("rak", "Hand Lord Rak`Ashiir the Child's Tear", "Lord Rak`Ashiir", "City of Mist", ["Child's Tear"],
                faction="True Spirit ally", note="Ally is enough here; it need not be maxed."),
-          kill("scale", "Kill Lord Rak`Ashiir for his Iksar Scale", ["Lord Rak`Ashiir"], "City of Mist", ["Iksar Scale"]),
+          kill("scale", "Kill Lord Rak`Ashiir for his Iksar Scale", ["Lord Rak`Ashiir"], "City of Mist", ["Iksar Scale"], spawned="he attacks when handed the Child's Tear"),
           give("spear", "Hand the Spirit Sentinel in the pond the Iksar Scale", "Spirit Sentinel", "Emerald Jungle, the pond", ["Iksar Scale"],
                get=["Spear of Fate"],
                caution="MAX ally, not just ally, or the scale is eaten — wait for \"Your faction with True Spirit can not get any better\".")]
@@ -306,7 +322,7 @@ def dru():
           give("nuien", "Show Nuien the Braided Grass Amulet", "Nuien", "East Karana, -3650, 300", ["Braided Grass Amulet"], note="The amulet comes back."),
           give("teloa", "Show Teloa the Braided Grass Amulet", "Teloa", "East Karana, -3800, -2860", ["Braided Grass Amulet"],
                caution="This spawns the Dark Elf Corruptor and two Dark Elf Reavers at -700, -1450. They run fast — be ready to intercept them."),
-          kill("corruptor", "Kill the Dark Elf Corruptor for the Fleshbound Tome", ["Dark Elf Corruptor"], "East Karana", ["Fleshbound Tome"]),
+          kill("corruptor", "Kill the Dark Elf Corruptor for the Fleshbound Tome", ["Dark Elf Corruptor"], "East Karana", ["Fleshbound Tome"], spawned="he appears when Teloa is handed the Braided Grass Amulet"),
           give("althele-tome", "Hand Althele the Fleshbound Tome", "Althele", "East Karana", ["Fleshbound Tome"], get=["Earth Stained Note"]),
           give("ella-note", "Hand Ella Foodcrafter the Earth Stained Note", "Ella Foodcrafter", "Misty Thicket", ["Earth Stained Note"], get=["Shiny Tin Bowl"])]
     part("The Hardened Mixture")
@@ -321,7 +337,8 @@ def dru():
           give("nora", "Hand Merchant Nora the Grocery List", "Merchant Nora", "Northern Felwithe", ["Grocery List"], get=["Bag of Provisions"]),
           give("farios-bag", "Hand Farios Elianos the Bag of Provisions", "Farios Elianos", "Southern Felwithe", ["Bag of Provisions"], get=["Receipt"]),
           give("pattern", "Hand Alrik Farsight the Receipt", "Alrik Farsight", "Timorous Deep", ["Receipt"], get=["Ancient Pattern"]),
-          by_hand("rose", "Forage a Rose of Firiona", "forage", "", "Firiona Vie", get=["Rose of Firiona"]),
+          by_hand("rose", "Forage a Rose of Firiona", "forage", "", "Firiona Vie", get=["Rose of Firiona"],
+                  note="EQ Legends calls the zone Tomar's Terrorfields. Tradable."),
           give("merdan", "Hand Merdan Fleetfoot the Rose of Firiona", "Merdan Fleetfoot", "Surefall Glade", ["Rose of Firiona"], get=["Wood Painting"],
                note="Ask him \"Who is Niera?\" first."),
           give("skeleton", "Hand a human skeleton the Wood Painting", "a human skeleton", "Frontier Mountains, behind the giant fort", ["Wood Painting"],
@@ -337,12 +354,14 @@ def dru():
                get=["Softly Glowing Stone"]),
           by_hand("globe", "Cast a Summoned: Firefly Globe", "cast", "", "anywhere, at night", get=["Summoned: Firefly Globe"],
                   note="A level 1 druid spell, castable only at night (7pm to 4am); the globe does not last."),
-          by_hand("res", "Buy a scroll of Resurrection", "buy", "A cleric spell vendor", "", get=["Spell: Resurrection"], note="The level 49 cleric spell."),
+          by_hand("res", "Buy a scroll of Resurrection", "buy", "A cleric spell vendor", "", get=["Spell: Resurrection"], note="The level 47 cleric spell."),
           give("remains", "Hand Venril Sathir Remains the Firefly Globe", "Venril Sathir Remains", "Karnor's Castle", ["Summoned: Firefly Globe"],
                note="This spawns the Spirit of Venril Sathir."),
           give("vs-spirit", "Hand the Spirit of Venril Sathir the Resurrection scroll", "Spirit of Venril Sathir", "Karnor's Castle", ["Spell: Resurrection"],
                note="This spawns Venril Sathir."),
-          kill("vs", "Kill Venril Sathir for a Pulsing Green Stone", ["Venril Sathir"], "Karnor's Castle", ["Pulsing Green Stone"]),
+          kill_any("vs", "Kill Venril Sathir for a Pulsing Green Stone", ["Venril Sathir", "Drusella Sathir"], "Karnor's Castle", ["Pulsing Green Stone"],
+                   spawned="only the Venril Sathir the Resurrection scroll raises drops it",
+                   note="eqlwiki's EQ Legends page differs: there the stone drops from Drusella Sathir in the Karnor's Castle raid, at any time, with no globe, remains or scroll."),
           give("foloal", "Hand Foloal Stormforest the two stones", "Foloal Stormforest", "Firiona Vie", ["Pulsing Green Stone", "Softly Glowing Stone"],
                get=["Warmly Glowing Stone"]),
           give("scimitar", "Hand Ella Foodcrafter the Warmly Glowing Stone", "Ella Foodcrafter", "Misty Thicket", ["Warmly Glowing Stone"], get=["Elaborate Scimitar"])]
@@ -364,7 +383,9 @@ def dru():
           kill("barracuda", "Kill the Corrupted barracuda for Pure Lakewater", ["Corrupted barracuda"], "Lake of Ill Omen", ["Pure Lakewater"]),
           give("dolgin", "Show Dolgin Codslayer the Froglok Essence", "Dolgin Codslayer", "Timorous Deep", ["Froglok Essence"],
                note="He hands it back and leaves (a 14-hour respawn); this spawns Faydedar."),
-          kill("faydedar", "Kill Faydedar for a Pod of Seawater", ["Faydedar"], "Timorous Deep", ["Pod of Seawater"]),
+          kill("faydedar", "Kill Faydedar for a Pod of Seawater", ["Faydedar"], "Timorous Deep", ["Pod of Seawater"],
+               spawned="a weaker Faydedar appears when Dolgin Codslayer is shown the Froglok Essence",
+               note="eqlwiki's EQ Legends page differs: there it is the Faydedar raid in Lake of Ill Omen, at any time."),
           give("nekexin", "Hand Nekexin Virulence the essence, the pod, the bark and the lakewater", "Nekexin Virulence", "The Overthere",
                ["Froglok Essence", "Pod of Seawater", "Green Tree Bark", "Pure Lakewater"], get=["Cleansed Spirit of Kunark"])]
     part("Nature Walkers Scimitar")
@@ -388,7 +409,7 @@ def brd():
           give("serra", "Hand Serra the Mechanical Doll", "Serra", "Estate of Unrest", ["Mechanical Doll"], get=["Note for Baenar"]),
           give("baenar-note", "Hand Baenar Swiftsong the Note for Baenar", "Baenar Swiftsong", "South Karana", ["Note for Baenar"], get=["Note to Maligar"]),
           give("maligar", "Hand Maligar the Note to Maligar", "Maligar", "Western Plains of Karana", ["Note to Maligar"]),
-          kill("doppel", "Kill Maligar's Enraged Doppleganger for his head", ["Maligar's Enraged Doppleganger"], "Western Plains of Karana", ["Maligar's Head"]),
+          kill("doppel", "Kill Maligar's Enraged Doppleganger for his head", ["Maligar's Enraged Doppleganger"], "Western Plains of Karana", ["Maligar's Head"], spawned="he appears when Maligar is handed the Note to Maligar"),
           give("bongos", "Hand Baenar Swiftsong Maligar's Head", "Baenar Swiftsong", "South Karana", ["Maligar's Head"], get=["Mahlin's Mystical Bongos"]),
           give("bottom", "Hand Konia Swiftfoot Mahlin's Mystical Bongos", "Konia Swiftfoot", "Western Karana, guard tower 4", ["Mahlin's Mystical Bongos"],
                get=["Maestro's Symphony Page 24 Bottom"])]
@@ -399,25 +420,27 @@ def brd():
           give("page25", "Hand Kelkim Menkia the three guts", "Kelkim Menkia", "South Karana", ["Onyx Drake Gut", "Red Wurm Gut", "Chromodrac Gut"],
                get=["Maestro's Symphony Page 25"])]
     part("Mystical Lute Head")
-    S += [kill("horn", "Kill Quag Maelstrom for the Alluring Horn", ["Quag Maelstrom"], "Ocean of Tears", ["Alluring Horn"], optional=True),
+    S += [kill("horn", "Kill Quag Maelstrom for the Alluring Horn", ["Quag Maelstrom"], "Ocean of Tears", ["Alluring Horn"]),
           give("vedico", "Hand Vedico Windwhisper the Alluring Horn", "Vedico Windwhisper", "Butcherblock Mountains", ["Alluring Horn"],
-               get=["Note to Forpar Fizfla"], optional=True),
-          give("forpar-note", "Hand Forpar Fizfla the note", "Forpar Fizfla", "Steamfont Mountains", ["Note to Forpar Fizfla"], optional=True),
+               get=["Note to Forpar Fizfla"]),
+          give("forpar-note", "Hand Forpar Fizfla the note", "Forpar Fizfla", "Steamfont Mountains", ["Note to Forpar Fizfla"]),
           kill("backbone", "Kill Phinigel Autropos for a Kedge Backbone", ["Phinigel Autropos"], "Kedge Keep", ["Kedge Backbone"]),
-          kill("tendril", "Kill an Amygdalan warrior for an Amygdalan Tendril", ["Amygdalan warrior"], "Plane of Fear", ["Amygdalan Tendril"]),
+          kill("tendril", "Kill an Amygdalan warrior for an Amygdalan Tendril", ["Amygdalan warrior"], "Plane of Fear", ["Amygdalan Tendril"], note="Rarely from an Amygdalan knight too."),
           kill("skull", "Kill the Drolvarg Warlord for a Petrified Werewolf Skull", ["Drolvarg Warlord"], "Karnor's Castle", ["Petrified Werewolf Skull"]),
           say("components", "Ask Forpar Fizfla about the components", "Forpar Fizfla", "Steamfont Mountains", "What components", get=["Forpar's Note to Himself"]),
           give("lute-head", "Hand Forpar his note, the backbone, the tendril and the skull", "Forpar Fizfla", "Steamfont Mountains",
                ["Forpar's Note to Himself", "Kedge Backbone", "Amygdalan Tendril", "Petrified Werewolf Skull"], get=["Mystical Lute Head"])]
     part("Mystical Lute Body")
     S += [kill_any("red-scales", "Kill a red dragon for Red Dragon Scales", ["Lord Nagafen", "Zordakalicus Ragefire", "Talendor", "Nortlav the Scalekeeper"],
-                   "Nagafen's Lair · Skyfire Mountains · The Hole", ["Red Dragon Scales"]),
-          kill_any("white-scales", "Kill a white dragon for White Dragon Scales", ["Lady Vox", "Gorenaire"], "Permafrost Caverns · Dreadlands", ["White Dragon Scales"]),
+                   "Nagafen's Lair · Skyfire Mountains · The Hole", ["Red Dragon Scales"],
+                   note="eqlwiki: in EQ Legends the Skyfire scales are in the raid chest once all three dragons are dead, not on Talendor. Zordakalicus Ragefire is the cleric epic's own mob."),
+          kill_any("white-scales", "Kill a white dragon for White Dragon Scales", ["Lady Vox", "Gorenaire"], "Permafrost Caverns · Dreadlands", ["White Dragon Scales"],
+                   note="eqlwiki's EQ Legends page differs: Lady Vox, or the Skyfire Mountains raid chest once all three dragons are dead — Gorenaire is one of them there."),
           give("lute-body", "Hand Forpar the metal bits and both sets of scales", "Forpar Fizfla", "Steamfont Mountains",
                ["Metal Bits", "Red Dragon Scales", "White Dragon Scales"], get=["Mystical Lute Body"], note="The Metal Bits are smithed.")]
     part("Undead Dragongut Strings")
-    S += [give("undead-bard", "Hand An Undead Bard your Mystical Lute Body", "An Undead Bard", "", ["Mystical Lute Body"]),
-          kill("trakanon", "Kill An Undead Bard, then the Trakanon he calls, for the strings", ["An Undead Bard", "Trakanon"], "", ["Undead Dragongut Strings"])]
+    S += [kill("trakanon", "Kill Trakanon for the Undead Dragongut Strings", ["Trakanon"], "Old Sebilis", ["Undead Dragongut Strings"],
+               note="The Old Sebilis raid, at any time (eqlwiki). Original EverQuest later added An Undead Bard who calls a Trakanon for your lute body; he drops no strings himself.")]
     part("Mystical Lute")
     S += [give("lute", "Hand Forpar the head, the body and the strings", "Forpar Fizfla", "Steamfont Mountains",
                ["Mystical Lute Head", "Mystical Lute Body", "Undead Dragongut Strings"], get=["Mystical Lute"])]
@@ -447,9 +470,10 @@ def wiz():
                get=["Golem Sprocket"], note="Say \"what oil?\".")]
     part("The Three Staves")
     S += [kill("blue", "Kill Phinigel Autropos for the Blue Crystal Staff", ["Phinigel Autropos"], "Kedge Keep", ["Blue Crystal Staff"]),
-          kill("gnarled", "Kill Venril Sathir for the Gnarled Staff", ["Venril Sathir"], "Karnor's Castle", ["Gnarled Staff"]),
+          kill_any("gnarled", "Kill Venril Sathir for the Gnarled Staff", ["Venril Sathir", "Drusella Sathir"], "Karnor's Castle", ["Gnarled Staff"],
+                   note="eqlwiki's EQ Legends page differs: Drusella Sathir in the Karnor's Castle raid, or Venril Sathir in Veeshan's Peak."),
           give("sprocket", "Hand a broken golem the Golem Sprocket", "a broken golem", "Plane of Fear", ["Golem Sprocket"], note="This spawns an enraged golem."),
-          kill("oil", "Kill the enraged golem for Green Oil", ["an enraged golem"], "Plane of Fear", ["Green Oil"]),
+          kill("oil", "Kill the enraged golem for Green Oil", ["an enraged golem"], "Plane of Fear", ["Green Oil"], spawned="it takes a broken golem's place when that is handed the Golem Sprocket"),
           give("gabstik", "Hand Kandin Firepot the Green Oil", "Kandin Firepot", "Butcherblock Mountains", ["Green Oil"], get=["Staff of Gabstik", "Note to Arantir"])]
     part("Staff of the Four")
     S += [give("arantir-note", "Hand Dargon the Note to Arantir, then hail Arantir Karondor", "Dargon", "Halas", ["Note to Arantir"], npcs=["Dargon", "Arantir Karondor"]),
@@ -474,26 +498,29 @@ def war():
           give("crafted", "Hand Wenden Blackhammer the damaged hilt, the ore and the ball", "Wenden Blackhammer", "East Freeport",
                ["Severely Damaged Dragon Head Hilt", "Rejesiam Ore", "Ball of Everliving Golem"], get=["Finely Crafted Dragon Head Hilt"])]
     part("The Blades")
-    S += [by_hand("ale", "Buy a Keg of Vox Tail Ale", "buy", "Various merchants", "", get=["Keg of Vox Tail Ale"]),
-          by_hand("rebreathers", "Get two Rebreathers", "buy", "Other players, or a gnome tinker", "", get=["Rebreather"], note="Tinkering, trivial at 175."),
-          step("permafrost", "Loot a Block of Permafrost from the ice giants", "loot", "", "Permafrost Caverns", loot=["Block of Permafrost"]),
-          give("denken", "Hand Denken Strongpick the block, the keg and the two rebreathers", "Denken Strongpick", "Ocean of Tears",
-               ["Block of Permafrost", "Keg of Vox Tail Ale", ("Rebreather", 2)], get=["Ancient Sword Blade"]),
+    S += [kill("denken", "Kill Denken Strongpick for the Ancient Sword Blade", ["Denken Strongpick"], "Ocean of Tears, Aviak Island", ["Ancient Sword Blade"],
+               note="He always drops it — both guides' main route. The other way is a trade: hand him a Block of Permafrost, a Keg of Vox Tail Ale and two Rebreathers."),
+          by_hand("ale", "Or trade — buy a Keg of Vox Tail Ale", "buy", "Maula Fishcatcher (Commonlands) or Mariz Ixtaz (Neriak)", "", optional=True),
+          by_hand("rebreathers", "Or trade — get two Rebreathers", "buy", "Other players, or a gnome tinker", "", optional=True, note="Tinkering, trivial at 175."),
+          by_hand("permafrost", "Or trade — loot a Block of Permafrost from the ice giants", "loot", "", "Permafrost Caverns", optional=True),
           kill("velazul", "Kill Queen Velazul Di`zok for the Ancient Blade", ["Queen Velazul Di`zok"], "Chardok", ["Ancient Blade"])]
     part("The Red Scabbard")
     S += [say("favor", "Ask Kargek Redblade about the favor", "Kargek Redblade", "East Freeport", "What favor", get=["Wax Sealed Note"]),
           give("oknoggin", "Hand Oknoggin Stonesmacker the Wax Sealed Note", "Oknoggin Stonesmacker", "The Feerrott", ["Wax Sealed Note"], get=["Tiny Lute"]),
           give("legacy", "Hand Kargek Redblade the Tiny Lute", "Kargek Redblade", "East Freeport", ["Tiny Lute"], get=["Redblade's Legacy"]),
           give("tenal-book", "Hand Tenal Redblade the book", "Tenal Redblade", "East Karana", ["Redblade's Legacy"], get=["Totem of the Freezing War"]),
-          kill("frost", "Kill goblin wizards for a Heart of Frost", ["a goblin wizard"], "Permafrost Caverns", ["Heart of Frost"]),
+          kill("frost", "Kill goblin wizards for a Heart of Frost", ["a goblin wizard"], "Permafrost Caverns", ["Heart of Frost"], note="Goblin warlocks carry it too (eqprogression)."),
           give("fiery-war", "Hand Tenal the totem and the Heart of Frost", "Tenal Redblade", "East Karana", ["Totem of the Freezing War", "Heart of Frost"],
                get=["Totem of Fiery War"]),
-          kill_any("red-scales", "Kill a red dragon for Red Dragon Scales", ["Lord Nagafen", "Ragefire", "Zordakalicus Ragefire", "Nortlav the Scalekeeper", "Talendor"],
-                   "Nagafen's Lair · The Hole · Skyfire Mountains", ["Red Dragon Scales"]),
-          kill_any("green-scales", "Kill a green dragon for Green Dragon Scales", ["Severilous", "Hoshkar"], "Emerald Jungle · Veeshan's Peak", ["Green Dragon Scales"]),
+          kill_any("red-scales", "Kill a red dragon for Red Dragon Scales", ["Lord Nagafen", "Zordakalicus Ragefire", "Nortlav the Scalekeeper", "Talendor"],
+                   "Nagafen's Lair · The Hole · Skyfire Mountains", ["Red Dragon Scales"],
+                   note="eqlwiki: in EQ Legends the Skyfire scales are in the raid chest once all three dragons are dead. Zordakalicus Ragefire is the cleric epic's own mob."),
+          kill_any("green-scales", "Kill a green dragon for Green Dragon Scales", ["Severilous", "Hoshkar"], "Emerald Jungle · Veeshan's Peak", ["Green Dragon Scales"],
+                   note="eqlwiki's EQ Legends page differs: the Skyfire Mountains raid chest once all three dragons are dead (Severilous is one of them there), or Hoshkar."),
           give("mark", "Hand Tenal the fiery totem and both sets of scales", "Tenal Redblade", "East Karana",
                ["Totem of Fiery War", "Red Dragon Scales", "Green Dragon Scales"], get=["Mark of the Sword"]),
-          kill("maestro", "Kill the Maestro for his hand", ["Maestro"], "Plane of Hate", ["Hand of the Maestro"]),
+          kill_any("maestro", "Kill the Maestro for his hand", ["Hand of the Maestro", "Maestro of Rancor", "Maestro"], "Plane of Hate", ["Hand of the Maestro"],
+                   note="A rare drop. eqprogression names the dropper Hand of the Maestro; eqlwiki the Maestro of Rancor (the other gave none in 13 kills there)."),
           give("tenal-note", "Hand Tenal the mark and the hand", "Tenal Redblade", "East Karana", ["Mark of the Sword", "Hand of the Maestro"],
                get=["Tenal`s note to Kargek"]),
           kill("wingblade", "Kill the Spiroc Lord for a Spiroc Wingblade", ["Spiroc Lord"], "Plane of Sky", ["Spiroc Wingblade"]),
@@ -512,12 +539,14 @@ def clr():
           give("shmendrik", "Hand Shmendrik Lavawalker the crown", "Shmendrik Lavawalker", "Lake Rathetear", ["Lord Bergurgle's Crown"], get=["Oil of Fennin Ro"],
                note="Natasha Whitewater appears nearby and leaves after five minutes unless she is fighting."),
           kill("flame", "Kill Shmendrik Lavawalker, then the Spirit of Flame he becomes", ["Shmendrik Lavawalker", "A Spirit of Flame"], "Lake Rathetear",
-               ["Damaged Goblin Crown"], caution="Do not let Natasha Whitewater land the last hit — the corpse vanishes."),
+               ["Damaged Goblin Crown"], caution="Do not let Natasha Whitewater land the last hit — the corpse vanishes.",
+               spawned="the Spirit of Flame appears once Shmendrik has Lord Bergurgle's Crown"),
           give("natasha-crown", "Hand Natasha Whitewater the Damaged Goblin Crown", "Natasha Whitewater", "Lake Rathetear", ["Damaged Goblin Crown"], get=["Ornate Sea Shell"]),
           give("omat-shell", "Hand Omat Vastsea the Ornate Sea Shell", "Omat Vastsea", "Timorous Deep", ["Ornate Sea Shell"], get=["Coral Statue of Tarew"]),
           give("seeker", "Hand a Seeker the Coral Statue of Tarew", "A Seeker", "Temple of Solusek Ro", ["Coral Statue of Tarew"],
                note="The seeker becomes A Plasmatic Priest."),
-          kill("priest", "Kill A Plasmatic Priest for his robe", ["A Plasmatic Priest"], "Temple of Solusek Ro", ["Blood Soaked Plasmatic Priest Robe"]),
+          kill("priest", "Kill A Plasmatic Priest for his robe", ["A Plasmatic Priest"], "Temple of Solusek Ro", ["Blood Soaked Plasmatic Priest Robe"],
+               spawned="the priest appears when a Seeker is handed the Coral Statue of Tarew"),
           give("frozen", "Hand Omat Vastsea the priest's robe", "Omat Vastsea", "Timorous Deep", ["Blood Soaked Plasmatic Priest Robe"], get=["Orb of Frozen Water"],
                note="This puts Natasha inside the hut — the wiki suggests waiting until you hold Lord Gimblox's Signet Ring.")]
     part("Orb of Clear Water")
@@ -526,16 +555,24 @@ def clr():
                get=["Ornate Sea Shell"], note="A second shell; Natasha leaves."),
           give("naxot", "Hand Naxot Deepwater the second Ornate Sea Shell", "Naxot Deepwater", "Burning Woods", ["Ornate Sea Shell"], get=["Message to Natasha"],
                note="This spawns Ixiblat Fer."),
-          kill("ixiblat", "Kill Ixiblat Fer for his sceptre", ["Ixiblat Fer"], "Burning Woods", ["Sceptre of Ixiblat Fer"]),
+          kill("ixiblat", "Kill Ixiblat Fer for his sceptre", ["Ixiblat Fer"], "Burning Woods", ["Sceptre of Ixiblat Fer"], spawned="he appears when Naxot Deepwater is handed the second shell"),
           kill("scroll", "Kill Overking Bathezid for a Singed Scroll", ["Overking Bathezid"], "Chardok", ["Singed Scroll"]),
           give("clear", "Hand Omat Vastsea the sceptre and the scroll", "Omat Vastsea", "Timorous Deep", ["Sceptre of Ixiblat Fer", "Singed Scroll"],
                get=["Orb of Clear Water"])]
     part("Orb of Vapor")
     S += [give("message", "Hand Natasha Whitewater the Message to Natasha", "Natasha Whitewater", "Timorous Deep", ["Message to Natasha"], get=["Shimmering Pearl"]),
           give("zordak", "Hand Zordak Ragefire the Shimmering Pearl", "Zordak Ragefire", "Nagafen's Lair", ["Shimmering Pearl"],
-               note="He returns as Zordakalicus Ragefire and attacks."),
-          kill("heart", "Kill Zordakalicus Ragefire for his heart", ["Zordakalicus Ragefire"], "Nagafen's Lair", ["Heart of Zordak Ragefire"]),
-          give("vapor", "Hand Omat Vastsea the Heart of Zordak Ragefire", "Omat Vastsea", "Timorous Deep", ["Heart of Zordak Ragefire"], get=["Orb of Vapor"],
+               get=["Swirling Pearl", "Zordak's Box of Bindings"], note="Just past the Voidling, right of King Tranix's room. He takes the pearl and leaves — no fight here."),
+          by_hand("fragments", "Loot 4 Pearlescent Fragments from the drakes, wurms and wyverns", "loot", "", "Skyfire Mountains", get=["Pearlescent Fragment"],
+                  note="They can be gathered at any time."),
+          combine("shard", "Combine the 4 fragments in Zordak's Box of Bindings", "In Zordak's Box of Bindings", [("Pearlescent Fragment", 4)], ["Assembled Pearlescent Shard"]),
+          give("cecilia", "Hand Warder Cecilia the Assembled Pearlescent Shard", "Warder Cecilia", "Skyfire Mountains", ["Assembled Pearlescent Shard"], get=["Pearlescent Seal"],
+               note="By the large dragon statue in the northeast corner.", caution="Gather your group first — Zordak Ragefire appears in her place."),
+          kill("heart", "Kill Zordak Ragefire, then Zordakalicus Ragefire, for the Impure Heart", ["Zordak Ragefire", "Zordakalicus Ragefire"], "Skyfire Mountains",
+               ["Impure Heart of Zordak Ragefire"], note="The heart is a container.", spawned="Zordak appears when Warder Cecilia is handed the shard"),
+          combine("heart-make", "Combine the Swirling Pearl and the Pearlescent Seal in the Impure Heart", "In the Impure Heart of Zordak Ragefire",
+                  ["Swirling Pearl", "Pearlescent Seal"], ["Zordak Ragefire's Heart"]),
+          give("vapor", "Hand Omat Vastsea Zordak Ragefire's Heart", "Omat Vastsea", "Timorous Deep", ["Zordak Ragefire's Heart"], get=["Orb of Vapor"],
                caution="Only once all three orbs are ready — this spawns Jhassad for the final hand-in.")]
     part("Water Sprinkler of Nem Ankh")
     S += [give("jhassad", "Hand Jhassad Oceanson the three orbs", "Jhassad Oceanson", "Timorous Deep",
@@ -567,15 +604,15 @@ def mnk():
     S += [say("eejag-call", "Challenge Eejag through a fire sprite", "a fire sprite", "Lavastorm Mountains", "I challenge Eejag"),
           kill("eejag", "Kill Eejag for a Charred Scale", ["Eejag"], "Lavastorm Mountains", ["Charred Scale"]),
           give("presence", "Hand a presence the Charred Scale", "a presence", "Plane of Sky, Dojorn's island", ["Charred Scale"], note="This spawns Gwan."),
-          kill("gwan", "Kill Gwan for the Breath of Gwan", ["Gwan"], "Plane of Sky", ["Breath of Gwan"]),
+          kill("gwan", "Kill Gwan for the Breath of Gwan", ["Gwan"], "Plane of Sky", ["Breath of Gwan"], spawned="Gwan appears when a presence is handed the Charred Scale"),
           give("ogre", "Hand a sleeping ogre the Breath of Gwan", "a sleeping ogre", "Mines of Nurga", ["Breath of Gwan"],
                caution="He must con indifferent — sneak up from behind. This spawns Trunt."),
-          kill("trunt", "Kill Trunt for his head", ["Trunt"], "Mines of Nurga", ["Trunt's Head"]),
+          kill("trunt", "Kill Trunt for his head", ["Trunt"], "Mines of Nurga", ["Trunt's Head"], spawned="Trunt appears when a sleeping ogre is handed the Breath of Gwan"),
           give("deep", "Show Deep the head", "Deep", "Lake Rathetear, the underwater caverns", ["Trunt's Head"], note="She gives it back and leaves.", optional=True),
           give("eye", "Hand the Astral Projection Trunt's Head", "Astral Projection", "The Overthere", ["Trunt's Head"], get=["Eye of Kaiaren"]),
           give("vorash-call", "Hand the Astral Projection by the lake the Eye of Kaiaren", "Astral Projection", "Lake of Ill Omen, the shore at -1900, -950",
                ["Eye of Kaiaren"], note="This spawns Vorash and Deep; Xenevorash appears when Vorash dies."),
-          kill("fangs", "Kill Vorash, then Xenevorash, for the Demon Fangs", ["Vorash", "Xenevorash"], "Lake of Ill Omen", ["Demon Fangs"])]
+          kill("fangs", "Kill Vorash, then Xenevorash, for the Demon Fangs", ["Vorash", "Xenevorash"], "Lake of Ill Omen", ["Demon Fangs"], spawned="they appear when the Astral Projection is handed the Eye of Kaiaren")]
     part("Kaiaren")
     S += [give("kaiaren-book", "Hand the book to the mad Kaiaren, then to the sane one", "Kaiaren", "Trakanon's Teeth", ["Celestial Fists"],
                get=["Book of Celestial Fists"],
@@ -606,14 +643,14 @@ def rog():
     part("Renux")
     S += [give("renux-call", "Hand Yendar Starpyre the Tattered Parchment and the Book of Souls", "Yendar Starpyre", "Steamfont Mountains",
                ["Tattered Parchment", "Book of Souls"], note="This spawns Renux."),
-          kill("renux", "Kill Renux Herkanor for the Translated Parchment", ["Renux Herkanor"], "Steamfont Mountains", ["Translated Parchment"],
+          kill("renux", "Kill Renux Herkanor for the Translated Parchment", ["Renux Herkanor"], "Steamfont Mountains", ["Translated Parchment"], spawned="she appears when Yendar Starpyre is handed the parchment and the Book of Souls",
                note="She may also drop the Jagged Diamond Dagger.")]
     part("General V`Ghera")
     S += [give("box", "Hand Stanos Herkanor the Translated Parchment", "Stanos Herkanor", "Highpass Hold", ["Translated Parchment"], get=["Sealed Box"]),
           by_hand("general-call", "Hand the Sealed Box to one of the dark elves", "give", "any of the dark elves", "Kithicor Forest", bring=["Sealed Box"],
                   note="This spawns General V`ghera.",
                   caution="Sneak, but do not hide or go invisible — and check for an indifferent con before the hand-in, or the progress is lost."),
-          kill("general", "Kill General V`ghera for the General's Pouch", ["General V`ghera"], "Kithicor Forest", ["General's Pouch"],
+          kill("general", "Kill General V`ghera for the General's Pouch", ["General V`ghera"], "Kithicor Forest", ["General's Pouch"], spawned="he appears when a dark elf is handed the Sealed Box",
                note="He may also drop the Cazic Quill.")]
     part("Cazic Quill — if it did not drop", optional=True)
     S += [step("robes", "Collect the four robes", "loot", "", "Kedge Keep · Splitpaw · Lower Guk · Ocean of Tears",
@@ -639,7 +676,8 @@ def pal():
     S += [by_hand("avenger", "Finish The Fiery Avenger", "quest", "", "", get=["Fiery Avenger"],
                   note="It stands in the Notable quests tab, with SoulFire before it.")]
     part("Gleaming Crested Breastplate")
-    S += [kill("t-breastplate", "Kill a thought destroyer for the Tainted Darksteel Breastplate", ["thought destroyer"], "Plane of Hate", ["Tainted Darksteel Breastplate"]),
+    S += [kill_any("t-breastplate", "Kill a thought destroyer or corruptor for the Tainted Darksteel Breastplate", ["thought destroyer", "thought corruptor"], "Plane of Hate", ["Tainted Darksteel Breastplate"],
+                   note="Either rises from the corpse of a scorn banshee, at night only."),
           say("dinner", "Tell Jark you will get his dinner", "Jark", "North Kaladim", "I will get your dinner", get=["Cold Plate of Beef and Bread"],
               note="Nella Stonebraids appears in the temple area — ask her \"Do you have Jark's Dinner?\"."),
           give("crystal", "Hand Jark the Cold Plate of Beef and Bread", "Jark", "North Kaladim", ["Cold Plate of Beef and Bread"], get=["Pure Crystal"]),
@@ -680,7 +718,7 @@ def nec():
                ["Rolling Stone Moss", "Twisted Symbol of the Apprentice"], get=["Symbol of the Serpent"])]
     part("Symbol of Testing")
     S += [give("ssess", "Hand Ssessthrass the Symbol of the Serpent", "Ssessthrass", "Swamp of No Hope", ["Symbol of the Serpent"], get=["Scaled Symbol of the Serpent"]),
-          kill_any("herb", "Kill the sarnak herbalist for the Manisi Herb", ["Grand Herbalist Mak`ha", "Royal Sarnak Herbalist"], "Chardok", ["Manisi Herb"]),
+          kill_any("herb", "Kill the sarnak herbalist for the Manisi Herb", ["Grand Herbalist Mak`ha"], "Chardok, the herb room", ["Manisi Herb"], note="An uncommon spawn, and not every kill."),
           give("refined", "Hand Ssessthrass the herb and the scaled symbol", "Ssessthrass", "Swamp of No Hope", ["Manisi Herb", "Scaled Symbol of the Serpent"],
                get=["Refined Manisi Herb"]),
           give("testing", "Hand Emkel Kabae the Refined Manisi Herb", "Emkel Kabae", "Lake Rathetear", ["Refined Manisi Herb"], get=["Symbol of Testing"])]
@@ -689,7 +727,7 @@ def nec():
                note="This calls the three: a bone golem, a failed apprentice and a tortured soul, one at a time. Or kill Kazen Fecae instead.", optional=True),
           kill("golem", "Kill a bone golem", ["a bone golem"], "Lake Rathetear, the small inlet east of Emkel"),
           kill("failed", "Kill a failed apprentice", ["a failed apprentice"], "Lake Rathetear"),
-          kill("soul", "Kill A tortured soul for the Symbol of Insanity", ["A tortured soul"], "Lake Rathetear", ["Symbol of Insanity"])]
+          kill("soul", "Kill A tortured soul for the Symbol of Insanity", ["A tortured soul"], "Lake Rathetear", ["Symbol of Insanity"], spawned="Kazen Fecae calls the three when handed the Symbol of Testing")]
     part("Gkzzallk in a Box")
     S += [give("journal", "Hand Drendico Metalbones the Symbol of Insanity", "Drendico Metalbones", "Timorous Deep", ["Symbol of Insanity"],
                get=["Journal of Drendico"]),
@@ -734,9 +772,9 @@ def mag():
           give("elements", "Hand Walnan the four powers", "Walnan", "Butcherblock Mountains", ["Power of Wind", "Power of Fire", "Power of Water", "Power of Earth"],
                get=["Power of the Elements"])]
     part("Words of Mastery")
-    S += [step("m-pages", "Loot the four Torn Pages of Mastery", "loot", "", "Najena · Cazic Thule",
+    S += [step("m-pages", "Loot the four Torn Pages of Mastery", "loot", "", "Najena",
                loot=["Torn Page of Mastery Earth", "Torn Page of Mastery Fire", "Torn Page of Mastery Water", "Torn Page of Mastery Wind"],
-               note="A Magician and A Goblin Magician in Najena, or an alligator in Cazic Thule."),
+               note="A Magician and A Goblin Magician in Najena."),
           give("mastery", "Hand Akksstaff the four pages", "Akksstaff", "Najena",
                ["Torn Page of Mastery Earth", "Torn Page of Mastery Fire", "Torn Page of Mastery Water", "Torn Page of Mastery Wind"], get=["Words of Mastery"])]
     part("Power of the Orb")
@@ -758,7 +796,8 @@ def mag():
                ["Staff of Elemental Mastery: Earth", "Dirt of Underfoot", "Shovel of Ponz", "Broom of Trilon"], get=["Element of Earth"])]
     part("Element of Water")
     S += [kill("s-water", "Kill Phinigel Autropos for the water staff", ["Phinigel Autropos"], "Kedge Keep", ["Staff of Elemental Mastery: Water"]),
-          kill("tears", "Kill Captain Rottgrime for the Tears of Erollisi", ["Captain Rottgrime"], "The Overthere", ["Tears of Erollisi"]),
+          kill("tears", "Kill Captain Rottgrime for the Tears of Erollisi", ["Captain Rottgrime"], "The Overthere", ["Tears of Erollisi"],
+               note="eqlwiki's EQ Legends page differs: upstairs in the guard tower on the bridge at the entrance of Karnor's Castle."),
           kill("rain", "Kill Tarbul Earthstrider for the Rain of Karana", ["Tarbul Earthstrider"], "East Karana", ["Rain of Karana"]),
           give("e-water", "Hand Jinalis Andir the three water items", "Jinalis Andir", "Dagnor's Cauldron",
                ["Staff of Elemental Mastery: Water", "Tears of Erollisi", "Rain of Karana"], get=["Element of Water"])]
@@ -789,7 +828,7 @@ def rng():
           give("nuien", "Show Nuien the Frayed Braided Grass Amulet", "Nuien", "East Karana", ["Frayed Braided Grass Amulet"], note="It comes back."),
           give("teloa", "Show Teloa the Frayed Braided Grass Amulet", "Teloa", "East Karana", ["Frayed Braided Grass Amulet"],
                caution="This spawns the Dark Elf Corruptor and two Dark Elf Reavers, and they run almost as fast as Spirit of Wolf."),
-          kill("corruptor", "Kill the Dark Elf Corruptor for the Fleshbound Tome", ["Dark Elf Corruptor"], "East Karana", ["Fleshbound Tome"]),
+          kill("corruptor", "Kill the Dark Elf Corruptor for the Fleshbound Tome", ["Dark Elf Corruptor"], "East Karana", ["Fleshbound Tome"], spawned="he appears when Teloa is handed the Braided Grass Amulet"),
           give("althele-tome", "Hand Althele the Fleshbound Tome", "Althele", "East Karana", ["Fleshbound Tome"], get=["Earth Stained Note"]),
           give("ella-note", "Hand Ella Foodcrafter the Earth Stained Note", "Ella Foodcrafter", "Misty Thicket", ["Earth Stained Note"], get=["Shiny Tin Bowl"])]
     part("The Hardened Mixture")
@@ -804,7 +843,8 @@ def rng():
           give("nora", "Hand Merchant Nora the Grocery List", "Merchant Nora", "Northern Felwithe", ["Grocery List"], get=["Bag of Provisions"]),
           give("farios-bag", "Hand Farios Elianos the Bag of Provisions", "Farios Elianos", "Felwithe", ["Bag of Provisions"], get=["Receipt"]),
           give("pattern", "Hand Alrik Farsight the Receipt", "Alrik Farsight", "Timorous Deep", ["Receipt"], get=["Ancient Pattern"]),
-          by_hand("rose", "Forage a Rose of Firiona", "forage", "", "Firiona Vie", get=["Rose of Firiona"]),
+          by_hand("rose", "Forage a Rose of Firiona", "forage", "", "Firiona Vie", get=["Rose of Firiona"],
+                  note="EQ Legends calls the zone Tomar's Terrorfields. Tradable."),
           give("merdan", "Hand Merdan Fleetfoot the Rose of Firiona", "Merdan Fleetfoot", "Surefall Glade", ["Rose of Firiona"], get=["Wood Painting"],
                note="Ask him \"Who is Niera?\" first."),
           give("skeleton", "Hand a human skeleton the Wood Painting", "a human skeleton", "Frontier Mountains", ["Wood Painting"], get=["Silver Chained Locket"]),
@@ -818,12 +858,14 @@ def rng():
                get=["Softly Glowing Stone"]),
           by_hand("globe", "Cast a Summoned: Firefly Globe", "cast", "", "anywhere, at night", get=["Summoned: Firefly Globe"],
                   note="A level 1 druid spell, castable only at night (7pm to 4am); the globe does not last."),
-          by_hand("res", "Buy a scroll of Resurrection", "buy", "A cleric spell vendor", "", get=["Spell: Resurrection"], note="The level 49 cleric spell."),
+          by_hand("res", "Buy a scroll of Resurrection", "buy", "A cleric spell vendor", "", get=["Spell: Resurrection"], note="The level 47 cleric spell."),
           give("remains", "Hand Venril Sathir Remains the Firefly Globe", "Venril Sathir Remains", "Karnor's Castle", ["Summoned: Firefly Globe"],
                note="This spawns the Spirit of Venril Sathir."),
           give("vs-spirit", "Hand the Spirit of Venril Sathir the Resurrection scroll", "Spirit of Venril Sathir", "Karnor's Castle", ["Spell: Resurrection"],
                note="This spawns Venril Sathir."),
-          kill("vs", "Kill Venril Sathir for a Pulsing Green Stone", ["Venril Sathir"], "Karnor's Castle", ["Pulsing Green Stone"]),
+          kill_any("vs", "Kill Venril Sathir for a Pulsing Green Stone", ["Venril Sathir", "Drusella Sathir"], "Karnor's Castle", ["Pulsing Green Stone"],
+                   spawned="only the Venril Sathir the Resurrection scroll raises drops it",
+                   note="eqlwiki's EQ Legends page differs: there the stone drops from Drusella Sathir in the Karnor's Castle raid, at any time, with no globe, remains or scroll."),
           give("foloal", "Hand Foloal Stormforest the two stones", "Foloal Stormforest", "Firiona Vie", ["Pulsing Green Stone", "Softly Glowing Stone"],
                get=["Warmly Glowing Stone"]),
           give("longsword", "Hand Telin Darkforest the Warmly Glowing Stone", "Telin Darkforest", "Burning Woods", ["Warmly Glowing Stone"], get=["Ancient Longsword"]),
@@ -834,7 +876,7 @@ def rng():
     part("Refined Mithril Blade")
     S += [kill("sphere", "Kill essence tamers for a Swirling Sphere of Color", ["an essence tamer"], "Plane of Sky", ["Swirling Sphere of Color"]),
           give("jaeil-call", "Hand Jaeil the Wretched the Shiny Tin Bowl", "Jaeil the Wretched", "The Hole", ["Shiny Tin Bowl"], note="This spawns Jaeil the Insane."),
-          kill("jaeil", "Kill Jaeil the Insane for the Soulbound Hammer", ["Jaeil the Insane"], "The Hole", ["Soulbound Hammer"]),
+          kill("jaeil", "Kill Jaeil the Insane for the Soulbound Hammer", ["Jaeil the Insane"], "The Hole", ["Soulbound Hammer"], spawned="he takes Jaeil the Wretched's place when handed the Shiny Tin Bowl"),
           give("mairee", "Hand Mairee Silentone the Soulbound Hammer", "Mairee Silentone", "Erudin Palace", ["Soulbound Hammer"], get=["Dwarven Smiths Hammer"]),
           give("ancients", "Hand Mairee the smith's hammer and the sphere", "Mairee Silentone", "Erudin Palace", ["Dwarven Smiths Hammer", "Swirling Sphere of Color"],
                get=["Hammer of the Ancients"]),
@@ -858,18 +900,22 @@ def ber():
     part("Trial of Blood")
     S += [give("axefall", "Hand Lingering Axefall the Throwing Axe of the Spirit", "Lingering Axefall", "Lake of Ill Omen, +65, +2490",
                ["Throwing Axe of the Spirit"], note="He does not answer hails. He hands you three Bore Axes; ask what he was sent to defeat."),
-          kill("bloodbeast", "Kill the Impervious Bloodbeast for a tooth", ["Impervious Bloodbeast"], "Lake of Ill Omen", ["Bloodbeast Tooth"],
+          kill("bloodbeast", "Kill the Impervious Bloodbeast for a tooth", ["Impervious Bloodbeast"], "Lake of Ill Omen", ["Bloodbeast Tooth"], spawned="it appears when you ask Lingering Axefall what he was sent to defeat",
                note="Stay at range and throw the Bore Axes; hail Axefall for three more."),
-          give("blood", "Hand Keras the tooth and the Medal of Blood", "Keras McArik", KERAS, ["Bloodbeast Tooth", "Medal of Blood"], get=["Medal of Mirages"])]
+          give("blood", "Hand Keras the tooth and the Medal of Blood", "Keras McArik", KERAS, ["Bloodbeast Tooth", "Medal of Blood"], get=["Medal of Mirages"]),
+          say("mardic-note", "Tell Keras you are ready for this challenge", "Keras McArik", KERAS, "I am ready for this challenge", get=["A Sealed Note for Mardic"])]
     part("Trial of Mirages")
     S += [give("mardic", "Hand Mardic Crimsonsteel the sealed note", "Mardic Crimsonsteel", "Field of Bone, +2115, +3625", ["A Sealed Note for Mardic"],
-               note="Keras gives you the note when you say you are ready for this challenge. Mardic sends you to a sealed room."),
+               note="Mardic sends you to a sealed room."),
           kill("image", "Kill the Berserker's Image, alone", ["Berserker's Image"], "a sealed room", ["Axe of Lost Souls"],
-               note="It pauses at intervals so you can bandage. Mardic gives you the Image Essence afterwards."),
-          give("mirages", "Hand Keras the Image Essence and the Medal of Mirages", "Keras McArik", KERAS, ["Image Essence", "Medal of Mirages"], get=["Medal of Strategy"])]
+               note="It pauses at intervals so you can bandage."),
+          say("essence", "Tell Mardic \"return\" and hail him for the Image Essence", "Mardic Crimsonsteel", "Field of Bone", "return", get=["Image Essence"]),
+          give("mirages", "Hand Keras the Image Essence and the Medal of Mirages", "Keras McArik", KERAS, ["Image Essence", "Medal of Mirages"], get=["Medal of Strategy"]),
+          say("treanik-note", "Tell Keras you will strategize in battle", "Keras McArik", KERAS, "I will strategize in battle", get=["Note for Treanik"])]
     part("Trial of Strategy")
     S += [give("treanik", "Hand Treanik Ireblade the note", "Treanik Ireblade", "Dagnor's Cauldron, -1585, +210", ["Note for Treanik"]),
-          kill("praklion", "Kill Praklion of the Cauldron for Treanik's axe", ["Praklion of the Cauldron"], "Dagnor's Cauldron, -525, -1400", ["Treanik's Tarnished Axe"]),
+          kill("praklion", "Kill Praklion of the Cauldron for Treanik's axe", ["Praklion of the Cauldron"], "Dagnor's Cauldron, -525, -1400", ["Treanik's Tarnished Axe"],
+               spawned="he appears after the note and \"What sense of strategy?\" — or at 11pm game time"),
           give("trinket", "Hand Treanik her Tarnished Axe", "Treanik Ireblade", "Dagnor's Cauldron", ["Treanik's Tarnished Axe"], get=["A Bone Trinket"]),
           give("strategy", "Hand Keras the trinket and the Medal of Strategy", "Keras McArik", KERAS, ["A Bone Trinket", "Medal of Strategy"], get=["Medal of Fervid Rage"])]
     part("Trial of Fervid Rage")
@@ -893,7 +939,7 @@ def ber():
     S += [step("hopeful", "Pay the Lurking Hopeful 1000 platinum", "handin", "Lurking Hopeful", "Warsliks Woods, +175, +630", coins="1000 platinum",
                note="She is there from 11pm to 7am game time, then leaves."),
           kill("tome", "Kill the Raving Goblinmaster for A Maniac's Garbled Tome", ["Raving Goblinmaster"], "Warsliks Woods, north along the shore",
-               ["A Maniac's Garbled Tome"],
+               ["A Maniac's Garbled Tome"], spawned="he appears once the Lurking Hopeful has her 1000 platinum",
                note="Tell him \"I am a berserker and I am ready\" and follow: three packs of frantic goblins, then ferocious goblins, then hail him."),
           give("axe", "Hand Keras the tome and the Medal of Mastery", "Keras McArik", KERAS, ["Medal of Mastery", "A Maniac's Garbled Tome"], get=["Kerasian Axe of Ire"])]
     return S
@@ -915,7 +961,7 @@ def bst():
             ("wolf", "Scout Rahjiq", "Lesser Faydark", "The Spirit of Malevolence", "Wolf"),
             ("watcher", "Scout Malom", "Stonebrunt Mountains", "The Spirit of Torment", "Watcher"),
             ("alligator", "Scout Eyru", "Swamp of No Hope", "The Spirit of Sorrow", "Alligator")]:
-        S += [kill(sid + "-spirit", f"Show {scout} the seal and kill {spirit}", [spirit], zone, [f"Totem of the {totem}"],
+        S += [kill(sid + "-spirit", f"Show {scout} the seal and kill {spirit}", [spirit], zone, [f"Totem of the {totem}"], spawned=f"it appears when {scout} is handed the Official Seal of the Khati Sha",
                    note=f"Handing {scout} the Official Seal of the Khati Sha calls it." + (" It stands above the waterfall, off the map." if sid == "watcher" else "")),
               give(sid + "-totem", f"Hand {scout} the Totem of the {totem}", scout, zone, [f"Totem of the {totem}"], get=[f"Wrapped {totem} Totem"])]
     S += [combine("totems", "Combine the six wrapped totems in the Carved Wooden Chest", "In the Carved Wooden Chest",
@@ -925,7 +971,7 @@ def bst():
     part("The Broken Glass")
     S += [give("sihmoj", "Hand Scout Sihmoj the Seal of Elder Dumul", "Scout Sihmoj", "Timorous Deep, from the Butcherblock dock", ["Seal of Elder Dumul"],
                get=["Black Silk Sack"], note="Six images appear on the island to the east."),
-          step("shards", "Kill the six images and loot their Shards of Broken Glass", "loot", "", "Timorous Deep", loot=["Shards of Broken Glass"]),
+          step("shards", "Kill the six images and loot their Shards of Broken Glass", "loot", "", "Timorous Deep", loot=["Shards of Broken Glass"], spawned="the images appear when Scout Sihmoj is handed the Seal of Elder Dumul"),
           combine("glass", "Combine the six shards in the Black Silk Sack", "In the Black Silk Sack", [("Shards of Broken Glass", 6)], ["Sack of Broken Glass"]),
           give("sihmoj-sack", "Show Scout Sihmoj the Sack of Broken Glass", "Scout Sihmoj", "Timorous Deep", ["Sack of Broken Glass"], note="He hands it back and leaves."),
           give("dumul-sack", "Hand Elder Animist Dumul the Sack of Broken Glass", "Elder Animist Dumul", DUMUL, ["Sack of Broken Glass"], get=["Note for Historian Qua"]),
@@ -944,7 +990,7 @@ def bst():
     part("Draz Nurakk")
     S += [give("halmia", "Hand Scout Halmia the Khati Sha Seal of War", "Scout Halmia", "Fungus Grove, by the Twilight Sea portal", ["Khati Sha Seal of War"],
                note="This calls Draz Nurakk at +640, -10."),
-          kill("draz", "Kill Draz Nurakk for his head", ["Draz Nurakk"], "Fungus Grove", ["Draz Nurakk's Head"],
+          kill("draz", "Kill Draz Nurakk for his head", ["Draz Nurakk"], "Fungus Grove", ["Draz Nurakk's Head"], spawned="he appears when Scout Halmia is handed the Khati Sha Seal of War",
                caution="He is immune to melee — except the two Jagged Claws of Rending.")]
     part("Claw of the Savage Spirit")
     S += [combine("chest", "Combine the claws, the seal and the head in the Acrylia Gilded Box", "In the Acrylia Gilded Box",
@@ -956,36 +1002,48 @@ def bst():
 QUESTS = [
     quest("epic-shd", "Shadow Knight Epic", "SHD", "Innoruuk's Curse", 46, "Kurron Ni · The Overthere", "Shadow Knight Epic Quest", shd,
           warning="Con INDIFFERENT to every hand-in NPC before you press Trade: items in the window, then Hide or invisibility, then check the con. A hand-in at a worse con is eaten.",
-          note="The Letter to Duriek and The Dusty Tome are not required."),
+          note="The Letter to Duriek and The Dusty Tome are not required.",
+          supply={n: src("quest", "the reward of a Darkforge Armor quest (an undead knight, Temple of Solusek Ro) — tradable") for n in ("Darkforge Breastplate", "Darkforge Greaves", "Darkforge Helm")}),
     quest("epic-shm", "Shaman Epic", "SHM", "Spear of Fate", 46, "a lesser spirit · four zones", "Shaman Epic Quest", shm,
           warning="True Spirit faction carries this quest: about amiable to move along, and MAX ally for the final scale — below that the scale is eaten.",
-          note="The three books, Kirn's ring, the diary and the journal are named after eqprogression.com's guide."),
+          note="The three books, Kirn's ring, the diary and the journal are named after eqprogression.com's guide.",
+          supply={"Envy": src("kill", "drops from Glaron the Wicked", "Rathe Mountains"), "Woe": src("kill", "drops from Glaron the Wicked", "Rathe Mountains"),
+                  "Marr's Promise": src("kill", "drops from Tabien the Goodly", "Rathe Mountains"),
+                  "Student's Log": src("kill", "drops from a spectral courier — a rare spawn in the stables", "City of Mist")}),
     quest("epic-enc", "Enchanter Epic", "ENC", "Staff of the Serpent", 50, "Stofo Olan · Erudin", "Enchanter Epic Quest", enc,
           warning="One Enchanters Sack does every combine: hand any of the four masters Jeb's Seal (it comes back), then say \"I need a sack\"."),
     quest("epic-dru", "Druid Epic", "DRU", "Nature Walkers Scimitar", 46, "Telin Darkforest · Burning Woods", "Druid Epic Quest", dru,
-          warning="The East Karana steps end in a fight: Nuien triggers Teloa, and Teloa calls the dark elves. Be ready for them before you start."),
+          warning="The East Karana steps end in a fight: Nuien triggers Teloa, and Teloa calls the dark elves. Be ready for them before you start.",
+          supply={"Chilled Tundra Root": src("forage", "forage", "Everfrost"), "Ripened Heartfruit": src("forage", "forage", "Greater Faydark"),
+                  "Speckled Molded Mushroom": src("forage", "forage", "Innothule Swamp"), "Sweetened Mudroot": src("forage", "forage", "Misty Thicket")}),
     quest("epic-brd", "Bard Epic", "BRD", "Singing Short Sword", 46, "Baldric Slezaf · Dreadlands", "Bard Epic Quest", brd,
-          note="The Alluring Horn chain under the lute head is optional."),
+          note="eqlwiki: in EQ Legends the dragon scales are in the Skyfire Mountains raid chest, once all three dragons are dead.",
+          supply={"Metal Bits": src("make", "smith it in a forge (trivial 18): a Water Flask and 2 Small Pieces of Ore, all from vendors — or buy from a player")}),
     quest("epic-wiz", "Wizard Epic", "WIZ", "Staff of the Four", 46, "Solomen · Temple of Solusek Ro", "Wizard Epic Quest", wiz,
           warning="An Ornate Velium Pendant lets you skip straight to the Golem Sprocket — but then it must be used on EVERY hand-in after that, or the hand-in is eaten.",
           note="Solomen's note and Arantir's bag are named after eqprogression.com's guide. It calls the sprocket a Gnome Sprocket; eqlwiki's item table says Golem Sprocket."),
     quest("epic-war", "Warrior Epic", "WAR", "Jagged Blade of War", 46, "Kargek Redblade · East Freeport", "Warrior Epic Quest", war,
-          note="The same combine can make the Blade of Strategy and the Blade of Tactics instead."),
+          note="The same combine can make the Blade of Strategy and the Blade of Tactics instead.",
+          supply={n: src("bring", "a world-drop gem — loot it or buy it from a player") for n in ("Diamond", "Jacinth", "Black Sapphire")}),
     quest("epic-clr", "Cleric Epic", "CLR", "Water Sprinkler of Nem Ankh", 46, "Shmendrik Lavawalker · Lake Rathetear", "Cleric Epic Quest", clr,
           warning="Natasha Whitewater leaves five minutes after she appears in Lake Rathetear unless she is fighting — have each hand-in ready."),
     quest("epic-mnk", "Monk Epic", "MNK", "Celestial Fists", 46, "Tomekeeper Danl · Erudin", "Monk Epic Quest", mnk,
           note="The book from Lheao and the final reward are both called Celestial Fists."),
     quest("epic-rog", "Rogue Epic", "ROG", "Ragebringer", 46, "Malka Rale · Qeynos Aqueducts", "Rogue Epic Quest", rog,
-          note="The quill and the dagger can drop from General V`ghera and Renux; the two optional parts are the long way round."),
+          note="The quill and the dagger can drop from General V`ghera and Renux; the two optional parts are the long way round.",
+          supply={"Bottle of Milk": src("buy", "buy from a baking vendor — two bottles, unstacked")}),
     quest("epic-pal", "Paladin Epic", "PAL", "Fiery Defender", 46, "Irak Altil · Plane of Fear", "Paladin Epic Quest", pal),
     quest("epic-nec", "Necromancer Epic", "NEC", "Scythe of the Shadowed Soul", 46, "Venenzi Oberzendi · Nektulos Forest", "Necromancer Epic Quest", nec,
           note="Sir Edwin's head, the refined herb, the journal and the reagent box are named after eqprogression.com's guide."),
     quest("epic-mag", "Magician Epic", "MAG", "Orb of Mastery", 46, "Rykas · Lake Rathetear", "Magician Epic Quest", mag),
     quest("epic-rng", "Ranger Epic", "RNG", "Swiftwind", 46, "Telin Darkforest · Burning Woods", "Ranger Epic Quest", rng, parallel=True,
           warning="Usbak the Old appears only when Kinlo Strongarm takes the Hammer of the Ancients, and leaves again — hold the Ancient Longsword for him first.",
-          note="Two swords: Swiftwind and Earthcaller. They share the bowl and Usbak, and finish apart."),
+          note="Two swords: Swiftwind and Earthcaller. They share the bowl and Usbak, and finish apart.",
+          supply={"Chilled Tundra Root": src("forage", "forage", "Everfrost"), "Ripened Heartfruit": src("forage", "forage", "Greater Faydark"),
+                  "Speckled Molded Mushroom": src("forage", "forage", "Innothule Swamp"), "Sweetened Mudroot": src("forage", "forage", "Misty Thicket")}),
     quest("epic-ber", "Berserker Epic", "BER", "Kerasian Axe of Ire", 46, "Keras McArik · Lake of Ill Omen", "Berserker Epic Quest", ber,
-          note="Transcribed from eqlwiki's walkthrough and eqprogression.com's guide."),
+          note="Transcribed from eqlwiki's walkthrough and eqprogression.com's guide.",
+          supply={"Philter of Major Translocation": src("make", "Alchemy, or buy from a player — eqlwiki calls it a Gate Potion")}),
     quest("epic-bst", "Beastlord Epic", "BST", "Claw of the Savage Spirit", 46, "Captain Necin · Grimling Forest", "", bst,
           url="https://www.eqprogression.com/beastlord-1-0-epic-quest/",
           warning="This is original EverQuest's quest, and most of it happens on Luclin: Shar Vahl, Grimling Forest, Maiden's Eye, The Deep, The Grey and Fungus Grove. "

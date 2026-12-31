@@ -705,7 +705,7 @@ public partial class QuestLinesView : UserControl
         var rows = DumpRows();
         if (rows is null) return null;
         bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
-        return QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done).Where(i => !i.Optional).ToList(), rows, Done);
+        return QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done).Where(i => !i.Optional && i.Later.Length == 0).ToList(), rows, Done);
     }
 
     private void CheckPrefarm()
@@ -735,6 +735,10 @@ public partial class QuestLinesView : UserControl
         bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
         var all = QuestPrefarm.Items(q, Done);
         if (all.Count == 0) return null;
+        // A mob the quest itself calls cannot be farmed ahead: its drops are listed last, never counted.
+        var later = all.Where(i => i.Later.Length > 0 && (_prefarmOptional || !i.Optional)).ToList();
+        all = all.Where(i => i.Later.Length == 0).ToList();
+        if (all.Count == 0 && later.Count == 0) return null;
         var optional = all.Where(i => i.Optional).ToList();
         var items = _prefarmOptional ? all : all.Where(i => !i.Optional).ToList();
 
@@ -812,7 +816,7 @@ public partial class QuestLinesView : UserControl
                 if (sub.Length > 0) z.Inlines.Add(new System.Windows.Documents.Run("   " + sub) { Foreground = Faint, FontWeight = FontWeights.Normal });
                 list.Children.Add(z);
             }
-            void RowOf(QuestPrefarm.Row r, bool folded)
+            void RowOf(QuestPrefarm.Row r, bool folded, bool isLater = false)
             {
                 var it = r.Item;
                 var g = new Grid { Margin = new Thickness(12, 3, 12, 3) };
@@ -833,12 +837,13 @@ public partial class QuestLinesView : UserControl
                 if (it.Optional) name.Inlines.Add(new System.Windows.Documents.Run("  optional") { Foreground = Faint, FontSize = 10.5 });
                 Grid.SetColumn(name, 1);
                 g.Children.Add(name);
-                string from = folded ? ZoneOf(it) : it.From + (it.Detail.Length > 0 ? " · " + it.Detail : "");
-                var src = new TextBlock { Text = from, Foreground = Hint, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), ToolTip = it.From + (it.Zone.Length > 0 ? " · " + it.Zone : "") + (it.Detail.Length > 0 ? " · " + it.Detail : "") };
+                string from = folded ? ZoneOf(it) : isLater ? $"{it.From} · {ZoneOf(it)} — {it.Later}" : it.From + (it.Detail.Length > 0 ? " · " + it.Detail : "");
+                var src = new TextBlock { Text = from, Foreground = Hint, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), ToolTip = it.From + (it.Zone.Length > 0 ? " · " + it.Zone : "") + (it.Detail.Length > 0 ? " · " + it.Detail : "") + (it.Later.Length > 0 ? "\n" + it.Later : "") };
                 Grid.SetColumn(src, 2);
                 g.Children.Add(src);
                 FrameworkElement right;
-                if (!checkedNow)
+                if (isLater && !have) right = TagOf("LATER", Hint, Line, null);
+                else if (!checkedNow)
                     right = it.Looted
                         ? TagOf("LOOTED · your log saw it", Green, HaveLine, null)
                         : new TextBlock { Text = it.Part, Foreground = Faint, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -865,6 +870,12 @@ public partial class QuestLinesView : UserControl
                 var cleared = held.Select(r => ZoneOf(r.Item)).Distinct().Where(z => z != "Anywhere" && todo.All(r => ZoneOf(r.Item) != z)).ToList();
                 Zone("In hand", $"{held.Count} item{(held.Count == 1 ? "" : "s")}" + (cleared.Count > 0 ? " — nothing left to do in " + string.Join(", ", cleared) : ""), Faint);
                 foreach (var r in held) RowOf(r, true);
+            }
+            if (later.Count > 0)
+            {
+                Zone("Only during the quest", $"{later.Count} item{(later.Count == 1 ? "" : "s")} — cannot be gathered ahead", Faint);
+                var laterRows = dump is null ? later.Select(i => new QuestPrefarm.Row(i, 0, "", "")).ToList() : QuestPrefarm.Check(q, later, dump, Done);
+                foreach (var r in laterRows) RowOf(r, false, true);
             }
             body.Children.Add(new Border { BorderBrush = Rule, BorderThickness = new Thickness(0, 1, 0, 0), Child = list });
 

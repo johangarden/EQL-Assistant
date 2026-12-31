@@ -13,16 +13,18 @@ namespace EQLOverlay.Services;
 /// hand-in from one that is always up; such a drop is listed like any other.</summary>
 public static class QuestPrefarm
 {
-    /// <summary>How: kill · loot · buy · forage · ground · pickpocket · bring.</summary>
+    /// <summary>How: kill · loot · buy · forage · ground · pickpocket · make · quest · bring.</summary>
+    /// <param name="Later">Not "" = the drop of a mob the quest itself calls (the step's Spawned):
+    /// listed, never counted — it cannot be gathered ahead.</param>
     public sealed record Item(string Name, int Need, string How, string From, string Zone, string Detail,
-        string Part, bool Optional, bool Looted);
+        string Part, bool Optional, bool Looted, string Later = "");
 
     public sealed record Row(Item Item, int Have, string Where, string CoveredBy)
     {
         public bool InHand => Have >= Item.Need || CoveredBy.Length > 0;
     }
 
-    private static readonly HashSet<string> WorldKinds = new(StringComparer.OrdinalIgnoreCase) { "buy", "forage", "ground", "pickpocket" };
+    private static readonly HashSet<string> WorldKinds = new(StringComparer.OrdinalIgnoreCase) { "buy", "forage", "ground", "pickpocket", "loot" };
 
     private static IEnumerable<QuestLines.Need> Consumed(QuestLines.Step s) => s.Handin.Concat(s.Bring);
     private static IEnumerable<string> Products(QuestLines.Step s) => s.Make.Concat(s.Get);
@@ -37,20 +39,28 @@ public static class QuestPrefarm
             {
                 string k = QuestLines.Key(n.Name);
                 if (!consumers.TryGetValue(k, out var l)) consumers[k] = l = new();
-                l.Add((s, Math.Max(1, n.Count)));
+                l.Add((s, Math.Max(1, n.Count) * Math.Max(1, s.Times)));
             }
             foreach (var p in s.Loot.Concat(Products(s))) yielded.Add(QuestLines.Key(p));
         }
 
         var items = new List<Item>();
         var at = new Dictionary<string, int>(StringComparer.Ordinal);
-        Item? Make(string name, string how, string from, string zone, string detail, bool looted)
+        Item? Make(string name, string how, string from, string zone, string detail, bool looted, string later = "")
         {
             if (!consumers.TryGetValue(QuestLines.Key(name), out var uses)) return null;   // nothing in the quest asks for it
             var open = uses.Where(u => !done(u.Step)).ToList();
             if (open.Count == 0) return null;                                              // spent
-            return new Item(name, open.Max(u => u.Count), how, from, zone, detail, open[0].Step.Part, open.All(u => u.Step.Optional), looted);
+            // One hand-in of three heads where a footman gives the first: two to farm. A copy an NPC
+            // hands over or a combine makes is not the world's. Several steps that each EAT one (three
+            // pike heads) are a count the guide gives (Supply), never more than the open steps take.
+            string key = QuestLines.Key(name);
+            int given = q.Steps.Count(s => !WorldKinds.Contains(s.Kind) && Products(s).Any(p => QuestLines.Key(p) == key));
+            int count = Sup(key)?.Count ?? 0;
+            int need = count > 0 ? Math.Min(count, open.Sum(u => u.Count)) : Math.Max(1, open.Max(u => u.Count) - given);
+            return new Item(name, need, how, from, zone, detail, open[0].Step.Part, open.All(u => u.Step.Optional), looted, later);
         }
+        QuestLines.Source? Sup(string key) => q.Supply.FirstOrDefault(kv => QuestLines.Key(kv.Key) == key).Value;
 
         foreach (var s in q.Steps)
         {
@@ -59,12 +69,22 @@ public static class QuestPrefarm
             foreach (string name in names)
             {
                 string k = QuestLines.Key(name);
-                if (at.ContainsKey(k)) continue;
-                string how = world ? s.Kind.ToLowerInvariant() : s.KillNames.Any() ? "kill" : "loot";
+                string how = world && !s.KillNames.Any() ? s.Kind.ToLowerInvariant() : s.KillNames.Any() ? "kill" : "loot";
+                if (at.TryGetValue(k, out int first))
+                {
+                    // A second step with the same drop (the six Illegible Scrolls come from four mobs):
+                    // the row names them all, under the first one's zone.
+                    if (how == "kill" && items[first].How == "kill")
+                    {
+                        string more = (s.KillAny.Count > 0 ? JoinOr(s.KillAny) : string.Join(", ", s.Kill)) + (s.Zone.Length > 0 ? " (" + s.Zone + ")" : "");
+                        if (!items[first].From.Contains(more, StringComparison.OrdinalIgnoreCase)) items[first] = items[first] with { From = items[first].From + " · " + more };
+                    }
+                    continue;
+                }
                 string from = how switch
                 {
                     "kill" => "drops from " + (s.KillAny.Count > 0 ? JoinOr(s.KillAny) : string.Join(", ", s.Kill)),
-                    "loot" => "loot",
+                    "loot" => s.Npc.Length > 0 ? "loot from " + s.Npc : "loot",
                     "buy" => "buy",
                     "forage" => "forage",
                     "ground" => "pick up",
@@ -75,7 +95,13 @@ public static class QuestPrefarm
                 int comma = zone.IndexOf(',');
                 if (how == "buy") { detail = zone; zone = ""; }
                 else if (comma > 0) { detail = zone[(comma + 1)..].Trim(); zone = zone[..comma].Trim(); }
-                var item = Make(name, how, from, zone, detail, done(s));
+                string later = s.Spawned;
+                if (Sup(k) is { From.Length: > 0 } placed)      // one forage step, four zones: the guide places each
+                {
+                    how = placed.How; from = placed.From; zone = placed.Zone; detail = "";
+                    if (placed.Later.Length > 0) later = placed.Later;
+                }
+                var item = Make(name, how, from, zone, detail, done(s), later);
                 if (item is null) continue;
                 at[k] = items.Count;
                 items.Add(item);
@@ -87,7 +113,13 @@ public static class QuestPrefarm
             {
                 string k = QuestLines.Key(n.Name);
                 if (yielded.Contains(k) || at.ContainsKey(k)) continue;
-                var item = Make(n.Name, "bring", "bring it — the quest names no source", "", "", false);
+                var sup = Sup(k);
+                string zone = sup?.Zone ?? "", detail = "";
+                int comma = zone.IndexOf(',');
+                if (comma > 0) { detail = zone[(comma + 1)..].Trim(); zone = zone[..comma].Trim(); }
+                var item = sup is null || sup.From.Length == 0
+                    ? Make(n.Name, "bring", "bring it — the quest names no source", "", "", false)
+                    : Make(n.Name, sup.How, sup.From, zone, detail, false, sup.Later);
                 if (item is null) continue;
                 at[k] = items.Count;
                 items.Add(item);
@@ -162,7 +194,7 @@ public static class QuestPrefarm
                     foreach (var n in Consumed(s))
                     {
                         string k = QuestLines.Key(n.Name);
-                        wanted[k] = wanted.GetValueOrDefault(k) + Math.Max(1, n.Count);
+                        wanted[k] = wanted.GetValueOrDefault(k) + Math.Max(1, n.Count) * Math.Max(1, s.Times);
                     }
         }
         var held = new Dictionary<string, List<InventoryStore.CarryRow>>(StringComparer.Ordinal);
@@ -198,7 +230,7 @@ public static class QuestPrefarm
     /// <summary>The tag of a row still to get.</summary>
     public static string Verb(string how) => how switch
     {
-        "buy" => "BUY", "forage" => "FORAGE", "ground" => "PICK UP", "pickpocket" => "STEAL", "bring" => "BRING", _ => "FARM",
+        "buy" => "BUY", "forage" => "FORAGE", "ground" => "PICK UP", "pickpocket" => "STEAL", "bring" => "BRING", "make" => "MAKE", "quest" => "QUEST", _ => "FARM",
     };
 
     private static string JoinOr(IReadOnlyList<string> names) => names.Count switch

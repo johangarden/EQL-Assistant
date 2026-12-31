@@ -3543,7 +3543,7 @@ public partial class App : Application
                     string EL(int sec, string body) => $"[{e0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
                     Check("epics: the epics load as their own pack beside the three notable lines; the shadow knight's 33 steps count 20 — 13 are optional",
                         eq.QuestsIn("epics").Count == 16 && eq.QuestsIn("epics").Select(q => q.Classes[0]).Distinct().Count() == 16
-                        && eq.QuestsIn("epics").Sum(q => q.Steps.Count) == 454
+                        && eq.QuestsIn("epics").Sum(q => q.Steps.Count) == 460
                         && eq.QuestsIn("epics").All(q => q.Classes.Count == 1 && q.Reward.Length > 0 && q.Wiki.StartsWith("https://", StringComparison.Ordinal)
                             && (q.RewardStats.Contains("Slot:", StringComparison.Ordinal) || q.Key == "epic-bst") && q.Steps.All(x => x.Part.Length > 0 && x.Title.Length > 0))
                         && eq.QuestsIn("").Count == 3 && shd.Pack == "epics" && shd.Steps.Count == 33
@@ -3619,9 +3619,9 @@ public partial class App : Application
                         var key = req.First(i => i.Name == "Cell Key");
                         var leech = req.First(i => i.Name == "Soul Leech, Dark Sword of Blood");
                         var bar = req.First(i => i.Name == "Enchanted Platinum Bar");
-                        Check("prefarm: a row says where — \"The Hole, the city bank\" is the zone and the spot, any one of three golems, a purchase is no zone; the optional parts' items are marked",
+                        Check("prefarm: a row says where — \"The Hole, the city bank\" is the zone and the spot, any one of four mobs, a purchase is no zone; the optional parts' items are marked",
                             key is { Zone: "The Hole", Detail: "the city bank", From: "drops from a mimic", How: "kill" }
-                            && leech.From == "drops from Fright, Dread or Terror" && leech.Zone == "Plane of Fear"
+                            && leech.From == "drops from Cazic-Thule, Fright, Dread or Terror" && leech.Zone == "Plane of Fear"
                             && bar is { How: "buy", Zone: "" } && QuestPrefarm.Verb(bar.How) == "BUY"
                             && fresh.Where(i => i.Optional).Select(i => i.Name).Contains("Dusty Tome"));
                         var pRows = InventoryStore.CarryAll(InventoryStore.Parse(PrefarmDemoDump())).Rows;
@@ -3652,9 +3652,27 @@ public partial class App : Application
                         string T9 = ((char)9).ToString();
                         var twoBones = InventoryStore.CarryAll(InventoryStore.Parse("Location" + T9 + "Name" + T9 + "ID" + T9 + "Count" + T9 + "Slots\r\nGeneral2" + T9 + "Bone Fragment" + T9 + "13073" + T9 + "2" + T9 + "0\r\n")).Rows;
                         var short2 = QuestPrefarm.Check(cab, cItems, twoBones, s => pq.IsDone(cab, s)).First(r => r.Item.Name == "Bone Fragment");
-                        Check("prefarm: a consumed item no step yields is yours to bring, with the count its combine asks for — two of eight is not in hand",
-                            bones is { How: "bring", Need: 8 } && short2 is { Have: 2, InHand: false }
+                        Check("prefarm: a consumed item no step yields takes its count from the combine times how often it is done (8 × 7), and its source from the guide — two of 56 is not in hand",
+                            bones is { How: "make", Need: 56, Later.Length: > 0 } && short2 is { Have: 2, InHand: false }
+                            && cItems.First(i => i.Name == "Flask of Bloodwater") is { How: "bring", From: "bring it — the quest names no source" }
                             && pq.Quests.Where(q => QuestLines.IsClassPack(q.Pack)).All(q => QuestPrefarm.Items(q, _ => false).Count > 0));
+                        // The audit against the guides (31 Dec): called mobs, given copies, per-quest counts, placed sources.
+                        QuestPrefarm.Item Pf(string quest, string item) { var aq = pq.Quests.First(q => q.Key == quest); return QuestPrefarm.Items(aq, _ => false).First(i => i.Name == item); }
+                        Check("prefarm: the drop of a mob the quest itself calls is marked — Kyrenna comes for the Cell Key, the key itself is farmed ahead; a temporary skull likewise",
+                            Pf("epic-shd", "Blood of Kyrenna").Later.Contains("Cell Key") && Pf("epic-shd", "Cell Key").Later == ""
+                            && Pf("epic-bst", "Totem of the Wolf").Later.Contains("Scout Rahjiq") && Pf("cab-shd", "Glowing Skull").Later.Contains("temporary")
+                            && Pf("epic-dru", "Pulsing Green Stone").Later.Length > 0 && Pf("epic-clr", "Pearlescent Fragment") is { Need: 4, Later: "", Zone: "Skyfire Mountains" });
+                        Check("prefarm: a copy an NPC gives or a combine makes is not farmed — two of the three heads, nine of the ten pages, one hand, one totem",
+                            Pf("cab-war", "Froglok Head").Need == 2 && Pf("cab-shd", "Page of a Tome").Need == 9
+                            && Pf("cab-mnk", "Iksar Left Hand").Need == 1 && Pf("cab-shm", "Ton Warrior Totem").Need == 1 && Pf("cab-bst", "Battle Plans").Need == 8);
+                        Check("prefarm: the guide's count and place — three pike heads from Grugl, two clays, a forage item under its own zone, a bead under its zone with FARM",
+                            Pf("cab-war", "Raw Pike Head") is { Need: 3, How: "buy", Zone: "Cabilis" } && Pf("cab-shm", "Mendglow Clay") is { Need: 2, Zone: "Burning Woods" }
+                            && Pf("epic-dru", "Ripened Heartfruit") is { How: "forage", Zone: "Greater Faydark" } && Pf("epic-rng", "Sweetened Mudroot").Zone == "Misty Thicket"
+                            && Pf("cab-mnk", "Goblin Scout Beads") is { How: "kill", Zone: "Lake of Ill Omen" } bd && QuestPrefarm.Verb(bd.How) == "FARM"
+                            && QuestPrefarm.Verb(Pf("cab-bst", "Noodles").How) == "MAKE" && Pf("epic-shm", "Marr's Promise").From == "drops from Tabien the Goodly");
+                        Check("prefarm: one item from several steps names every mob — the six scrolls, the two pipes",
+                            Pf("cab-shd", "Illegible Scroll") is { Need: 6 } sc && sc.From.Contains("failed crypt raider") && sc.From.Contains("Spectral Courier (City of Mist)") && sc.From.Contains("a dark ass`t librarian")
+                            && Pf("epic-mnk", "A Metal Pipe") is { Need: 2 } mp && mp.From.Contains("a drolvarg pawbuster (Karnor's Castle)"));
                     }
                     // Names the game may spell its own way: a mob's leading article and a question mark never matter.
                     var war = eq.Quests.First(q => q.Key == "epic-war");
