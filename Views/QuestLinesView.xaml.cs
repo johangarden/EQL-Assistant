@@ -79,7 +79,7 @@ public partial class QuestLinesView : UserControl
             if (_pack.Equals(value, StringComparison.OrdinalIgnoreCase)) return;
             _pack = value;
             _selected = null;
-            _lens = QuestLines.IsClassPack(value) ? "mine" : "all";
+            _lens = "all";
             _class = "";
             _othersOpen = false;
             _partFlips.Clear();
@@ -220,7 +220,6 @@ public partial class QuestLinesView : UserControl
         Pills.Children.Clear();
         foreach (var (id, label, tip) in new[]
         {
-            ("mine", "Fits my combo", "Lines a class in your /who combo can do (any-class lines always fit)"),
             ("tracked", "★ Tracked", "Lines you starred"),
         })
         {
@@ -287,7 +286,7 @@ public partial class QuestLinesView : UserControl
         NoticeText.Text = notice;
         NoticeBox.Visibility = notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         BuildBadges(all, mine);
-        var quests = all.Where(q => _class.Length > 0 ? OfClass(q, _class) : _lens switch
+        var quests = all.Where(q => _class.Length > 0 ? OfClass(q, _class) : (Grouped ? "mine" : _lens) switch
         {
             "mine" => Fits(q, mine),
             "tracked" => _lines.IsTracked(q),
@@ -383,7 +382,7 @@ public partial class QuestLinesView : UserControl
             ListHost.Children.Add(card);
         }
         // The classes outside your combo, folded to one line each (epics: fifteen classes, three yours).
-        var others = _lens == "mine" ? all.Where(q => !quests.Contains(q)).ToList() : new List<QuestLines.Quest>();
+        var others = Grouped ? all.Where(q => !quests.Contains(q)).ToList() : new List<QuestLines.Quest>();
         if (others.Count > 0)
         {
             bool open = _othersOpen || quests.Count == 0 || others.Any(q => q.Key == _selected);
@@ -1188,6 +1187,11 @@ public partial class QuestLinesView : UserControl
     internal IEnumerable<string> DetailTextsForTest => DetailHost.Children.OfType<FrameworkElement>().SelectMany(TextsOf);
     internal string NoticeForTest => NoticeBox.Visibility == Visibility.Visible ? NoticeText.Text : "";
     internal void SetLensForTest(string lens) { _lens = lens; _class = ""; Refresh(); }
+    internal void OpenOthersForTest() { _othersOpen = true; Refresh(); }
+    internal IEnumerable<string> PillsForTest => Pills.Children.OfType<Border>().Select(b => (b.Child as TextBlock)?.Text ?? "");
+    /// <summary>A class pack under ALL: your /who combo's quests as cards, the other classes folded to a line each
+    /// — it is how the pack always reads, there is no "Fits my combo" pill (owner, 31 Dec).</summary>
+    private bool Grouped => _class.Length == 0 && (_lens == "mine" || (_lens == "all" && QuestLines.IsClassPack(_pack)));
     internal void FlipPartForTest(string questKey, string part) { if (!_partFlips.Add(questKey + "|" + part)) _partFlips.Remove(questKey + "|" + part); Refresh(); }
     private static IEnumerable<string> TextsOf(DependencyObject root)
     {

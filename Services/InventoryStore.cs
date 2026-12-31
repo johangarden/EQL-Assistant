@@ -443,6 +443,36 @@ public static class InventoryStore
     public static List<(string Label, bool In)> Coverage(Dump dump) =>
         StorageDefs.Select(d => (d.Label, dump.Covered.Contains(d.Key) || (d.Key == "hoard" && dump.HasExtraItemSection))).ToList();
 
+    /// <summary>The dump card (31 Dec, mock agreed): every storage with whether the dump just written holds it,
+    /// how many items, and — for one it does not hold — when a dump last did.</summary>
+    public sealed record DumpCard(string Name, DateTime When, List<DumpCardRow> Rows);
+    public sealed record DumpCardRow(string Label, bool In, int Items, DateTime? LastSeen);
+
+    /// <param name="lastSeen">Storage key → its last capture BEFORE this dump (the character sheet's memory).</param>
+    public static DumpCard CardOf(Dump dump, string name, DateTime when, IReadOnlyDictionary<string, DateTime>? lastSeen = null)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        void Walk(Entry e, string key)
+        {
+            if (!e.Empty && e.Name.Length > 0) counts[key] = counts.GetValueOrDefault(key) + 1;
+            foreach (var c in e.Children) Walk(c, key);
+        }
+        foreach (var e in dump.Items)
+        {
+            string key = e.Section == PrimarySection ? StorageOfBase(e.Base) : "hoard";   // an extra item table is taken as the hoard
+            if (key.Length > 0) Walk(e, key);
+        }
+        counts["keyring"] = dump.KeyRing.Count;
+        var rows = new List<DumpCardRow>();
+        foreach (var (key, label) in StorageDefs)
+        {
+            bool isIn = dump.Covered.Contains(key) || (key == "hoard" && dump.HasExtraItemSection);
+            rows.Add(new DumpCardRow(label, isIn, isIn ? counts.GetValueOrDefault(key) : 0,
+                !isIn && lastSeen is not null && lastSeen.TryGetValue(key, out var t) && t != default ? t : null));
+        }
+        return new DumpCard(name, when, rows);
+    }
+
     /// <summary>The one-line word on a dump just written: "5 of 7 storages included — missing …".</summary>
     public static string CoverageText(Dump dump)
     {

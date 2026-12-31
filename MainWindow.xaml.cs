@@ -1702,7 +1702,7 @@ public partial class MainWindow : Window
                 string logPath = _watcher?.CurrentPath ?? "";
                 var (dName, dServer) = ProfileOfLog(logPath);
                 string? dPath = logPath.Length == 0 ? null : InventoryStore.FindDumpFile(InventoryStore.EqRootOf(logPath), dName, dServer);
-                if (dPath is not null && File.Exists(dPath)) _vm.Flash(InventoryStore.CoverageText(InventoryStore.Parse(File.ReadAllText(dPath))));
+                if (dPath is not null && File.Exists(dPath)) ShowDumpCard(dPath, dName, dServer);
             }
             catch (Exception ex) { Log.Info("Dump coverage: " + ex.Message); }
         }
@@ -2953,6 +2953,39 @@ public partial class MainWindow : Window
         _crawlTimer.Stop();
         _crawlTimer.Start();
     }
+
+    private Views.DumpCardWindow? _dumpCardWin;
+
+    /// <summary>"/outputfile inventory" just wrote a dump: the card says which storages it holds — and the
+    /// ones it does hold are remembered as captured now, the way the Tools pages remember them.</summary>
+    private void ShowDumpCard(string path, string name, string server)
+    {
+        var dump = InventoryStore.Parse(File.ReadAllText(path));
+        DateTime stamp = File.GetLastWriteTime(path);
+        string key = $"{name}_{server}".ToLowerInvariant();
+        var seen = _configService.LoadSectionTimes(key);
+        var card = InventoryStore.CardOf(dump, name, stamp, seen);
+        bool changed = false;
+        foreach (var (k, _) in InventoryStore.StorageDefs)
+            if ((dump.Covered.Contains(k) || (k == "hoard" && dump.HasExtraItemSection)) && (!seen.TryGetValue(k, out var t) || t < stamp)) { seen[k] = stamp; changed = true; }
+        if (changed) _configService.SaveSectionTimes(key, seen);
+        if (_dumpCardWin is null)
+        {
+            _dumpCardWin = new Views.DumpCardWindow();
+            _dumpCardWin.Closed += (_, _) => _dumpCardWin = null;
+        }
+        _dumpCardWin.Show(card);
+        Log.Info("Dump card: " + InventoryStore.CoverageText(dump));
+    }
+
+    /// <summary>Render pages `dumpcard` / `dumpcard:full`: a dump with the depot and the hoard closed / everything open.</summary>
+    internal static InventoryStore.DumpCard DumpCardDemo(bool full) => new("Thorrak", new DateTime(2026, 12, 31, full ? 16 : 16, full ? 47 : 42, 0), new()
+    {
+        new("Worn", true, 23, null), new("Bags", true, 96, null), new("Bank", true, 188, null), new("Shared bank", true, 14, null),
+        full ? new("Depot", true, 201, null) : new("Depot", false, 0, new DateTime(2026, 12, 27, 21, 10, 0)),
+        full ? new("Dragon's Hoard", true, 42, null) : new("Dragon's Hoard", false, 0, null),
+        new("Exaltations & storage", true, 91, null),
+    });
 
     private void ShowLevelUp(int level)
     {
