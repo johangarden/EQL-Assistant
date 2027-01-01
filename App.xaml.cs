@@ -3698,6 +3698,20 @@ public partial class App : Application
                             left.Select(l => (l.Item, l.Spare)).OrderBy(x => x.Item).SequenceEqual(new[] { ("Cell Key", 1), ("Decrepit Hide", 2), ("Drake Spine", 1) })
                             && left.First(l => l.Item == "Cell Key") is { Held: 2, Wanted: 1, Quest: "Shadow Knight Epic" } gb && gb.Rows.Select(r => r.Location).SequenceEqual(new[] { "Bank2", "Bank3" })
                             && left.First(l => l.Item == "Drake Spine").Why == "every step that takes it is done");
+                        {
+                            var goneNow = new Dictionary<string, int> { [QuestLines.Key("Drake Spine")] = 1, [QuestLines.Key("Decrepit Hide")] = 1 };
+                            var leftGone = QuestPrefarm.Leftovers(pq.Quests, pq.QuestsIn("epics"), (q, s) => pq.IsDone(q, s), q => pq.IsComplete(q), lRows, goneNow);
+                            Check("left-over: an item destroyed since the dump leaves the list, one of several destroyed is one spare less and says so",
+                                leftGone.Select(l => (l.Item, l.Spare)).OrderBy(x => x.Item).SequenceEqual(new[] { ("Cell Key", 1), ("Decrepit Hide", 1) })
+                                && leftGone.First(l => l.Item == "Decrepit Hide").Why.EndsWith("1 destroyed since the dump", StringComparison.Ordinal));
+                            string dqPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eql-destroyed-" + Guid.NewGuid().ToString("N") + ".json");
+                            var dq = new QuestLines(new ConfigService(), null, dqPath);
+                            dq.ProcessLine("[Fri Jan 01 15:29:20 2027] You successfully destroyed 1 Cell Key.");
+                            Check("left-over: the destroy lines the log printed after the dump are counted, the ones before it are not",
+                                dq.DestroyedSince(new DateTime(2027, 1, 1, 15, 0, 0)).GetValueOrDefault(QuestLines.Key("Cell Key")) == 1
+                                && dq.DestroyedSince(new DateTime(2027, 1, 1, 16, 0, 0)).Count == 0);
+                            try { System.IO.File.Delete(dqPath); } catch { }
+                        }
                         // Counts and things no step yields — the Trials of Cabilis.
                         var cab = pq.Quests.First(q => q.Key == "cab-war");
                         var cItems = QuestPrefarm.Items(cab, s => pq.IsDone(cab, s));

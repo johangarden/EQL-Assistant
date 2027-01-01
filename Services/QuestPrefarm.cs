@@ -186,7 +186,7 @@ public static class QuestPrefarm
     /// while either wants it. Worn copies are in use and never counted.</summary>
     public static List<Leftover> Leftovers(IReadOnlyList<QuestLines.Quest> all, IReadOnlyList<QuestLines.Quest> pack,
         Func<QuestLines.Quest, QuestLines.Step, bool> done, Func<QuestLines.Quest, bool> complete,
-        IEnumerable<InventoryStore.CarryRow> rows)
+        IEnumerable<InventoryStore.CarryRow> rows, IReadOnlyDictionary<string, int>? gone = null)
     {
         var wanted = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var q in all)
@@ -219,11 +219,14 @@ public static class QuestPrefarm
                 {
                     string k = QuestLines.Key(name);
                     if (!consumed.Contains(k) || !seen.Add(k) || !held.TryGetValue(k, out var at)) continue;
-                    int have = at.Sum(r => Math.Max(1, r.Count)), want = wanted.GetValueOrDefault(k);
+                    // The dump is a snapshot: what the log saw destroyed since is no longer there.
+                    int lost = gone is not null && gone.TryGetValue(k, out int g) ? g : 0;
+                    int have = Math.Max(0, at.Sum(r => Math.Max(1, r.Count)) - lost), want = wanted.GetValueOrDefault(k);
                     if (have <= want) continue;
                     string why = want > 0 ? $"you hold {have}, the open steps still want {want}"
                         : complete(q) ? "the quest is done"
                         : "every step that takes it is done";
+                    if (lost > 0) why += $" · {lost} destroyed since the dump";
                     result.Add(new Leftover(name, have - want, have, want, q.Name, why, at));
                 }
         }

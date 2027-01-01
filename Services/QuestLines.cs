@@ -719,6 +719,28 @@ public sealed class QuestLines
             && s.Loot.All(l => set.Contains("loot:" + Key(l)));
     }
 
+    private static readonly Regex DestroyedLineRx = new(@"\] You successfully destroyed (?<n>\d+) (?<item>.+?)\.$", RegexOptions.Compiled);
+
+    /// <summary>Quest items destroyed AFTER a moment (1 Jan — owner: "deleted the green dragon scales but it
+    /// didn't update the left over items"): the inventory dump is a snapshot, the destroy lines the log
+    /// printed since then are taken off it. Item key → how many; read off the remembered lines' own clocks.</summary>
+    public Dictionary<string, int> DestroyedSince(DateTime since)
+    {
+        var gone = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (string raw in _destroySeen)
+        {
+            var ts = TimestampPrefix.Match(raw);
+            if (!ts.Success || !DateTime.TryParseExact(ts.Groups["ts"].Value,
+                    new[] { "ddd MMM d HH:mm:ss yyyy", "ddd MMM dd HH:mm:ss yyyy" },
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var at) || at <= since) continue;
+            if (DestroyedLineRx.Match(raw) is not { Success: true } m) continue;
+            string k = Key(m.Groups["item"].Value);
+            gone[k] = gone.GetValueOrDefault(k) + Math.Max(1, int.Parse(m.Groups["n"].Value));
+        }
+        return gone;
+    }
+
     private static DateTime LineTime(string rawLine)
     {
         var m = TimestampPrefix.Match(rawLine);
