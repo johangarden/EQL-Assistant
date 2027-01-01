@@ -186,7 +186,8 @@ public static class QuestPrefarm
     /// while either wants it. Worn copies are in use and never counted.</summary>
     public static List<Leftover> Leftovers(IReadOnlyList<QuestLines.Quest> all, IReadOnlyList<QuestLines.Quest> pack,
         Func<QuestLines.Quest, QuestLines.Step, bool> done, Func<QuestLines.Quest, bool> complete,
-        IEnumerable<InventoryStore.CarryRow> rows, IReadOnlyDictionary<string, int>? gone = null)
+        IEnumerable<InventoryStore.CarryRow> rows, IReadOnlyDictionary<string, int>? gone = null,
+        IReadOnlyDictionary<string, int>? gained = null)
     {
         var wanted = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var q in all)
@@ -218,8 +219,12 @@ public static class QuestPrefarm
                 foreach (string name in s.Loot.Concat(Products(s)))
                 {
                     string k = QuestLines.Key(name);
-                    if (!consumed.Contains(k) || !seen.Add(k) || !held.TryGetValue(k, out var at)) continue;
-                    // The dump is a snapshot: what the log saw destroyed or handed in since is no longer there.
+                    if (!consumed.Contains(k) || !seen.Add(k)) continue;
+                    // The dump is a snapshot: what the log saw looted since is there as well, what it saw
+                    // destroyed or handed in since is no longer there.
+                    int fresh = gained is not null && gained.TryGetValue(k, out int gn) ? gn : 0;
+                    if (!held.TryGetValue(k, out var at)) { if (fresh == 0) continue; at = new(); }
+                    if (fresh > 0) at = at.Append(new InventoryStore.CarryRow(name, "", "looted since the dump", fresh, "loot", 0)).ToList();
                     int lost = gone is not null && gone.TryGetValue(k, out int g) ? g : 0;
                     int have = Math.Max(0, at.Sum(r => Math.Max(1, r.Count)) - lost), want = wanted.GetValueOrDefault(k);
                     if (have <= want) continue;

@@ -257,6 +257,8 @@ public sealed class QuestLines
     public QuestLines(ConfigService config, LootTracker? loot = null, string? progressPathOverride = null)
     {
         _loot = loot;
+        // A quest item kept after the dump changes the left-over list even when no step moves.
+        if (_loot is not null) _loot.Added += e => { if (e.Kind == LootTracker.LootKind.Kept && _handinKeys.Contains(Key(e.Item))) Changed?.Invoke(); };
         _progressPath = progressPathOverride ?? Path.Combine(config.ConfigDirectory, "quest-lines-progress.json");
         LoadQuests();
         foreach (var q in _quests)
@@ -744,6 +746,21 @@ public sealed class QuestLines
             gone[k] = gone.GetValueOrDefault(k) + Math.Max(1, int.Parse(m.Groups["n"].Value.Replace(",", "")));
         }
         return gone;
+    }
+
+    /// <summary>Quest items the loot history KEPT after a moment (1 Jan — owner: "the same problem is when
+    /// looting an item"): the dump has not seen them, the left-over list counts them in. Item key → how many.</summary>
+    public Dictionary<string, int> LootedSince(DateTime since)
+    {
+        var got = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (_loot is null) return got;
+        foreach (var e in _loot.Entries)
+        {
+            if (e.Kind != LootTracker.LootKind.Kept || e.When <= since) continue;
+            string k = Key(e.Item);
+            got[k] = got.GetValueOrDefault(k) + Math.Max(1, e.Count);
+        }
+        return got;
     }
 
     private static DateTime LineTime(string rawLine)
