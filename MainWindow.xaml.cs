@@ -1546,7 +1546,15 @@ public partial class MainWindow : Window
         if (_skyHelperWin is not null) { try { _skyHelperWin.Close(); } catch { /* ignore */ } _skyHelperWin = null; }
         if (!_config.Overlay.SkyHelperVisible) return;
         _skyHelper.ShowCompleted = _config.Overlay.SkyHelperShowCompleted;
-        _skyHelperWin = new SkyHelperWindow(_skyHelper, _skyQuests, _configService, _config.Overlay.Opacity, _questLines)
+        _skyHelperWin = new SkyHelperWindow(_skyHelper, _skyQuests, _configService, _config.Overlay.Opacity, _questLines,
+            () =>
+            {
+                string logPath = _watcher?.CurrentPath ?? "";
+                if (logPath.Length == 0) return null;
+                var (name, server) = ProfileOfLog(logPath);
+                return InventoryStore.FindDumpFile(InventoryStore.EqRootOf(logPath), name, server);
+            },
+            () => _combat.CurrentZone)
         {
             OpenSkyRequested = OpenSkyQuests,
             ShowCompletedChanged = on =>
