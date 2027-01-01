@@ -18,13 +18,13 @@
             <!-- Drag handle + title, shown only when unlocked. -->
             <Border x:Name="Header" Background="#E01B2130" CornerRadius="5" Padding="8,3" Margin="0,0,0,4"
                     Visibility="Collapsed" MouseLeftButtonDown="Header_DragMove">
-                <TextBlock x:Name="HeaderText" Text="Quest droppers — con/hit a dropper, or ★ quests to hunt"
+                <TextBlock x:Name="HeaderText" Text="Quest droppers — con or hit a quest mob"
                            Foreground="#9FB4D0" FontWeight="Bold" FontSize="11"/>
             </Border>
 
             <TextBlock x:Name="Placeholder" Foreground="#7F93AD" FontSize="11" Margin="2,2,2,4"
                        Visibility="Collapsed" MaxWidth="300" TextWrapping="Wrap"
-                       Text="Con or hit a mob that drops for a Plane of Sky quest or a notable quest line and its items appear here. ★ quests to keep their hunt list standing."/>
+                       Text="Con or hit a mob that drops for a Plane of Sky quest, a notable quest, an epic or a Trial of Cabilis and its items appear here."/>
 
             <ItemsControl x:Name="LinesControl">
                 <ItemsControl.ItemTemplate>

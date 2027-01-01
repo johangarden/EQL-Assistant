@@ -711,8 +711,12 @@ public partial class App : Application
                 new SkyHelper(helperSky), helperSky, new ConfigService(), 1.0);
             helperWin.Show();
             helperWin.UpdateLayout();
-            if (helperWin.LineTexts.Count == 0)
-                throw new Exception("Sky helper panel rendered no lines for a tracked quest");
+            // No standing hunt list any more: a tracked quest alone says nothing, a sighted dropper opens the card.
+            if (helperWin.LineTexts.Count != 0)
+                throw new Exception("quest droppers panel: a tracked quest still draws a standing list");
+            helperWin.SightForTest(helperSky.Quests.SelectMany(q => q.Items).First(i => i.Mobs.Count > 0).Mobs[0]);
+            if (!helperWin.LineTexts.Contains("IN FRONT OF YOU"))
+                throw new Exception("quest droppers panel: a sighted dropper opens no card");
             helperWin.Close();
 
             // A ★-tracked class quest gets two cards of its own: PREFARM (only what is left) and PROGRESS.
@@ -726,12 +730,15 @@ public partial class App : Application
                 if (ct.Any(t => t == "Drake Spine") || !ct.Any(t => t.Contains(" to get in ")) || tw.LineTexts.Any(t => t.Contains("Shadow Knight Epic")))
                     throw new Exception("tracked cards: a spent item is listed, the count is missing, or the cards panel lists droppers: " + string.Join(" | ", ct));
                 tw.Close();
-                // The droppers panel is its own window: it lists the tracked epic's droppers again and draws no card.
+                // The droppers panel is its own window: no list, no tracked card — only the mob in front of you.
                 var th = TrackedDemo(cards: false);
                 th.Show();
                 th.UpdateLayout();
-                if (!th.LineTexts.Any(t => t.StartsWith("Shadow Knight Epic")) || !th.LineTexts.Any(t => t.StartsWith("HUNTING")) || th.CardTexts.Count > 0)
-                    throw new Exception("tracked cards: the droppers panel lost a tracked epic's hunting list, or draws cards: " + string.Join(" | ", th.LineTexts));
+                if (th.LineTexts.Count > 0 || th.CardTexts.Count > 0)
+                    throw new Exception("tracked cards: the droppers panel lists a tracked epic, or draws cards: " + string.Join(" | ", th.LineTexts));
+                th.SightForTest("Cazic-Thule");
+                if (!th.LineTexts.Contains("IN FRONT OF YOU") || !th.LineTexts.Any(t => t.Contains("Shadow Knight Epic")))
+                    throw new Exception("tracked cards: an epic's dropper in front of you opens no card: " + string.Join(" | ", th.LineTexts));
                 th.Close();
                 if (!new Models.AppConfig().Overlay.TrackedCardsVisible)
                     throw new Exception("tracked cards: the panel is off by default");
@@ -5136,7 +5143,7 @@ public partial class App : Application
         string skyProg = Path.Combine(Path.GetTempPath(), "eql_render_tracked_sky.json");
         try { File.Delete(skyProg); } catch { /* fresh */ }
         var sky = new SkyQuests(cst, new LootTracker(cst), skyProg);
-        var win = new Views.SkyHelperWindow(new SkyHelper(sky), sky, cst, 1.0, tl, () => tDump, () => zone, cards);
+        var win = new Views.SkyHelperWindow(new SkyHelper(sky, tl), sky, cst, 1.0, tl, () => tDump, () => zone, cards);
         win.SetLocked(true);
         return win;
     }
