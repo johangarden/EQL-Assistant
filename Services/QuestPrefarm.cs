@@ -136,8 +136,11 @@ public static class QuestPrefarm
     public static List<Item> WithLedger(IEnumerable<Item> items, Func<string, DateTime?> lastLooted) =>
         items.Select(i => i.LootedAt is null && lastLooted(i.Name) is { } at ? i with { Looted = true, LootedAt = at } : i).ToList();
 
+    /// <summary>How a row's place starts when the copy is known from the log alone.</summary>
+    public const string LootedPrefix = "looted ";
+
     public static List<Row> Check(QuestLines.Quest q, IReadOnlyList<Item> items, IEnumerable<InventoryStore.CarryRow> rows,
-        Func<QuestLines.Step, bool> done)
+        Func<QuestLines.Step, bool> done, IReadOnlyDictionary<string, (int N, DateTime At)>? since = null)
     {
         var have = new Dictionary<string, (int N, string Where)>(StringComparer.Ordinal);
         foreach (var r in rows)
@@ -146,6 +149,16 @@ public static class QuestPrefarm
             string k = QuestLines.Key(r.Name);
             have[k] = have.TryGetValue(k, out var h) ? (h.N + r.Count, h.Where) : (r.Count, r.Location);
         }
+        // The dump is a snapshot: what the log saw looted since counts as held, what it saw destroyed
+        // or handed in since does not. A copy the dump never saw says when it was looted.
+        if (since is not null)
+            foreach (var (k, m) in since)
+            {
+                var cur = have.GetValueOrDefault(k);
+                int n = Math.Max(0, cur.N + m.N);
+                if (n == 0) { have.Remove(k); continue; }
+                have[k] = (n, cur.N > 0 ? cur.Where : LootedPrefix + m.At.ToString("d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+            }
 
         string Covered(string key, HashSet<string> seen)
         {

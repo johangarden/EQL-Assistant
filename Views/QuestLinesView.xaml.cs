@@ -711,7 +711,8 @@ public partial class QuestLinesView : UserControl
         var rows = DumpRows();
         if (rows is null) return null;
         bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
-        return QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done).Where(i => !i.Optional && i.Later.Length == 0).ToList(), rows, Done);
+        return QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done).Where(i => !i.Optional && i.Later.Length == 0).ToList(), rows, Done,
+            _dumpCache is { } dc ? _lines!.HeldSince(dc.Stamp) : null);
     }
 
     /// <summary>The prefarm lists follow the inventory dump like the Sky tab does (owner, 31 Dec: one check
@@ -754,7 +755,7 @@ public partial class QuestLinesView : UserControl
         _prefarmStamp = dumpPath is not null && System.IO.File.Exists(dumpPath) ? System.IO.File.GetLastWriteTime(dumpPath) : default;
         var rows = dump is null
             ? items.Select(i => new QuestPrefarm.Row(i, 0, "", "")).ToList()
-            : QuestPrefarm.Check(q, items, dump, Done);
+            : QuestPrefarm.Check(q, items, dump, Done, _dumpCache is { } dcs ? _lines!.HeldSince(dcs.Stamp) : null);
         bool checkedNow = dump is not null;
         static string ZoneOf(QuestPrefarm.Item i) => i.Zone.Length > 0 ? i.Zone : "Anywhere";
 
@@ -850,6 +851,9 @@ public partial class QuestLinesView : UserControl
                     right = it.Looted
                         ? TagOf("LOOTED" + LootDay(it) + " · no dump to confirm you still hold it", Amber, AmberLine, null)
                         : new TextBlock { Text = it.Part, Foreground = Faint, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210, TextTrimming = TextTrimming.CharacterEllipsis };
+                // Looted after the dump and not seen destroyed or handed in since: yours, with the day.
+                else if (have && r.Where.StartsWith(QuestPrefarm.LootedPrefix, StringComparison.Ordinal))
+                    right = TagOf("LOOTED " + r.Where[QuestPrefarm.LootedPrefix.Length..] + " · after your dump", Green, HaveLine, HaveBg);
                 else if (have) right = TagOf("HAVE · " + r.Where, Green, HaveLine, HaveBg);
                 else if (covered) right = TagOf("COVERED · you hold " + r.CoveredBy, Cyan, PreLine, null);
                 else if (r.Have > 0) right = TagOf($"{r.Have} of {it.Need} · {r.Where}", Amber, AmberLine, null);
