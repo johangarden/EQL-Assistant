@@ -62,7 +62,7 @@ public partial class SkyHelperWindow : Window
     private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows, int In, int Of)? _dump;
     private int _rev;
     /// <summary>Two panels, one class (owner, 1 Jan: the cards had replaced the dropper list and hung on its
-    /// switch): false = the quest droppers (IN FRONT OF YOU + HUNTING), true = the tracked quest cards alone.</summary>
+    /// switch): false = the quest droppers (the IN FRONT OF YOU card), true = the tracked quest cards alone.</summary>
     private readonly bool _cardsMode;
     private string _cardsSig = "";
     private readonly List<string> _cardTexts = new();
@@ -153,6 +153,9 @@ public partial class SkyHelperWindow : Window
     public void ReloadPlacement() => _placement.Reload();
     public void ResetPosition() => _placement.ResetToDefault();
 
+    /// <summary>Test hook: a dropper was just sighted (gated self-test only).</summary>
+    internal void SightForTest(string mob) { _cardMob = mob; _cardAt = DateTime.Now; Refresh(); }
+
     /// <summary>Test hook: the rendered lines (gated self-test only).</summary>
     internal IReadOnlyList<string> LineTexts =>
         (LinesControl.ItemsSource as List<LineVm>)?.Select(l => l.Text).ToList() ?? new();
@@ -164,7 +167,9 @@ public partial class SkyHelperWindow : Window
             _cardMob = null;
 
         var lines = new List<LineVm>();
-        if (!_cardsMode) { BuildCard(lines); BuildHunting(lines); }
+        // No standing HUNTING list (owner, 2 Jan: "drop and rely on the con/hit card") — the Quests window and
+        // the tracked cards say what to get; this panel speaks only about the mob in front of you.
+        if (!_cardsMode) BuildCard(lines);
         LinesControl.ItemsSource = lines;
         if (_cardsMode) BuildTrackedCards();
         bool cards = CardsHost.Children.Count > 0;
@@ -206,52 +211,6 @@ public partial class SkyHelperWindow : Window
         if (items.Count > maxCardItems)
             lines.Add(new LineVm($"+{items.Count - maxCardItems} more — see Needed by isle",
                 HintFg, FontWeights.Normal, 10.5, new Thickness(10, 1, 0, 2)));
-    }
-
-    private void BuildHunting(List<LineVm> lines)
-    {
-        var tracked = _sky.TrackedQuests();
-        // A class quest (epics, Trials of Cabilis) is listed here too; its two cards are a panel of their own.
-        var trackedLines = _lines?.Quests.Where(q => _lines.IsTracked(q) && !_lines.IsComplete(q)).ToList() ?? new List<QuestLines.Quest>();
-        if (tracked.Count == 0 && trackedLines.Count == 0) return;
-
-        int n = tracked.Count + trackedLines.Count;
-        lines.Add(new LineVm(
-            $"HUNTING — {n} QUEST{(n == 1 ? "" : "S")} TRACKED",
-            LabelFg, FontWeights.Bold, 9.5, new Thickness(2, lines.Count > 0 ? 8 : 0, 0, 1)));
-        // ★ quest lines: their open kill-and-loot steps, the mob and the zone.
-        foreach (var q in trackedLines)
-        {
-            lines.Add(new LineVm($"{q.Name}  ·  {(q.Classes.Count > 0 ? string.Join("/", q.Classes) : "any class")}", MobFg,
-                FontWeights.SemiBold, 12, new Thickness(2, 1, 0, 0)));
-            for (int i = 0; i < q.Steps.Count; i++)
-            {
-                var s = q.Steps[i];
-                if (s.Loot.Count == 0 || !s.KillNames.Any()) continue;
-                bool done = _lines!.IsDone(q, s);
-                lines.Add(new LineVm(
-                    $"{string.Join(", ", s.Loot)} — {string.Join(" / ", s.KillNames)}{(s.Zone.Length > 0 ? $" · {s.Zone}" : "")} · step {i + 1}",
-                    done ? DimFg : HintFg, FontWeights.Normal, 11, new Thickness(10, 0, 0, 0),
-                    done ? TextDecorations.Strikethrough : null));
-            }
-        }
-        foreach (var q in tracked)
-        {
-            lines.Add(new LineVm($"{q.Name}  ·  {SkyHelper.Abbr(q.Class)}", MobFg,
-                FontWeights.SemiBold, 12, new Thickness(2, 1, 0, 0)));
-            foreach (var it in q.Items)
-            {
-                int held = _sky.AllocatedHeld(q, it);
-                bool done = held >= it.Count;
-                string who = it.Mobs.Count > 0 ? string.Join(" / ", it.Mobs) : it.Who;
-                string count = it.Count > 1 ? $" {held}/{it.Count}" : "";
-                lines.Add(new LineVm(
-                    $"{it.Name}{count} — {who}{(it.Where.Length > 0 ? $" · {it.Where}" : "")}",
-                    done ? DimFg : HintFg, FontWeights.Normal, 11,
-                    new Thickness(10, 0, 0, 0),
-                    done ? TextDecorations.Strikethrough : null));
-            }
-        }
     }
 
     // ---------------------------------------------------------------- tracked class quests: two cards each
