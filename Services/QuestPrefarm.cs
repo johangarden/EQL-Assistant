@@ -219,14 +219,14 @@ public static class QuestPrefarm
                 {
                     string k = QuestLines.Key(name);
                     if (!consumed.Contains(k) || !seen.Add(k) || !held.TryGetValue(k, out var at)) continue;
-                    // The dump is a snapshot: what the log saw destroyed since is no longer there.
+                    // The dump is a snapshot: what the log saw destroyed or handed in since is no longer there.
                     int lost = gone is not null && gone.TryGetValue(k, out int g) ? g : 0;
                     int have = Math.Max(0, at.Sum(r => Math.Max(1, r.Count)) - lost), want = wanted.GetValueOrDefault(k);
                     if (have <= want) continue;
                     string why = want > 0 ? $"you hold {have}, the open steps still want {want}"
                         : complete(q) ? "the quest is done"
                         : "every step that takes it is done";
-                    if (lost > 0) why += $" · {lost} destroyed since the dump";
+                    if (lost > 0) why += $" · {lost} destroyed or handed in since the dump";
                     result.Add(new Leftover(name, have - want, have, want, q.Name, why, at));
                 }
         }

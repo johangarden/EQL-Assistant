@@ -657,7 +657,7 @@ public partial class QuestLinesView : UserControl
             return;
         }
         var left = QuestPrefarm.Leftovers(_lines!.Quests, pack, (q, s) => _lines.IsDone(q, s), q => _lines.IsComplete(q), rows,
-            _dumpCache is { } dc ? _lines.DestroyedSince(dc.Stamp) : null);
+            _dumpCache is { } dc ? _lines.GoneSince(dc.Stamp) : null);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         string stamp = _dumpCache is { } c ? c.Stamp.ToString("d MMM, HH:mm", inv) : "?";
         hint.Text = left.Count == 0

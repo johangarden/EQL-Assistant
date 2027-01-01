@@ -715,7 +715,7 @@ these, so merged cross-machine history survives a reset).
   beyond what open steps still consume (these packs keep no loot ledger). Only items a step yields AND a step consumes count
   (never a reward, never a Forging Hammer); a finished quest wants nothing, an open one everything its undone steps take —
   optional steps and other classes' quests too; wanted is summed over EVERY quest of the engine; worn copies never count. A
-  block per quest, each item with every place and the reason. A click on a quest card leaves it. DESTROYED SINCE THE DUMP (1 Jan): "You successfully destroyed N X." lines the log printed after the dump's clock are taken off its count (`QuestLines.DestroyedSince`, read off the remembered lines) — the list follows a delete at once, no new dump needed; hand-ins after the dump are not taken off yet. Render `quests:epics:left`.
+  block per quest, each item with every place and the reason. A click on a quest card leaves it. DESTROYED SINCE THE DUMP (1 Jan): "You successfully destroyed N X." lines the log printed after the dump's clock are taken off its count and so are the offers of a completed trade (`QuestLines.GoneSince`, read off the remembered destroy and offer lines) — the list follows a delete or a hand-in at once, no new dump needed; what a combine ate after the dump is not taken off. Render `quests:epics:left`.
 - **Minimized meter** (29 Dec, mock agreed): the header's fold key (chevron, gold while minimized,
   `MeterMinimized`, carried through the Manager's save) leaves the title, the clock line and ONE bar — your
   total in SOLO, your own row with its rank ("#2 Thorrak") in GROUP. `MeterWindow.ApplyMinimized` owns every

@@ -3703,13 +3703,18 @@ public partial class App : Application
                             var leftGone = QuestPrefarm.Leftovers(pq.Quests, pq.QuestsIn("epics"), (q, s) => pq.IsDone(q, s), q => pq.IsComplete(q), lRows, goneNow);
                             Check("left-over: an item destroyed since the dump leaves the list, one of several destroyed is one spare less and says so",
                                 leftGone.Select(l => (l.Item, l.Spare)).OrderBy(x => x.Item).SequenceEqual(new[] { ("Cell Key", 1), ("Decrepit Hide", 1) })
-                                && leftGone.First(l => l.Item == "Decrepit Hide").Why.EndsWith("1 destroyed since the dump", StringComparison.Ordinal));
+                                && leftGone.First(l => l.Item == "Decrepit Hide").Why.EndsWith("1 destroyed or handed in since the dump", StringComparison.Ordinal));
                             string dqPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eql-destroyed-" + Guid.NewGuid().ToString("N") + ".json");
                             var dq = new QuestLines(new ConfigService(), null, dqPath);
                             dq.ProcessLine("[Fri Jan 01 15:29:20 2027] You successfully destroyed 1 Cell Key.");
                             Check("left-over: the destroy lines the log printed after the dump are counted, the ones before it are not",
-                                dq.DestroyedSince(new DateTime(2027, 1, 1, 15, 0, 0)).GetValueOrDefault(QuestLines.Key("Cell Key")) == 1
-                                && dq.DestroyedSince(new DateTime(2027, 1, 1, 16, 0, 0)).Count == 0);
+                                dq.GoneSince(new DateTime(2027, 1, 1, 15, 0, 0)).GetValueOrDefault(QuestLines.Key("Cell Key")) == 1
+                                && dq.GoneSince(new DateTime(2027, 1, 1, 16, 0, 0)).Count == 0);
+                            dq.ProcessLine("[Fri Jan 01 15:40:01 2027] You offered 1 Cell Key to Caradon.");
+                            bool notYet = dq.GoneSince(new DateTime(2027, 1, 1, 15, 30, 0)).Count == 0;
+                            dq.ProcessLine("[Fri Jan 01 15:40:03 2027] You complete the trade with Caradon.");
+                            Check("left-over: an item handed in after the dump is gone too — once the trade completes, not on the offer alone",
+                                notYet && dq.GoneSince(new DateTime(2027, 1, 1, 15, 30, 0)).GetValueOrDefault(QuestLines.Key("Cell Key")) == 1);
                             try { System.IO.File.Delete(dqPath); } catch { }
                         }
                         // Counts and things no step yields — the Trials of Cabilis.
