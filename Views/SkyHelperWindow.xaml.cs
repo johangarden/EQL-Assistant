@@ -57,9 +57,22 @@ public partial class SkyHelperWindow : Window
     private static readonly Brush NeedFg = Freeze("#E8C15A");
     private static readonly Brush HaveFg = Freeze("#66BB6A");
 
-    public SkyHelperWindow(SkyHelper helper, SkyQuests sky, ConfigService configService, double opacity, QuestLines? lines = null)
+    private readonly Func<string?>? _dumpFile;
+    private readonly Func<string>? _zone;
+    private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows, int In, int Of)? _dump;
+    private int _rev;
+    private string _cardsSig = "";
+    private readonly List<string> _cardTexts = new();
+
+    /// <summary>Test hook: what the tracked cards say, a line each.</summary>
+    internal IReadOnlyList<string> CardTexts => _cardTexts;
+
+    public SkyHelperWindow(SkyHelper helper, SkyQuests sky, ConfigService configService, double opacity, QuestLines? lines = null,
+        Func<string?>? dumpFile = null, Func<string>? zone = null)
     {
         InitializeComponent();
+        _dumpFile = dumpFile;
+        _zone = zone;
         _helper = helper;
         _sky = sky;
         _lines = lines;
@@ -110,7 +123,7 @@ public partial class SkyHelperWindow : Window
         Refresh(); // Loaded re-runs it; this keeps a never-shown window honest (selftest too)
     }
 
-    private void OnSkyChanged() => Dispatcher.BeginInvoke(() => { if (!_closed) Refresh(); });
+    private void OnSkyChanged() => Dispatcher.BeginInvoke(() => { if (!_closed) { _rev++; Refresh(); } });
 
     public void SetHidden(bool hidden)
     {
@@ -143,11 +156,15 @@ public partial class SkyHelperWindow : Window
         BuildCard(lines);
         BuildHunting(lines);
         LinesControl.ItemsSource = lines;
+        BuildTrackedCards();
+        bool cards = CardsHost.Children.Count > 0;
 
-        Placeholder.Visibility = !_locked && lines.Count == 0
+        Placeholder.Visibility = !_locked && lines.Count == 0 && !cards
             ? Visibility.Visible : Visibility.Collapsed;
+        // The line card is there for its lines, or as the drag handle while unlocked.
+        RootBorder.Visibility = lines.Count > 0 || !_locked ? Visibility.Visible : Visibility.Collapsed;
 
-        bool show = !_hidden && !_closed && (lines.Count > 0 || !_locked);
+        bool show = !_hidden && !_closed && (lines.Count > 0 || cards || !_locked);
         if (show && Visibility != Visibility.Visible) Show();
         else if (!show && Visibility == Visibility.Visible) Hide();
     }
@@ -184,7 +201,8 @@ public partial class SkyHelperWindow : Window
     private void BuildHunting(List<LineVm> lines)
     {
         var tracked = _sky.TrackedQuests();
-        var trackedLines = _lines?.Quests.Where(q => _lines.IsTracked(q) && !_lines.IsComplete(q)).ToList() ?? new List<QuestLines.Quest>();
+        // A class quest (epics, Trials of Cabilis) has its own two cards under this one.
+        var trackedLines = _lines?.Quests.Where(q => _lines.IsTracked(q) && !_lines.IsComplete(q) && !QuestLines.IsClassPack(q.Pack)).ToList() ?? new List<QuestLines.Quest>();
         if (tracked.Count == 0 && trackedLines.Count == 0) return;
 
         int n = tracked.Count + trackedLines.Count;
@@ -224,6 +242,209 @@ public partial class SkyHelperWindow : Window
                     done ? TextDecorations.Strikethrough : null));
             }
         }
+    }
+
+    // ---------------------------------------------------------------- tracked class quests: two cards each
+
+    private static readonly Brush CardBg = Freeze("#D6141A24"), CardLine = Freeze("#3A4560"), Gold = Freeze("#E8C25A"), GoldLine = Freeze("#8A7434"),
+        Teal = Freeze("#4FC3C8"), Green = Freeze("#58C08A"), GreenLine = Freeze("#2F6A4A"), NextBg = Freeze("#99183024"), Track = Freeze("#263044"),
+        Ink = Freeze("#E6EDF7"), Sub = Freeze("#9FB4D0"), From = Freeze("#8FA2BD"), Faint = Freeze("#6F8099"), BoxLine = Freeze("#4A5670"), Amber = Freeze("#E8A64A"), Rule = Freeze("#2A3448");
+    private const int MaxPrefarmRows = 12;
+
+    private List<InventoryStore.CarryRow>? DumpRows()
+    {
+        string? path = _dumpFile?.Invoke();
+        if (path is null || !System.IO.File.Exists(path)) { _dump = null; return null; }
+        var t = System.IO.File.GetLastWriteTime(path);
+        if (_dump is not { } c || c.Path != path || c.Stamp != t)
+        {
+            try
+            {
+                var dump = InventoryStore.Parse(System.IO.File.ReadAllText(path));
+                var cov = InventoryStore.Coverage(dump);
+                _dump = (path, t, InventoryStore.CarryAll(dump).Rows, cov.Count(x => x.In), cov.Count);
+            }
+            catch { _dump = null; return null; }
+        }
+        return _dump!.Value.Rows;
+    }
+
+    /// <summary>A zone name as the log and the quest data may both write it: no leading "The", nothing
+    /// after a comma ("The Hole, the city bank") or a " - " tier tail.</summary>
+    internal static string ZoneHead(string zone)
+    {
+        string z = zone.Trim();
+        int cut = z.IndexOf(',');
+        if (cut > 0) z = z[..cut];
+        cut = z.IndexOf(" - ", StringComparison.Ordinal);
+        if (cut > 0) z = z[..cut];
+        if (z.StartsWith("The ", StringComparison.OrdinalIgnoreCase)) z = z[4..];
+        return z.Trim();
+    }
+
+    private void BuildTrackedCards()
+    {
+        var quests = _lines?.Quests.Where(q => QuestLines.IsClassPack(q.Pack) && _lines.IsTracked(q) && !_lines.IsComplete(q)).ToList() ?? new List<QuestLines.Quest>();
+        var rows = quests.Count > 0 ? DumpRows() : null;
+        string zone = _zone?.Invoke() ?? "";
+        string sig = $"{string.Join(",", quests.Select(q => q.Key))}|{_dump?.Stamp.Ticks}|{zone}|{_rev}|{RootBorder.Visibility}";
+        if (sig == _cardsSig) return;
+        _cardsSig = sig;
+        CardsHost.Children.Clear();
+        _cardTexts.Clear();
+        foreach (var q in quests)
+        {
+            if (PrefarmCard(q, rows, zone) is { } pf) CardsHost.Children.Add(pf);
+            CardsHost.Children.Add(ProgressCard(q));
+        }
+    }
+
+    private TextBlock Say(string text, Brush fg, double size, FontWeight? weight = null, Thickness? margin = null)
+    {
+        _cardTexts.Add(text);
+        return new TextBlock { Text = text, Foreground = fg, FontSize = size, FontWeight = weight ?? FontWeights.Normal, Margin = margin ?? default, TextWrapping = TextWrapping.Wrap };
+    }
+
+    private (Border Card, StackPanel Body) CardShell(string kind, string quest, string count, double share, Brush barInk)
+    {
+        var body = new StackPanel();
+        var label = new TextBlock { FontSize = 9.5, FontWeight = FontWeights.Bold };
+        label.Inlines.Add(new System.Windows.Documents.Run(kind) { Foreground = Gold });
+        label.Inlines.Add(new System.Windows.Documents.Run(" · TRACKED") { Foreground = HintFg });
+        body.Children.Add(label);
+        var head = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
+        var right = Say(count, Sub, 11);
+        right.VerticalAlignment = VerticalAlignment.Bottom;
+        DockPanel.SetDock(right, Dock.Right);
+        head.Children.Add(right);
+        _cardTexts.Add(kind + " " + quest);
+        head.Children.Add(new TextBlock { Text = quest, Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        body.Children.Add(head);
+        var bar = new Grid { Height = 4, Margin = new Thickness(0, 6, 0, 4) };
+        double s = Math.Clamp(share, 0, 1);
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(s, GridUnitType.Star) });
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - s, GridUnitType.Star) });
+        var track = new Border { Background = Track, CornerRadius = new CornerRadius(2) };
+        Grid.SetColumnSpan(track, 2);
+        bar.Children.Add(track);
+        if (s > 0) bar.Children.Add(new Border { Background = barInk, CornerRadius = new CornerRadius(2), MinWidth = 3 });
+        body.Children.Add(bar);
+        var card = new Border
+        {
+            Background = CardBg, BorderBrush = CardLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(11, 9, 12, 10), Width = 330, HorizontalAlignment = HorizontalAlignment.Left, Child = body,
+            Margin = new Thickness(0, CardsHost.Children.Count > 0 || RootBorder.Visibility == Visibility.Visible ? 8 : 0, 0, 0),
+        };
+        return (card, body);
+    }
+
+    /// <summary>PREFARM: only what is still to get, by zone, the zone you stand in first — the Quests
+    /// window's own check (the dump, plus what the log saw looted, destroyed or handed in since).</summary>
+    private Border? PrefarmCard(QuestLines.Quest q, List<InventoryStore.CarryRow>? dumpRows, string zone)
+    {
+        bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
+        var items = QuestPrefarm.Items(q, Done).Where(i => !i.Optional && i.Later.Length == 0).ToList();
+        if (items.Count == 0) return null;
+        var rows = QuestPrefarm.Check(q, items, dumpRows ?? new List<InventoryStore.CarryRow>(), Done,
+            _lines!.HeldSince(_dump?.Stamp ?? DateTime.MinValue));
+        int inHand = rows.Count(r => r.InHand);
+        var left = rows.Where(r => !r.InHand).ToList();
+        static string ZoneOf(QuestPrefarm.Item i) => i.Zone.Length > 0 ? i.Zone : "Anywhere";
+        var (card, body) = CardShell("PREFARM", q.Name, $"{inHand} / {rows.Count}", rows.Count == 0 ? 0 : (double)inHand / rows.Count, left.Count == 0 ? Green : Gold);
+
+        var sum = new TextBlock { FontSize = 11, Foreground = Sub, TextWrapping = TextWrapping.Wrap };
+        int zones = left.Select(r => ZoneOf(r.Item)).Distinct().Count();
+        string lead = left.Count == 0 ? "Everything in hand" : $"{inHand} in hand", tail = left.Count == 0 ? " · nothing left to gather" : $" · {left.Count} to get in {zones} zone{(zones == 1 ? "" : "s")}";
+        sum.Inlines.Add(new System.Windows.Documents.Run(lead) { Foreground = Green, FontWeight = FontWeights.SemiBold });
+        sum.Inlines.Add(new System.Windows.Documents.Run(tail));
+        _cardTexts.Add(lead + tail);
+        body.Children.Add(sum);
+
+        string here = ZoneHead(zone);
+        bool Here(string z) => here.Length > 0 && ZoneHead(z).Equals(here, StringComparison.OrdinalIgnoreCase);
+        int shown = 0;
+        foreach (var g in left.GroupBy(r => ZoneOf(r.Item)).OrderByDescending(g => Here(g.Key)))
+        {
+            if (shown >= MaxPrefarmRows) break;
+            bool isHere = Here(g.Key);
+            var zh = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 1) };
+            zh.Children.Add(Say(g.Key.ToUpperInvariant(), isHere ? Gold : Teal, 10, FontWeights.Bold));
+            if (isHere)
+            {
+                _cardTexts.Add("YOU ARE HERE");
+                zh.Children.Add(new Border
+                {
+                    BorderBrush = GoldLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(5, 0, 5, 0), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                    Child = new TextBlock { Text = "YOU ARE HERE", Foreground = Gold, FontSize = 9, FontWeight = FontWeights.Bold },
+                });
+            }
+            body.Children.Add(zh);
+            foreach (var r in g)
+            {
+                if (shown++ >= MaxPrefarmRows) break;
+                var line = new DockPanel { Margin = new Thickness(8, 0, 0, 0) };
+                line.Children.Add(new Border { Width = 10, Height = 10, BorderBrush = BoxLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 3, 6, 0), VerticalAlignment = VerticalAlignment.Top });
+                string name = (r.Item.Need > 1 ? $"×{r.Item.Need} " : "") + r.Item.Name + (r.Have > 0 ? $"  {r.Have} of {r.Item.Need}" : "");
+                line.Children.Add(Say(name, Ink, 12));
+                body.Children.Add(line);
+                string from = r.Item.From + (r.Item.Detail.Length > 0 ? " · " + r.Item.Detail : "");
+                if (from.Length > 0) body.Children.Add(Say(from, From, 10.5, null, new Thickness(24, 0, 0, 2)));
+            }
+        }
+        if (left.Count > shown && shown > 0)
+            body.Children.Add(Say($"+{left.Count - shown} more — see the Quests window", Faint, 10.5, null, new Thickness(8, 4, 0, 0)));
+
+        if (left.Count > 0)
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var foot = _dump is { } d
+                ? Say($"Dump of {d.Stamp.ToString("d MMM, HH:mm", inv)} · {d.In} of {d.Of} storages", d.In < d.Of ? Amber : Faint, 10.5)
+                : Say("No inventory dump — type /outputfile inventory", Amber, 10.5);
+            body.Children.Add(new Border { BorderBrush = Rule, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(0, 5, 0, 0), Margin = new Thickness(0, 8, 0, 0), Child = foot });
+        }
+        return card;
+    }
+
+    /// <summary>PROGRESS: steps done, the part you are in, UP NEXT with who and where, the two steps after it.</summary>
+    private Border ProgressCard(QuestLines.Quest q)
+    {
+        int done = _lines!.DoneCount(q), of = _lines.RequiredCount(q);
+        var (card, body) = CardShell("PROGRESS", q.Name, $"{done} / {of} steps", of == 0 ? 0 : (double)done / of, Green);
+        var open = q.Steps.Where(s => !s.Optional && !_lines.IsDone(q, s)).Take(3).ToList();
+        if (open.Count == 0) return card;
+        var next = open[0];
+        var parts = q.Steps.Select(s => s.Part).Where(p => p.Length > 0).Distinct().ToList();
+        if (next.Part.Length > 0 && parts.Count > 1)
+        {
+            var inPart = q.Steps.Where(s => s.Part == next.Part && !s.Optional).ToList();
+            var pt = new TextBlock { FontSize = 10.5, Foreground = Sub, TextWrapping = TextWrapping.Wrap };
+            string a = $"Part {parts.IndexOf(next.Part) + 1} of {parts.Count} · ", c = $" · {inPart.Count(s => _lines.IsDone(q, s))} / {inPart.Count}";
+            pt.Inlines.Add(new System.Windows.Documents.Run(a));
+            pt.Inlines.Add(new System.Windows.Documents.Run(next.Part) { Foreground = Gold, FontWeight = FontWeights.SemiBold });
+            pt.Inlines.Add(new System.Windows.Documents.Run(c));
+            _cardTexts.Add(a + next.Part + c);
+            body.Children.Add(pt);
+        }
+        static string Who(QuestLines.Step s)
+        {
+            string who = s.KillNames.Any() ? string.Join(" / ", s.KillNames) : string.Join(" / ", s.NpcNames.Where(n => n.Length > 0));
+            return who.Length > 0 && s.Zone.Length > 0 ? who + " · " + s.Zone : who + s.Zone;
+        }
+        var box = new StackPanel();
+        box.Children.Add(Say("UP NEXT", Green, 9.5, FontWeights.Bold));
+        box.Children.Add(Say(next.Title, Brushes.White, 12, FontWeights.SemiBold, new Thickness(0, 1, 0, 0)));
+        if (Who(next).Length > 0) box.Children.Add(Say(Who(next), Sub, 10.5));
+        body.Children.Add(new Border { BorderBrush = GreenLine, BorderThickness = new Thickness(1), Background = NextBg, CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 5, 8, 6), Margin = new Thickness(0, 7, 0, 0), Child = box });
+        foreach (var s in open.Skip(1))
+        {
+            var then = new TextBlock { FontSize = 11, Foreground = From, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 3, 0, 0) };
+            then.Inlines.Add(new System.Windows.Documents.Run("then ") { Foreground = Faint });
+            string t = s.Title + (s.Zone.Length > 0 && !s.Title.Contains(ZoneHead(s.Zone), StringComparison.OrdinalIgnoreCase) ? " · " + s.Zone : "");
+            then.Inlines.Add(new System.Windows.Documents.Run(t));
+            _cardTexts.Add("then " + t);
+            body.Children.Add(then);
+        }
+        return card;
     }
 
     private void BuildContextMenu()

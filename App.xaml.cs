@@ -715,6 +715,27 @@ public partial class App : Application
                 throw new Exception("Sky helper panel rendered no lines for a tracked quest");
             helperWin.Close();
 
+            // A ★-tracked class quest gets two cards of its own: PREFARM (only what is left) and PROGRESS.
+            {
+                var tw = TrackedDemo();
+                tw.Show();
+                tw.UpdateLayout();
+                var ct = tw.CardTexts;
+                if (!ct.Contains("PREFARM Shadow Knight Epic") || !ct.Contains("PROGRESS Shadow Knight Epic") || !ct.Contains("UP NEXT") || !ct.Contains("YOU ARE HERE"))
+                    throw new Exception("tracked cards: a tracked epic shows no PREFARM + PROGRESS card, or no zone marked as yours: " + string.Join(" | ", ct));
+                if (ct.Any(t => t == "Drake Spine") || !ct.Any(t => t.Contains(" to get in ")) || tw.LineTexts.Any(t => t.Contains("Shadow Knight Epic")))
+                    throw new Exception("tracked cards: a spent item is listed, the count is missing, or the old hunting list still names the epic: " + string.Join(" | ", ct));
+                tw.Close();
+                var td = TrackedDemo(allInHand: true);
+                td.Show();
+                td.UpdateLayout();
+                if (!td.CardTexts.Contains("Everything in hand · nothing left to gather") || td.CardTexts.Contains("YOU ARE HERE"))
+                    throw new Exception("tracked cards: everything in hand is not one line: " + string.Join(" | ", td.CardTexts));
+                td.Close();
+                if (Views.SkyHelperWindow.ZoneHead("The Hole, the city bank") != "Hole" || Views.SkyHelperWindow.ZoneHead("The Plane of Hate - Solo 4 (Refined)") != "Plane of Hate")
+                    throw new Exception("tracked cards: a zone's tail or article is not folded away");
+            }
+
             // Fight History embeds the timeline view — constructing it proves
             // the UserControl resolves its theme resources on its own (a
             // parse-time StaticResource crash once hid exactly here).
@@ -5079,6 +5100,38 @@ public partial class App : Application
     /// <summary>The tab-separated inventory dump behind the Tools demo (real item names, so the wiki table knows them).</summary>
     /// <summary>A shadow knight's bags for the prefarm render and checks: the Ghoulbane, the Cell Key in the
     /// bank, the Decrepit Sheath (its three pieces are behind it) and the optional part's Dusty Tome.</summary>
+    /// <summary>The tracked-quest cards on a scratch progress file (render page "tracked", and the suite):
+    /// a shadow knight's epic ★-tracked, three pieces handed in, the prefarm demo dump, standing in the
+    /// zone of the last item still to get.</summary>
+    internal static Views.SkyHelperWindow TrackedDemo(bool allInHand = false)
+    {
+        string tPath = Path.Combine(Path.GetTempPath(), "eql_render_tracked.json");
+        try { File.Delete(tPath); } catch { /* fresh */ }
+        var cst = new ConfigService();
+        var tl = new QuestLines(cst, null, tPath);
+        var t0 = DateTime.Now.AddHours(-5);
+        string RL(int sec, string body) => $"[{t0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
+        foreach (var it in new[] { "Drake Spine", "Decrepit Hide", "Enchanted Platinum Bar" }) tl.ProcessLine(RL(1200, $"You offered 1 {it} to Teydar."));
+        tl.ProcessLine(RL(1202, "You complete the trade with Teydar."));
+        var shd = tl.Quests.First(q => q.Key == "epic-shd");
+        tl.SetTracked(shd, true);
+        string tDump = Path.Combine(Path.GetTempPath(), "eql_render_tracked-Inventory.txt");
+        var need = QuestPrefarm.Items(shd, s => tl.IsDone(shd, s)).Where(i => !i.Optional && i.Later.Length == 0).ToList();
+        string T = ((char)9).ToString();
+        File.WriteAllText(tDump, allInHand
+            ? "Location" + T + "Name" + T + "ID" + T + "Count" + T + "Slots\r\n" + string.Join("\r\n", need.Select((i, n) => $"Bank{n + 1}" + T + i.Name + T + "1" + T + i.Need + T + "0")) + "\r\n"
+            : PrefarmDemoDump());
+        File.SetLastWriteTime(tDump, DateTime.Now.AddHours(-3));
+        var rows = InventoryStore.CarryAll(InventoryStore.Parse(File.ReadAllText(tDump))).Rows;
+        string zone = QuestPrefarm.Check(shd, need, rows, s => tl.IsDone(shd, s)).LastOrDefault(r => !r.InHand && r.Item.Zone.Length > 0)?.Item.Zone ?? "";
+        string skyProg = Path.Combine(Path.GetTempPath(), "eql_render_tracked_sky.json");
+        try { File.Delete(skyProg); } catch { /* fresh */ }
+        var sky = new SkyQuests(cst, new LootTracker(cst), skyProg);
+        var win = new Views.SkyHelperWindow(new SkyHelper(sky), sky, cst, 1.0, tl, () => tDump, () => zone);
+        win.SetLocked(true);
+        return win;
+    }
+
     internal static string PrefarmDemoDump()
     {
         string T = ((char)9).ToString();
@@ -8634,6 +8687,13 @@ public partial class App : Application
             win.Show();
             win.ShowMotesForTest(page.EndsWith(":open", StringComparison.OrdinalIgnoreCase) ? "New Sebilis Expedition 4 (Refined)" : "");
             try { File.Delete(lp); } catch { /* temp */ }
+            mgr = win;
+        }
+        else if (page.Equals("tracked", StringComparison.OrdinalIgnoreCase) || page.Equals("tracked:done", StringComparison.OrdinalIgnoreCase))
+        {
+            // The tracked-quest cards: PREFARM (what is left, by zone) + PROGRESS / everything in hand.
+            var win = TrackedDemo(page.EndsWith(":done", StringComparison.OrdinalIgnoreCase));
+            win.Show();
             mgr = win;
         }
         else if (page.Equals("dumpcard", StringComparison.OrdinalIgnoreCase) || page.Equals("dumpcard:full", StringComparison.OrdinalIgnoreCase))

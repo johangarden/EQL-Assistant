@@ -11,6 +11,7 @@
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
 
+    <StackPanel MaxWidth="340">
     <Border x:Name="RootBorder" CornerRadius="8" Padding="10,8,12,10" Background="#D6141A24"
             BorderBrush="#3A4560" BorderThickness="1" MaxWidth="340">
         <StackPanel>
@@ -37,4 +38,7 @@
             </ItemsControl>
         </StackPanel>
     </Border>
+    <!-- A PREFARM and a PROGRESS card per ★-tracked class quest (1 Jan), built in code. -->
+    <StackPanel x:Name="CardsHost"/>
+    </StackPanel>
 </Window>
