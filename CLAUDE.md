@@ -833,13 +833,15 @@ these, so merged cross-machine history survives a reset).
   (Empty slots never counted) or amber ✗ "not in this dump · last seen 27 Dec, 21:10" / "never seen" (the Tools pages' own
   memory, `LoadSectionTimes`, which the card also updates) — and what to open, or "A full dump" in green. Checks in the MAIN suite.
 - **Tracked quest cards** (1 Jan, mock agreed — owner: "tracked quests should have separate cards, a Prefarm card and a progress
-  card"): in the quest droppers panel (`SkyHelperWindow`) a ★-tracked EPIC or TRIAL no longer lists every dropper under HUNTING;
-  it gets two cards of its own under the line card (`CardsHost`, built in code). PREFARM: "17 / 22", a bar, then ONLY what is
+  card"): a ★-tracked EPIC or TRIAL gets two cards of its own (`SkyHelperWindow` in cards mode, `CardsHost`, built in code);
+  the quest droppers panel still lists its droppers under HUNTING. PREFARM: "17 / 22", a bar, then ONLY what is
   still to get, by zone, the zone you stand in first and tagged YOU ARE HERE (`ZoneHead` folds "The", a comma tail, a " - " tier
   tail), twelve rows at most, the dump's day and storage count as its foot — the Quests window's own check (`QuestPrefarm.Check`
   with `HeldSince`); everything in hand = one line. PROGRESS: steps done, the part you are in, UP NEXT with who and where, the two
-  steps after. Rebuilt only when the tracked set, the dump's clock, the zone or the quest engine moved (`_cardsSig`). The line card
-  hides when it has no lines and the panel is locked. Sky and Notable quests keep the HUNTING list. Render `tracked` /
+  steps after. Rebuilt only when the tracked set, the dump's clock, the zone or the quest engine moved (`_cardsSig`). A PANEL OF THEIR OWN
+  (owner, 1 Jan, a day after: the cards had replaced the epic's dropper list and hung on the Quest droppers switch): `SkyHelperWindow` runs in
+  two modes — droppers (IN FRONT OF YOU + HUNTING, every tracked quest, class packs too) and `cards: true` (the cards alone, placement
+  `trackedquests`, ☰ → Panels → "Tracked quest cards", `TrackedCardsVisible`, carried through the Manager's save). Render `tracked` /
   `tracked:done`; checks in the MAIN suite.
 - **No pack notices** (owner, 31 Dec: "remove the amber pre-Kunark warnings"): the epics' and the Trials' `notice` is ""
   in both build scripts, so the amber box above the badges is not drawn; a quest's own `Warning` stays.

@@ -55,6 +55,7 @@ public partial class MainWindow : Window
     private MoteTickerWindow? _moteTickerWin;
     private ConditionsWindow? _conditionsWin;
     private SkyHelperWindow? _skyHelperWin;
+    private SkyHelperWindow? _trackedWin;
     private SkyHelper _skyHelper = null!;
     private SessionStatsWindow? _sessionWin;
     private RemindersWindow? _remindersWin;
@@ -1544,17 +1545,26 @@ public partial class MainWindow : Window
     private void RebuildSkyHelperWindow()
     {
         if (_skyHelperWin is not null) { try { _skyHelperWin.Close(); } catch { /* ignore */ } _skyHelperWin = null; }
+        if (_trackedWin is not null) { try { _trackedWin.Close(); } catch { /* ignore */ } _trackedWin = null; }
+        string? DumpFile()
+        {
+            string logPath = _watcher?.CurrentPath ?? "";
+            if (logPath.Length == 0) return null;
+            var (name, server) = ProfileOfLog(logPath);
+            return InventoryStore.FindDumpFile(InventoryStore.EqRootOf(logPath), name, server);
+        }
+        // The tracked quest cards are their own panel with their own switch and place (owner, 1 Jan).
+        if (_config.Overlay.TrackedCardsVisible)
+        {
+            _trackedWin = new SkyHelperWindow(_skyHelper, _skyQuests, _configService, _config.Overlay.Opacity, _questLines,
+                DumpFile, () => _combat.CurrentZone, cards: true);
+            _trackedWin.Show();
+            _trackedWin.SetLocked(_vm.Locked);
+            _trackedWin.SetHidden(_hidden);
+        }
         if (!_config.Overlay.SkyHelperVisible) return;
         _skyHelper.ShowCompleted = _config.Overlay.SkyHelperShowCompleted;
-        _skyHelperWin = new SkyHelperWindow(_skyHelper, _skyQuests, _configService, _config.Overlay.Opacity, _questLines,
-            () =>
-            {
-                string logPath = _watcher?.CurrentPath ?? "";
-                if (logPath.Length == 0) return null;
-                var (name, server) = ProfileOfLog(logPath);
-                return InventoryStore.FindDumpFile(InventoryStore.EqRootOf(logPath), name, server);
-            },
-            () => _combat.CurrentZone)
+        _skyHelperWin = new SkyHelperWindow(_skyHelper, _skyQuests, _configService, _config.Overlay.Opacity, _questLines)
         {
             OpenSkyRequested = OpenSkyQuests,
             ShowCompletedChanged = on =>
@@ -1566,6 +1576,14 @@ public partial class MainWindow : Window
         _skyHelperWin.Show();
         _skyHelperWin.SetLocked(_vm.Locked);
         _skyHelperWin.SetHidden(_hidden);
+    }
+
+    private void ToggleTrackedCards()
+    {
+        _config.Overlay.TrackedCardsVisible = !_config.Overlay.TrackedCardsVisible;
+        _configService.SaveSettings(_config);
+        RebuildSkyHelperWindow();
+        _vm.Flash(_config.Overlay.TrackedCardsVisible ? "Tracked quest cards on." : "Tracked quest cards off.");
     }
 
     private void ToggleSkyHelper()
@@ -1961,6 +1979,7 @@ public partial class MainWindow : Window
         _moteTickerWin?.SetLocked(_vm.Locked);
         _conditionsWin?.SetLocked(_vm.Locked);
         _skyHelperWin?.SetLocked(_vm.Locked);
+        _trackedWin?.SetLocked(_vm.Locked);
         _factionWin?.SetLocked(_vm.Locked);
         _sessionWin?.SetLocked(_vm.Locked);
         _remindersWin?.SetLocked(_vm.Locked);
@@ -2043,6 +2062,7 @@ public partial class MainWindow : Window
         _moteTickerWin?.SetHidden(_hidden);
         _conditionsWin?.SetHidden(_hidden);
         _skyHelperWin?.SetHidden(_hidden);
+        _trackedWin?.SetHidden(_hidden);
         _factionWin?.SetHidden(_hidden);
         _sessionWin?.SetHidden(_hidden);
         _remindersWin?.SetHidden(_hidden);
@@ -2086,6 +2106,7 @@ public partial class MainWindow : Window
             _moteTickerWin?.SetLocked(false);
             _conditionsWin?.SetLocked(false);
             _skyHelperWin?.SetLocked(false);
+            _trackedWin?.SetLocked(false);
             _factionWin?.SetLocked(false);
             _sessionWin?.SetLocked(false);
             _remindersWin?.SetLocked(false);
@@ -2105,6 +2126,7 @@ public partial class MainWindow : Window
         _moteTickerWin?.ResetPosition();
         _conditionsWin?.ResetPosition();
         _skyHelperWin?.ResetPosition();
+        _trackedWin?.ResetPosition();
         _factionWin?.ResetPosition();
         _sessionWin?.ResetPosition();
         _remindersWin?.ResetPosition();
@@ -2507,6 +2529,7 @@ public partial class MainWindow : Window
         // "Sky droppers", NOT "Sky quest helper": the Quests WINDOW (toolbar !)
         // is a different thing, and the old name kept getting mistaken for it.
         panels.Items.Add(BurgerPanelRow("Quest droppers", ToggleSkyHelper, "Quest droppers", () => _config.Overlay.SkyHelperVisible));
+        panels.Items.Add(BurgerPanelRow("Tracked quest cards (epics, trials)", ToggleTrackedCards, "Quest droppers", () => _config.Overlay.TrackedCardsVisible));
         panels.Items.Add(BurgerPanelRow("Faction helper (race unlocks)", ToggleFactionHelper, "Quest droppers", () => _config.Overlay.FactionHelperVisible));
         panels.Items.Add(BurgerPanelRow("Session stats (XP/AA/motes)", ToggleSessionStats, null, () => _config.Overlay.SessionStatsVisible));
         panels.Items.Add(BurgerPanelRow("Spawn timer", ToggleTimer, "Spawn timer", () => !_timerHidden));
@@ -3229,6 +3252,7 @@ public partial class MainWindow : Window
         try { _moteTickerWin?.Close(); } catch { /* ignore */ }
         try { _conditionsWin?.Close(); } catch { /* ignore */ }
         try { _skyHelperWin?.Close(); } catch { /* ignore */ }
+        try { _trackedWin?.Close(); } catch { /* ignore */ }
         try { _factionWin?.Close(); } catch { /* ignore */ }
         try { _sessionWin?.Close(); } catch { /* ignore */ }
         try { _remindersWin?.Close(); } catch { /* ignore */ }

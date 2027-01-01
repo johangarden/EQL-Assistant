@@ -724,8 +724,17 @@ public partial class App : Application
                 if (!ct.Contains("PREFARM Shadow Knight Epic") || !ct.Contains("PROGRESS Shadow Knight Epic") || !ct.Contains("UP NEXT") || !ct.Contains("YOU ARE HERE"))
                     throw new Exception("tracked cards: a tracked epic shows no PREFARM + PROGRESS card, or no zone marked as yours: " + string.Join(" | ", ct));
                 if (ct.Any(t => t == "Drake Spine") || !ct.Any(t => t.Contains(" to get in ")) || tw.LineTexts.Any(t => t.Contains("Shadow Knight Epic")))
-                    throw new Exception("tracked cards: a spent item is listed, the count is missing, or the old hunting list still names the epic: " + string.Join(" | ", ct));
+                    throw new Exception("tracked cards: a spent item is listed, the count is missing, or the cards panel lists droppers: " + string.Join(" | ", ct));
                 tw.Close();
+                // The droppers panel is its own window: it lists the tracked epic's droppers again and draws no card.
+                var th = TrackedDemo(cards: false);
+                th.Show();
+                th.UpdateLayout();
+                if (!th.LineTexts.Any(t => t.StartsWith("Shadow Knight Epic")) || !th.LineTexts.Any(t => t.StartsWith("HUNTING")) || th.CardTexts.Count > 0)
+                    throw new Exception("tracked cards: the droppers panel lost a tracked epic's hunting list, or draws cards: " + string.Join(" | ", th.LineTexts));
+                th.Close();
+                if (!new Models.AppConfig().Overlay.TrackedCardsVisible)
+                    throw new Exception("tracked cards: the panel is off by default");
                 var td = TrackedDemo(allInHand: true);
                 td.Show();
                 td.UpdateLayout();
@@ -5103,7 +5112,7 @@ public partial class App : Application
     /// <summary>The tracked-quest cards on a scratch progress file (render page "tracked", and the suite):
     /// a shadow knight's epic ★-tracked, three pieces handed in, the prefarm demo dump, standing in the
     /// zone of the last item still to get.</summary>
-    internal static Views.SkyHelperWindow TrackedDemo(bool allInHand = false)
+    internal static Views.SkyHelperWindow TrackedDemo(bool allInHand = false, bool cards = true)
     {
         string tPath = Path.Combine(Path.GetTempPath(), "eql_render_tracked.json");
         try { File.Delete(tPath); } catch { /* fresh */ }
@@ -5127,7 +5136,7 @@ public partial class App : Application
         string skyProg = Path.Combine(Path.GetTempPath(), "eql_render_tracked_sky.json");
         try { File.Delete(skyProg); } catch { /* fresh */ }
         var sky = new SkyQuests(cst, new LootTracker(cst), skyProg);
-        var win = new Views.SkyHelperWindow(new SkyHelper(sky), sky, cst, 1.0, tl, () => tDump, () => zone);
+        var win = new Views.SkyHelperWindow(new SkyHelper(sky), sky, cst, 1.0, tl, () => tDump, () => zone, cards);
         win.SetLocked(true);
         return win;
     }
