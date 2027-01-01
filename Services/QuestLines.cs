@@ -777,6 +777,28 @@ public sealed class QuestLines
         return last is { } t && !GoneSince(t).ContainsKey(key) ? last : null;
     }
 
+    /// <summary>What the log says moved since a moment (the dump's clock): per item key, kept loot minus
+    /// destroys and hand-ins (negative = copies of the dump are gone) and when it was last looted. The
+    /// prefarm list adds it to the dump's count (owner, 1 Jan: "why doesn't it check off stuff I loot?").</summary>
+    public Dictionary<string, (int N, DateTime At)> HeldSince(DateTime since)
+    {
+        var moved = new Dictionary<string, (int N, DateTime At)>(StringComparer.Ordinal);
+        if (_loot is not null)
+            foreach (var e in _loot.Entries)
+            {
+                if (e.Kind != LootTracker.LootKind.Kept || e.When <= since) continue;
+                string k = Key(e.Item);
+                var cur = moved.GetValueOrDefault(k);
+                moved[k] = (cur.N + Math.Max(1, e.Count), e.When > cur.At ? e.When : cur.At);
+            }
+        foreach (var (k, n) in GoneSince(since))
+        {
+            var cur = moved.GetValueOrDefault(k);
+            moved[k] = (cur.N - n, cur.At);
+        }
+        return moved;
+    }
+
     private static DateTime LineTime(string rawLine)
     {
         var m = TimestampPrefix.Match(rawLine);

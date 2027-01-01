@@ -3725,6 +3725,17 @@ public partial class App : Application
                                     keptSeen && lq.LastLooted("Power of Earth") is null);
                                 try { System.IO.File.Delete(ltPath + "-loot.json"); System.IO.File.Delete(ltPath + "-quests.json"); } catch { }
                             }
+                            {
+                                var day2 = new DateTime(2027, 1, 1, 18, 57, 0);
+                                var pfItems = QuestPrefarm.Items(pShd, s => false).Where(i => !i.Optional && i.Later.Length == 0).ToList();
+                                var noRows = new List<InventoryStore.CarryRow>();
+                                var moved = new Dictionary<string, (int N, DateTime At)> { [QuestLines.Key("Cell Key")] = (1, day2) };
+                                var ticked = QuestPrefarm.Check(pShd, pfItems, noRows, s => false, moved).First(r => r.Item.Name == "Cell Key");
+                                var dumpOnly = QuestPrefarm.Check(pShd, pfItems, lRows, s => false).First(r => r.Item.Name == "Cell Key");
+                                var lostAll = QuestPrefarm.Check(pShd, pfItems, lRows, s => false, new Dictionary<string, (int N, DateTime At)> { [QuestLines.Key("Cell Key")] = (-dumpOnly.Have, default) }).First(r => r.Item.Name == "Cell Key");
+                                Check("prefarm: an item looted after the dump is in hand with its day, and a dump copy destroyed since is not",
+                                    ticked is { InHand: true, Where: "looted 1 Jan, 18:57" } && dumpOnly.InHand && lostAll is { Have: 0, InHand: false });
+                            }
                             string dqPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eql-destroyed-" + Guid.NewGuid().ToString("N") + ".json");
                             var dq = new QuestLines(new ConfigService(), null, dqPath);
                             dq.ProcessLine("[Fri Jan 01 15:29:20 2027] You successfully destroyed 1 Cell Key.");
