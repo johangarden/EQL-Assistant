@@ -61,6 +61,9 @@ public partial class SkyHelperWindow : Window
     private readonly Func<string>? _zone;
     private (string Path, DateTime Stamp, List<InventoryStore.CarryRow> Rows, int In, int Of)? _dump;
     private int _rev;
+    /// <summary>Two panels, one class (owner, 1 Jan: the cards had replaced the dropper list and hung on its
+    /// switch): false = the quest droppers (IN FRONT OF YOU + HUNTING), true = the tracked quest cards alone.</summary>
+    private readonly bool _cardsMode;
     private string _cardsSig = "";
     private readonly List<string> _cardTexts = new();
 
@@ -68,18 +71,26 @@ public partial class SkyHelperWindow : Window
     internal IReadOnlyList<string> CardTexts => _cardTexts;
 
     public SkyHelperWindow(SkyHelper helper, SkyQuests sky, ConfigService configService, double opacity, QuestLines? lines = null,
-        Func<string?>? dumpFile = null, Func<string>? zone = null)
+        Func<string?>? dumpFile = null, Func<string>? zone = null, bool cards = false)
     {
         InitializeComponent();
+        _cardsMode = cards;
         _dumpFile = dumpFile;
         _zone = zone;
         _helper = helper;
         _sky = sky;
         _lines = lines;
         if (_lines is not null) _lines.Changed += OnSkyChanged;
-        Title = "EQL Assistant — Quest droppers";
+        Title = _cardsMode ? "EQL Assistant — Tracked quests" : "EQL Assistant — Quest droppers";
+        if (_cardsMode)
+        {
+            HeaderText.Text = "Tracked quests — ★ an epic or a trial";
+            Placeholder.Text = "★ an epic or a Trial of Cabilis in the Quests window and its PREFARM and PROGRESS cards stand here.";
+        }
         Opacity = Math.Clamp(opacity <= 0 ? 1.0 : opacity, 0.1, 1.0);
-        _placement = new PanelPlacement(this, configService, "skyhelper", Anchor.TopRight, 40, 320);
+        _placement = _cardsMode
+            ? new PanelPlacement(this, configService, "trackedquests", Anchor.TopRight, 400, 320)
+            : new PanelPlacement(this, configService, "skyhelper", Anchor.TopRight, 40, 320);
 
         // Named handlers so Closed can unhook them: the anonymous versions
         // outlived the window, and every dropper sighting after a settings
@@ -153,10 +164,9 @@ public partial class SkyHelperWindow : Window
             _cardMob = null;
 
         var lines = new List<LineVm>();
-        BuildCard(lines);
-        BuildHunting(lines);
+        if (!_cardsMode) { BuildCard(lines); BuildHunting(lines); }
         LinesControl.ItemsSource = lines;
-        BuildTrackedCards();
+        if (_cardsMode) BuildTrackedCards();
         bool cards = CardsHost.Children.Count > 0;
 
         Placeholder.Visibility = !_locked && lines.Count == 0 && !cards
@@ -201,8 +211,8 @@ public partial class SkyHelperWindow : Window
     private void BuildHunting(List<LineVm> lines)
     {
         var tracked = _sky.TrackedQuests();
-        // A class quest (epics, Trials of Cabilis) has its own two cards under this one.
-        var trackedLines = _lines?.Quests.Where(q => _lines.IsTracked(q) && !_lines.IsComplete(q) && !QuestLines.IsClassPack(q.Pack)).ToList() ?? new List<QuestLines.Quest>();
+        // A class quest (epics, Trials of Cabilis) is listed here too; its two cards are a panel of their own.
+        var trackedLines = _lines?.Quests.Where(q => _lines.IsTracked(q) && !_lines.IsComplete(q)).ToList() ?? new List<QuestLines.Quest>();
         if (tracked.Count == 0 && trackedLines.Count == 0) return;
 
         int n = tracked.Count + trackedLines.Count;
@@ -466,7 +476,7 @@ public partial class SkyHelperWindow : Window
         var open = new MenuItem { Header = "Open Sky quests…" };
         open.Click += (_, _) => OpenSkyRequested?.Invoke();
         menu.Items.Add(open);
-        RootBorder.ContextMenu = menu;
+        if (!_cardsMode) RootBorder.ContextMenu = menu;
     }
 
     private void ApplyClickThrough()

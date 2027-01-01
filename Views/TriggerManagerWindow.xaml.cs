@@ -2011,6 +2011,7 @@ public partial class TriggerManagerWindow : Window
                 MezPanelVisible = MezPanelVisibleCheck.IsChecked == true,
                 CcSpeak = CcSpeakCheck.IsChecked == true,
                 SkyHelperVisible = SkyHelperVisibleCheck.IsChecked == true,
+                TrackedCardsVisible = _config.Overlay.TrackedCardsVisible, // Panels-toggled — carried through
                 SkyHelperShowCompleted = SkyHelperCompletedCheck.IsChecked == true,
                 FactionHelperVisible = FactionHelperVisibleCheck.IsChecked == true,
                 InterruptNoticeEnabled = InterruptOnCheck.IsChecked == true,

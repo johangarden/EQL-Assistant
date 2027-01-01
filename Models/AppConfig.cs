@@ -194,6 +194,8 @@ public sealed class OverlayConfig
     /// <summary>Whether the Sky quest helper panel is enabled (materializes
     /// only when a dropper is sighted or quests are tracked).</summary>
     public bool SkyHelperVisible { get; set; } = true;
+    /// <summary>The PREFARM + PROGRESS cards of ★-tracked epics and trials — a panel of their own (☰ → Panels).</summary>
+    public bool TrackedCardsVisible { get; set; } = true;
 
     /// <summary>The faction helper card (22 Sep): hits on the races you ★
     /// track on the Character window's Races tab. Materialises on a hit.</summary>
