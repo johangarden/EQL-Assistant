@@ -3709,6 +3709,22 @@ public partial class App : Application
                             Check("left-over: an item looted since the dump counts — one more spare beside the dump's copies, and a row of its own when the dump has none",
                                 leftGot.First(l => l.Item == "Cell Key") is { Held: 3, Spare: 2 } gk && gk.Rows[^1] is { Location: "looted since the dump", Count: 1 }
                                 && leftGot.First(l => l.Item == "Drake Spine") is { Held: 1, Spare: 1 } gs && gs.Rows.Count == 1);
+                            {
+                                var day = new DateTime(2027, 1, 1, 18, 2, 9);
+                                var fromLedger = QuestPrefarm.WithLedger(QuestPrefarm.Items(pShd, s => false), n => n == "Cell Key" ? day : null);
+                                Check("prefarm: an item the loot history kept is LOOTED with its day though no step is marked — the others stay to farm",
+                                    fromLedger.First(i => i.Name == "Cell Key") is { Looted: true, LootedAt: { } ld } && ld == day
+                                    && fromLedger.Count(i => i.Looted) == 1);
+                                string ltPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eql-lastloot-" + Guid.NewGuid().ToString("N"));
+                                var lt = new LootTracker(new ConfigService(), ltPath + "-loot.json");
+                                var lq = new QuestLines(new ConfigService(), lt, ltPath + "-quests.json");
+                                lt.ProcessLine("[Fri Jan 01 18:02:09 2027] --You have looted a Power of Earth from a faerie guard's corpse.--");
+                                bool keptSeen = lq.LastLooted("Power of Earth") == day && lq.LastLooted("Power of Fire") is null;
+                                lq.ProcessLine("[Fri Jan 01 18:05:00 2027] You successfully destroyed 1 Power of Earth.");
+                                Check("prefarm: the loot history names the day an item was kept, and a destroy after it takes the word back",
+                                    keptSeen && lq.LastLooted("Power of Earth") is null);
+                                try { System.IO.File.Delete(ltPath + "-loot.json"); System.IO.File.Delete(ltPath + "-quests.json"); } catch { }
+                            }
                             string dqPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eql-destroyed-" + Guid.NewGuid().ToString("N") + ".json");
                             var dq = new QuestLines(new ConfigService(), null, dqPath);
                             dq.ProcessLine("[Fri Jan 01 15:29:20 2027] You successfully destroyed 1 Cell Key.");
