@@ -763,6 +763,20 @@ public sealed class QuestLines
         return got;
     }
 
+    /// <summary>When the loot history last KEPT this item — null when it never did, or when the log saw the
+    /// item destroyed or handed in after that. The prefarm list's LOOTED tag for an item whose step the
+    /// engine has not marked (1 Jan: a Power of Earth looted before the quest was started — a kill or loot
+    /// step vouches for nothing until then, so the row stayed FARM).</summary>
+    public DateTime? LastLooted(string item)
+    {
+        if (_loot is null) return null;
+        string key = Key(item);
+        DateTime? last = null;
+        foreach (var e in _loot.Entries)
+            if (e.Kind == LootTracker.LootKind.Kept && Key(e.Item) == key && (last is null || e.When > last)) last = e.When;
+        return last is { } t && !GoneSince(t).ContainsKey(key) ? last : null;
+    }
+
     private static DateTime LineTime(string rawLine)
     {
         var m = TimestampPrefix.Match(rawLine);

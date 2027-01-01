@@ -740,7 +740,7 @@ public partial class QuestLinesView : UserControl
     private FrameworkElement? BuildPrefarm(QuestLines.Quest q)
     {
         bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
-        var all = QuestPrefarm.Items(q, Done, s => _lines!.MarkOf(q, s)?.When);
+        var all = QuestPrefarm.WithLedger(QuestPrefarm.Items(q, Done, s => _lines!.MarkOf(q, s)?.When), n => _lines!.LastLooted(n));
         if (all.Count == 0) return null;
         // A mob the quest itself calls cannot be farmed ahead: its drops are listed last, never counted.
         var later = all.Where(i => i.Later.Length > 0 && (_prefarmOptional || !i.Optional)).ToList();

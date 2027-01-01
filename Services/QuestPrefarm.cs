@@ -131,6 +131,11 @@ public static class QuestPrefarm
     }
 
     /// <summary>The items against the dump's rows. Socketed "(Exaltation)" copies are not items.</summary>
+    /// <summary>The loot history's word on items no step has vouched for: an item the log saw you keep is
+    /// LOOTED with that day, whether or not its kill or loot step is marked (an unstarted quest marks none).</summary>
+    public static List<Item> WithLedger(IEnumerable<Item> items, Func<string, DateTime?> lastLooted) =>
+        items.Select(i => i.LootedAt is null && lastLooted(i.Name) is { } at ? i with { Looted = true, LootedAt = at } : i).ToList();
+
     public static List<Row> Check(QuestLines.Quest q, IReadOnlyList<Item> items, IEnumerable<InventoryStore.CarryRow> rows,
         Func<QuestLines.Step, bool> done)
     {
