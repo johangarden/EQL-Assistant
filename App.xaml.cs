@@ -3704,6 +3704,11 @@ public partial class App : Application
                             Check("left-over: an item destroyed since the dump leaves the list, one of several destroyed is one spare less and says so",
                                 leftGone.Select(l => (l.Item, l.Spare)).OrderBy(x => x.Item).SequenceEqual(new[] { ("Cell Key", 1), ("Decrepit Hide", 1) })
                                 && leftGone.First(l => l.Item == "Decrepit Hide").Why.EndsWith("1 destroyed or handed in since the dump", StringComparison.Ordinal));
+                            var gotNow = new Dictionary<string, int> { [QuestLines.Key("Cell Key")] = 1, [QuestLines.Key("Drake Spine")] = 1 };
+                            var leftGot = QuestPrefarm.Leftovers(pq.Quests, pq.QuestsIn("epics"), (q, s) => pq.IsDone(q, s), q => pq.IsComplete(q), lRows.Where(r => r.Name != "Drake Spine").ToList(), null, gotNow);
+                            Check("left-over: an item looted since the dump counts — one more spare beside the dump's copies, and a row of its own when the dump has none",
+                                leftGot.First(l => l.Item == "Cell Key") is { Held: 3, Spare: 2 } gk && gk.Rows[^1] is { Location: "looted since the dump", Count: 1 }
+                                && leftGot.First(l => l.Item == "Drake Spine") is { Held: 1, Spare: 1 } gs && gs.Rows.Count == 1);
                             string dqPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eql-destroyed-" + Guid.NewGuid().ToString("N") + ".json");
                             var dq = new QuestLines(new ConfigService(), null, dqPath);
                             dq.ProcessLine("[Fri Jan 01 15:29:20 2027] You successfully destroyed 1 Cell Key.");
