@@ -731,6 +731,22 @@ public partial class App : Application
                     throw new Exception("tracked cards: a spent item is listed, the count is missing, or the cards panel lists droppers: " + string.Join(" | ", ct));
                 tw.Close();
                 // The droppers panel is its own window: no list, no tracked card — only the mob in front of you.
+                // Gathered ahead: a farm step whose drop is in hand is skipped by UP NEXT, a hand-in never is.
+                {
+                    string gPath = Path.Combine(Path.GetTempPath(), "eql_test_gathered.json");
+                    try { File.Delete(gPath); } catch { /* fresh */ }
+                    var gl = new QuestLines(new ConfigService(), null, gPath);
+                    var gq = gl.Quests.First(q => q.Key == "epic-mag");
+                    bool GDone(QuestLines.Step s) => gl.IsDone(gq, s);
+                    var gItems = QuestPrefarm.Items(gq, GDone);
+                    var page = gItems.First(i => i.Name.Contains("pg. 1"));
+                    var gRows = new List<InventoryStore.CarryRow> { new(page.Name, "", "General 6-Slot1", 1, "bag", 0) };
+                    var got = QuestPrefarm.Gathered(gq, QuestPrefarm.Check(gq, gItems, gRows, GDone), GDone);
+                    if (got.Count != 1 || !got.Single().Loot.Contains(page.Name) || got.Any(s => s.Handin.Count > 0))
+                        throw new Exception("gathered ahead: a held page does not mark its one farm step: " + string.Join(" | ", got.Select(s => s.Title)));
+                    if (QuestPrefarm.Gathered(gq, QuestPrefarm.Check(gq, gItems, new List<InventoryStore.CarryRow>(), GDone), GDone).Count != 0)
+                        throw new Exception("gathered ahead: an empty inventory marks a step");
+                }
                 var th = TrackedDemo(cards: false);
                 th.Show();
                 th.UpdateLayout();
@@ -745,6 +761,8 @@ public partial class App : Application
                 var td = TrackedDemo(allInHand: true);
                 td.Show();
                 td.UpdateLayout();
+                if (!td.CardTexts.Any(t => t.EndsWith("gathered ahead — their drops are in hand")))
+                    throw new Exception("tracked cards: everything in hand, yet PROGRESS names nothing gathered ahead: " + string.Join(" | ", td.CardTexts));
                 if (!td.CardTexts.Contains("Everything in hand · nothing left to gather") || td.CardTexts.Contains("YOU ARE HERE"))
                     throw new Exception("tracked cards: everything in hand is not one line: " + string.Join(" | ", td.CardTexts));
                 td.Close();

@@ -264,7 +264,7 @@ public partial class SkyHelperWindow : Window
         foreach (var q in quests)
         {
             if (PrefarmCard(q, rows, zone) is { } pf) CardsHost.Children.Add(pf);
-            CardsHost.Children.Add(ProgressCard(q));
+            CardsHost.Children.Add(ProgressCard(q, rows));
         }
     }
 
@@ -274,7 +274,7 @@ public partial class SkyHelperWindow : Window
         return new TextBlock { Text = text, Foreground = fg, FontSize = size, FontWeight = weight ?? FontWeights.Normal, Margin = margin ?? default, TextWrapping = TextWrapping.Wrap };
     }
 
-    private (Border Card, StackPanel Body) CardShell(string kind, string quest, string count, double share, Brush barInk)
+    private (Border Card, StackPanel Body) CardShell(string kind, string quest, string count, double share, Brush barInk, double ahead = 0)
     {
         var body = new StackPanel();
         var label = new TextBlock { FontSize = 9.5, FontWeight = FontWeights.Bold };
@@ -290,13 +290,16 @@ public partial class SkyHelperWindow : Window
         head.Children.Add(new TextBlock { Text = quest, Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         body.Children.Add(head);
         var bar = new Grid { Height = 4, Margin = new Thickness(0, 6, 0, 4) };
-        double s = Math.Clamp(share, 0, 1);
+        // Done in the card's ink, then (PROGRESS) what is gathered ahead in gold, then the empty track.
+        double s = Math.Clamp(share, 0, 1), a = Math.Clamp(ahead, 0, 1 - s);
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(s, GridUnitType.Star) });
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - s, GridUnitType.Star) });
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(a, GridUnitType.Star) });
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - s - a, GridUnitType.Star) });
         var track = new Border { Background = Track, CornerRadius = new CornerRadius(2) };
-        Grid.SetColumnSpan(track, 2);
+        Grid.SetColumnSpan(track, 3);
         bar.Children.Add(track);
         if (s > 0) bar.Children.Add(new Border { Background = barInk, CornerRadius = new CornerRadius(2), MinWidth = 3 });
+        if (a > 0) { var ab = new Border { Background = GoldLine, CornerRadius = new CornerRadius(2), MinWidth = 3 }; Grid.SetColumn(ab, 1); bar.Children.Add(ab); }
         body.Children.Add(bar);
         var card = new Border
         {
@@ -375,11 +378,17 @@ public partial class SkyHelperWindow : Window
     }
 
     /// <summary>PROGRESS: steps done, the part you are in, UP NEXT with who and where, the two steps after it.</summary>
-    private Border ProgressCard(QuestLines.Quest q)
+    private Border ProgressCard(QuestLines.Quest q, List<InventoryStore.CarryRow>? dumpRows)
     {
         int done = _lines!.DoneCount(q), of = _lines.RequiredCount(q);
-        var (card, body) = CardShell("PROGRESS", q.Name, $"{done} / {of} steps", of == 0 ? 0 : (double)done / of, Green);
-        var open = q.Steps.Where(s => !s.Optional && !_lines.IsDone(q, s)).Take(3).ToList();
+        // What is gathered ahead is not what comes next: UP NEXT skips a farm step whose drop you hold.
+        bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
+        var gathered = QuestPrefarm.Gathered(q, QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done), dumpRows ?? new List<InventoryStore.CarryRow>(), Done,
+            _lines.HeldSince(_dump?.Stamp ?? DateTime.MinValue)), Done);
+        int ahead = q.Steps.Count(s => !s.Optional && gathered.Contains(s));
+        var (card, body) = CardShell("PROGRESS", q.Name, $"{done} / {of} steps", of == 0 ? 0 : (double)done / of, Green, of == 0 ? 0 : (double)ahead / of);
+        if (ahead > 0) body.Children.Add(Say($"{ahead} more gathered ahead — their drops are in hand", Gold, 10.5));
+        var open = q.Steps.Where(s => !s.Optional && !Done(s) && !gathered.Contains(s)).Take(3).ToList();
         if (open.Count == 0) return card;
         var next = open[0];
         var parts = q.Steps.Select(s => s.Part).Where(p => p.Length > 0).Distinct().ToList();

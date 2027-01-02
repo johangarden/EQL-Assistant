@@ -188,6 +188,24 @@ public static class QuestPrefarm
         return result;
     }
 
+    /// <summary>The steps you have gathered AHEAD (owner, 2 Jan: "the progress tracker says to farm pages but those
+    /// are already farmed"): an undone kill / loot / buy / forage step whose every drop is in hand by the
+    /// prefarm check. Never a hand-in or a combine, never a mob the quest itself calls. Such a step is not
+    /// DONE — the log has not proven it — but it is not what comes next either.</summary>
+    public static HashSet<QuestLines.Step> Gathered(QuestLines.Quest q, IEnumerable<Row> rows, Func<QuestLines.Step, bool> done)
+    {
+        var inHand = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var r in rows) inHand[QuestLines.Key(r.Item.Name)] = r.InHand;
+        var result = new HashSet<QuestLines.Step>();
+        foreach (var s in q.Steps)
+        {
+            if (done(s) || s.Spawned.Length > 0 || Consumed(s).Any()) continue;
+            var names = (WorldKinds.Contains(s.Kind) ? s.Loot.Concat(s.Get) : s.Loot).Select(QuestLines.Key).ToList();
+            if (names.Count > 0 && names.All(k => inHand.TryGetValue(k, out bool have) && have)) result.Add(s);
+        }
+        return result;
+    }
+
     /// <summary>A quest item lying around that no open step wants any more (31 Dec — owner: "we have a
     /// duplicate / left over feature for the sky quests, let's have that for epics / trials as well").
     /// Held = the dump's copies outside what you wear; Wanted = what the open steps of every quest
