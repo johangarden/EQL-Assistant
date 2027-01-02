@@ -842,7 +842,11 @@ these, so merged cross-machine history survives a reset).
   steps after. Rebuilt only when the tracked set, the dump's clock, the zone or the quest engine moved (`_cardsSig`). A PANEL OF THEIR OWN
   (owner, 1 Jan, a day after: the cards had replaced the epic's dropper list and hung on the Quest droppers switch): `SkyHelperWindow` runs in
   two modes — droppers (the IN FRONT OF YOU card) and `cards: true` (the cards alone, placement
-  `trackedquests`, ☰ → Panels → "Tracked quest cards", `TrackedCardsVisible`, carried through the Manager's save). Render `tracked` /
+  `trackedquests`, ☰ → Panels → "Tracked quest cards", `TrackedCardsVisible`, carried through the Manager's save). GATHERED AHEAD
+  (owner, 2 Jan: "the progress tracker says to farm pages but those are already farmed"): `QuestPrefarm.Gathered` = the undone kill /
+  loot / buy / forage steps whose every drop the prefarm check finds in hand (never a hand-in, a combine or a mob the quest calls). They
+  are not DONE — the log has not proven them — but UP NEXT skips them, on the PROGRESS card and in the Quests window; the card says
+  "N more gathered ahead" and draws them as a gold stretch of its bar. Render `tracked` /
   `tracked:done`; checks in the MAIN suite.
 - **No pack notices** (owner, 31 Dec: "remove the amber pre-Kunark warnings"): the epics' and the Trials' `notice` is ""
   in both build scripts, so the amber box above the badges is not drawn; a quest's own `Warning` stays.

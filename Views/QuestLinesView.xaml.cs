@@ -561,7 +561,9 @@ public partial class QuestLinesView : UserControl
         }
 
         // up next
-        var next = _lines.NextStep(q);
+        // A farm step whose drop the prefarm check finds in hand is not what comes next (owner, 2 Jan).
+        var gathered = GatheredSteps(q);
+        var next = q.Steps.FirstOrDefault(s => !s.Optional && !_lines.IsDone(q, s) && !gathered.Contains(s)) ?? _lines.NextStep(q);
         if (next is not null)
         {
             var g = new Grid { Margin = new Thickness(0) };
@@ -704,6 +706,16 @@ public partial class QuestLinesView : UserControl
 
     internal void CheckPrefarmForTest() { _prefarmChecked = true; Refresh(); }
     internal void ShowPrefarmOptionalForTest() { _prefarmOptional = true; Refresh(); }
+
+    /// <summary>The undone farm steps whose drops are in hand by the prefarm check — none without a dump.</summary>
+    private HashSet<QuestLines.Step> GatheredSteps(QuestLines.Quest q)
+    {
+        var rows = _prefarmChecked && QuestLines.IsClassPack(q.Pack) ? DumpRows() : null;
+        if (rows is null) return new HashSet<QuestLines.Step>();
+        bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
+        return QuestPrefarm.Gathered(q, QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done), rows, Done,
+            _dumpCache is { } dc ? _lines!.HeldSince(dc.Stamp) : null), Done);
+    }
 
     /// <summary>The quest's required prefarm items against the dump — null without a dump.</summary>
     private List<QuestPrefarm.Row>? PrefarmRows(QuestLines.Quest q)
