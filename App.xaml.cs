@@ -755,6 +755,16 @@ public partial class App : Application
                         if (!gItems.Any(i => i.Name == part)) throw new Exception("magician epic: no prefarm row for " + part);
                     if (gItems.Any(i => i.Name == "Shovel of Ponz" || i.Name == "Broom of Trilon"))
                         throw new Exception("magician epic: Vira's rewards read as prefarm rows");
+                    // the owner's hand-in of 2 Jan, as the game printed it: the NPC is "Jahsohn Ak`sot" — and a name
+                    // written without the apostrophe is the same taker
+                    string JL(int sec, string body) => $"[{new DateTime(2027, 1, 2, 15, 47, 0).AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
+                    foreach (int pg in new[] { 3, 1, 2 }) gl.ProcessLine(JL(pg, $"You offered 1 Torn Page of Magi`kot pg. {pg} to Jahsohn Ak`sot."));
+                    gl.ProcessLine(JL(4, "You complete the trade with Jahsohn Ak`sot."));
+                    var wordsStep = gq.Steps.First(s => s.Id == "words");
+                    if (!gl.IsDone(gq, wordsStep) || !gl.Started(gq) || gq.Steps.Where(s => s.Part == wordsStep.Part).Any(s => !gl.IsDone(gq, s)))
+                        throw new Exception("magician epic: the three pages handed to Jahsohn Ak`sot do not prove the hand-in and its page steps");
+                    if (QuestLines.Who("Jahsohn Aksot") != QuestLines.Who("Jahsohn Ak`sot") || QuestLines.Who("*Sir Lucan D'Lere") != QuestLines.Who("Sir Lucan D`Lere"))
+                        throw new Exception("quest names: an apostrophe the wiki left out makes another NPC");
                 }
                 var th = TrackedDemo(cards: false);
                 th.Show();
