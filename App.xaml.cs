@@ -746,6 +746,15 @@ public partial class App : Application
                         throw new Exception("gathered ahead: a held page does not mark its one farm step: " + string.Join(" | ", got.Select(s => s.Title)));
                     if (QuestPrefarm.Gathered(gq, QuestPrefarm.Check(gq, gItems, new List<InventoryStore.CarryRow>(), GDone), GDone).Count != 0)
                         throw new Exception("gathered ahead: an empty inventory marks a step");
+                    // the two Temple of Solusek Ro sub-quests are steps of their own, and their parts are prefarm rows
+                    var vira = gq.Steps.Where(s => s.Npc == "Vira" && s.Handin.Count == 4).ToList();
+                    if (vira.Count != 2 || vira.Any(s => s.Kind != "handin")
+                        || !vira.Any(s => s.Get.Contains("Shovel of Ponz")) || !vira.Any(s => s.Get.Contains("Broom of Trilon")))
+                        throw new Exception("magician epic: Vira's two hand-ins are missing");
+                    foreach (string part in new[] { "A Shovel", "Gargoyle Eye", "Hill Giant Toes", "Ruby", "A Broom", "Griffon Feathers", "Cyclops Toes", "Star Ruby" })
+                        if (!gItems.Any(i => i.Name == part)) throw new Exception("magician epic: no prefarm row for " + part);
+                    if (gItems.Any(i => i.Name == "Shovel of Ponz" || i.Name == "Broom of Trilon"))
+                        throw new Exception("magician epic: Vira's rewards read as prefarm rows");
                 }
                 var th = TrackedDemo(cards: false);
                 th.Show();
@@ -3636,7 +3645,7 @@ public partial class App : Application
                     string EL(int sec, string body) => $"[{e0.AddSeconds(sec).ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture)}] {body}";
                     Check("epics: the epics load as their own pack beside the three notable lines; the shadow knight's 33 steps count 20 — 13 are optional",
                         eq.QuestsIn("epics").Count == 16 && eq.QuestsIn("epics").Select(q => q.Classes[0]).Distinct().Count() == 16
-                        && eq.QuestsIn("epics").Sum(q => q.Steps.Count) == 463
+                        && eq.QuestsIn("epics").Sum(q => q.Steps.Count) == 471
                         && eq.QuestsIn("epics").All(q => q.Classes.Count == 1 && q.Reward.Length > 0 && q.Wiki.StartsWith("https://", StringComparison.Ordinal)
                             && (q.RewardStats.Contains("Slot:", StringComparison.Ordinal) || q.Key == "epic-bst") && q.Steps.All(x => x.Part.Length > 0 && x.Title.Length > 0))
                         && eq.QuestsIn("").Count == 3 && shd.Pack == "epics" && shd.Steps.Count == 33

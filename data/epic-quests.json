@@ -6162,33 +6162,200 @@
      ]
     },
     {
-     "id": "shovel",
-     "title": "Quest for the Shovel of Ponz",
-     "kind": "quest",
+     "id": "a-shovel",
+     "title": "Kill a magician in Najena for A Shovel",
+     "kind": "kill",
      "npc": "",
+     "zone": "Najena",
+     "part": "Element of Earth",
+     "killAny": [
+      "a goblin magician",
+      "a magician",
+      "an alligator"
+     ],
+     "loot": [
+      "A Shovel"
+     ],
+     "note": "It identifies as Shovel of Earth. The alligators of Cazic-Thule drop it too."
+    },
+    {
+     "id": "garg-eye",
+     "title": "Kill a gargoyle for a Gargoyle Eye",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Castle Mistmoore",
+     "part": "Element of Earth",
+     "killAny": [
+      "a flouting gargoyle",
+      "a grinning gargoyle",
+      "a jeering gargoyle",
+      "a leering gargoyle",
+      "a sneering gargoyle",
+      "a basalt gargoyle",
+      "a clay gargoyle",
+      "a gargoyle"
+     ],
+     "loot": [
+      "Gargoyle Eye"
+     ],
+     "note": "Also the gargoyles of Lower Guk and the Ocean of Tears."
+    },
+    {
+     "id": "giant-toes",
+     "title": "Kill a hill giant for Hill Giant Toes",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Rathe Mountains",
+     "part": "Element of Earth",
+     "killAny": [
+      "a hill giant",
+      "a nightfall giant"
+     ],
+     "loot": [
+      "Hill Giant Toes"
+     ],
+     "note": "Hill giants in West Commonlands and the Karanas drop them too."
+    },
+    {
+     "id": "ruby",
+     "title": "Buy a Ruby",
+     "kind": "buy",
+     "npc": "A jewelry merchant",
      "zone": "",
      "part": "Element of Earth",
      "get": [
+      "Ruby"
+     ]
+    },
+    {
+     "id": "shovel",
+     "title": "Hand Vira the four shovel parts for the Shovel of Ponz",
+     "kind": "handin",
+     "npc": "Vira",
+     "zone": "Temple of Solusek Ro, the left balcony on the second floor",
+     "part": "Element of Earth",
+     "get": [
       "Shovel of Ponz"
+     ],
+     "handin": [
+      {
+       "name": "Ruby",
+       "count": 1
+      },
+      {
+       "name": "Gargoyle Eye",
+       "count": 1
+      },
+      {
+       "name": "A Shovel",
+       "count": 1
+      },
+      {
+       "name": "Hill Giant Toes",
+       "count": 1
+      }
+     ],
+     "note": "Ask her \"What of the shovel of Ponz?\", then say \"I am interested in the shovel\"."
+    },
+    {
+     "id": "a-broom",
+     "title": "Kill a magician in Najena for A Broom",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Najena",
+     "part": "Element of Earth",
+     "killAny": [
+      "a goblin magician",
+      "a magician",
+      "an alligator"
+     ],
+     "loot": [
+      "A Broom"
+     ],
+     "note": "It identifies as Broom of Air. The alligators of Cazic-Thule drop it too."
+    },
+    {
+     "id": "griffon",
+     "title": "Kill a griffon for Griffon Feathers",
+     "kind": "kill",
+     "npc": "",
+     "zone": "North Karana",
+     "part": "Element of Earth",
+     "killAny": [
+      "a griffon",
+      "a griffawn",
+      "a griffenne",
+      "a griffin"
+     ],
+     "loot": [
+      "Griffon Feathers"
+     ],
+     "note": "The griffins of the Commonlands drop them too."
+    },
+    {
+     "id": "cyclops-toes",
+     "title": "Kill a cyclops for Cyclops Toes",
+     "kind": "kill",
+     "npc": "",
+     "zone": "Ocean of Tears",
+     "part": "Element of Earth",
+     "killAny": [
+      "a cyclops",
+      "a seafury cyclops",
+      "an ancient cyclops"
+     ],
+     "loot": [
+      "Cyclops Toes"
+     ],
+     "note": "Also the cyclopes of the Rathe Mountains and the Karanas."
+    },
+    {
+     "id": "star-ruby",
+     "title": "Buy a Star Ruby",
+     "kind": "buy",
+     "npc": "A jewelry merchant",
+     "zone": "",
+     "part": "Element of Earth",
+     "get": [
+      "Star Ruby"
      ]
     },
     {
      "id": "broom",
-     "title": "Quest for the Broom of Trilon",
-     "kind": "quest",
-     "npc": "",
-     "zone": "",
+     "title": "Hand Vira the four broom parts for the Broom of Trilon",
+     "kind": "handin",
+     "npc": "Vira",
+     "zone": "Temple of Solusek Ro, the left balcony on the second floor",
      "part": "Element of Earth",
      "get": [
       "Broom of Trilon"
-     ]
+     ],
+     "handin": [
+      {
+       "name": "Star Ruby",
+       "count": 1
+      },
+      {
+       "name": "Griffon Feathers",
+       "count": 1
+      },
+      {
+       "name": "A Broom",
+       "count": 1
+      },
+      {
+       "name": "Cyclops Toes",
+       "count": 1
+      }
+     ],
+     "note": "Ask her \"What of the Broom of Trilon?\", then say \"I am interested in the broom\"."
     },
     {
      "id": "e-earth",
      "title": "Hand Tiblner Milnik the four earth items",
      "kind": "handin",
      "npc": "Tiblner Milnik",
-     "zone": "Firiona Vie",
+     "zone": "The Overthere",
      "part": "Element of Earth",
      "get": [
       "Element of Earth"
@@ -6210,7 +6377,8 @@
        "name": "Broom of Trilon",
        "count": 1
       }
-     ]
+     ],
+     "note": "eqlwiki's place for EQ Legends, about 885, -135; in original EverQuest he stood in Firiona Vie."
     },
     {
      "id": "s-water",
