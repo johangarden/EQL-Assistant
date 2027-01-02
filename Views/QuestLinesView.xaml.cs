@@ -286,15 +286,20 @@ public partial class QuestLinesView : UserControl
         NoticeText.Text = notice;
         NoticeBox.Visibility = notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         BuildBadges(all, mine);
-        var quests = all.Where(q => _class.Length > 0 ? OfClass(q, _class) : (Grouped ? "mine" : _lens) switch
+        var quests = all.Where(q => _class.Length > 0 ? OfClass(q, _class) : Grouped ? Started(q) : _lens switch
         {
             "mine" => Fits(q, mine),
             "tracked" => _lines.IsTracked(q),
             _ => true,
         }).ToList();
+        // Yours first: tracked, then the furthest along, the finished ones last (owner, 2 Jan).
+        if (Grouped)
+            quests = quests.OrderBy(q => _lines.IsComplete(q)).ThenByDescending(q => _lines.IsTracked(q))
+                .ThenByDescending(q => _lines.DoneCount(q) / (double)Math.Max(1, _lines.RequiredCount(q))).ToList();
 
         if (_selected is null || all.All(q => q.Key != _selected))
             _selected = (all.FirstOrDefault(q => _lines.IsTracked(q) && !_lines.IsComplete(q))
+                         ?? all.FirstOrDefault(q => Started(q) && !_lines.IsComplete(q))
                          ?? all.FirstOrDefault(q => Fits(q, mine) && !_lines.IsComplete(q))
                          ?? all.FirstOrDefault())?.Key;
 
@@ -341,7 +346,8 @@ public partial class QuestLinesView : UserControl
                 foreach (var c in q.Classes)
                 {
                     bool me = mine.Contains(c);
-                    chips.Children.Add(me ? Badge(c + " · in your combo", Gold, ChipOnLine, ChipOnBg) : Badge(c, Hint, Line));
+                    bool pack = QuestLines.IsClassPack(_pack);   // a class pack never sorts by your combo: a plain class chip
+                    chips.Children.Add(me && !pack ? Badge(c + " · in your combo", Gold, ChipOnLine, ChipOnBg) : Badge(c, Hint, Line));
                 }
             foreach (var p in q.Prereqs)
             {
@@ -381,16 +387,16 @@ public partial class QuestLinesView : UserControl
             card.MouseLeftButtonDown += (_, _) => { _selected = key; _house = false; Refresh(); };
             ListHost.Children.Add(card);
         }
-        // The classes outside your combo, folded to one line each (epics: fifteen classes, three yours).
+        // The classes you have neither tracked nor started, folded to one line each.
         var others = Grouped ? all.Where(q => !quests.Contains(q)).ToList() : new List<QuestLines.Quest>();
         if (others.Count > 0)
         {
             bool open = _othersOpen || quests.Count == 0 || others.Any(q => q.Key == _selected);
             var head = new TextBlock
             {
-                Text = $"{(open ? "▾" : "▸")}  {others.Count} other class{(others.Count == 1 ? "" : "es")}",
+                Text = $"{(open ? "▾" : "▸")}  {others.Count} {(quests.Count > 0 ? "other " : "")}class{(others.Count == 1 ? "" : "es")}",
                 Foreground = Hint, FontSize = 11.5, Cursor = Cursors.Hand, Margin = new Thickness(2, 2, 0, 6),
-                ToolTip = "Quests for classes outside your /who combo",
+                ToolTip = "Quests you have neither ★ tracked nor started",
             };
             head.MouseLeftButtonDown += (_, _) => { _othersOpen = !open; Refresh(); };
             ListHost.Children.Add(head);
@@ -1207,8 +1213,9 @@ public partial class QuestLinesView : UserControl
     internal void SetLensForTest(string lens) { _lens = lens; _class = ""; Refresh(); }
     internal void OpenOthersForTest() { _othersOpen = true; Refresh(); }
     internal IEnumerable<string> PillsForTest => Pills.Children.OfType<Border>().Select(b => (b.Child as TextBlock)?.Text ?? "");
-    /// <summary>A class pack under ALL: your /who combo's quests as cards, the other classes folded to a line each
-    /// — it is how the pack always reads, there is no "Fits my combo" pill (owner, 31 Dec).</summary>
+    /// <summary>A class pack under ALL: the quests you ★ tracked or started as cards, the other classes folded to a
+    /// line each. The /who combo has no say in it (owner, 2 Jan: he works a Magician epic as SHD/SHM/ENC).</summary>
+    private bool Started(QuestLines.Quest q) => _lines!.IsTracked(q) || _lines.DoneCount(q) > 0;
     private bool Grouped => _class.Length == 0 && (_lens == "mine" || (_lens == "all" && QuestLines.IsClassPack(_pack)));
     internal void FlipPartForTest(string questKey, string part) { if (!_partFlips.Add(questKey + "|" + part)) _partFlips.Remove(questKey + "|" + part); Refresh(); }
     private static IEnumerable<string> TextsOf(DependencyObject root)
