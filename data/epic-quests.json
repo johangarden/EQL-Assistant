@@ -5821,9 +5821,9 @@
     },
     {
      "id": "jahsohn-token",
-     "title": "Hand Jahsohn Aksot the Token of Mastery",
+     "title": "Hand Jahsohn Ak`sot the Token of Mastery",
      "kind": "handin",
-     "npc": "Jahsohn Aksot",
+     "npc": "Jahsohn Ak`sot",
      "zone": "West Commonlands",
      "part": "The Beginning",
      "optional": true,
@@ -5878,9 +5878,9 @@
     },
     {
      "id": "words",
-     "title": "Hand Jahsohn Aksot the three torn pages",
+     "title": "Hand Jahsohn Ak`sot the three torn pages",
      "kind": "handin",
-     "npc": "Jahsohn Aksot",
+     "npc": "Jahsohn Ak`sot",
      "zone": "West Commonlands",
      "part": "Words of Magi`kot",
      "get": [

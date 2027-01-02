@@ -757,12 +757,12 @@ def mag():
     S = []
     part("The Beginning", optional=True)
     S += [by_hand("rykas", "Find Rykas for a Token of Mastery", "talk", "Rykas", "Lake Rathetear", get=["Token of Mastery"]),
-          give("jahsohn-token", "Hand Jahsohn Aksot the Token of Mastery", "Jahsohn Aksot", "West Commonlands", ["Token of Mastery"])]
+          give("jahsohn-token", "Hand Jahsohn Ak`sot the Token of Mastery", "Jahsohn Ak`sot", "West Commonlands", ["Token of Mastery"])]
     part("Words of Magi`kot")
     S += [kill("page1", "Kill an enraged dread wolf for page 1", ["enraged dread wolf"], "Kithicor Forest", ["Torn Page of Magi`kot pg. 1"]),
           kill("page2", "Kill tentacle terrors for page 2", ["a tentacle terror"], "Estate of Unrest", ["Torn Page of Magi`kot pg. 2"]),
           kill("page3", "Kill a bloodthirsty ghoul for page 3", ["a bloodthirsty ghoul"], "Lower Guk", ["Torn Page of Magi`kot pg. 3"]),
-          give("words", "Hand Jahsohn Aksot the three torn pages", "Jahsohn Aksot", "West Commonlands",
+          give("words", "Hand Jahsohn Ak`sot the three torn pages", "Jahsohn Ak`sot", "West Commonlands",
                ["Torn Page of Magi`kot pg. 1", "Torn Page of Magi`kot pg. 2", "Torn Page of Magi`kot pg. 3"], get=["Words of Magi`kot"])]
     part("Power of the Elements")
     S += [kill("p-wind", "Kill a gypsy dancer for the Power of Wind", ["a gypsy dancer"], "Castle Mistmoore", ["Power of Wind"]),

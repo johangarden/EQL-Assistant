@@ -186,10 +186,12 @@ public sealed class QuestLines
 
     /// <summary>A mob or NPC name as the log prints it against the wiki's: the game marks quest
     /// NPCs with a leading * ("*Inte Akera", "You have slain *Guard Willia!") and writes
-    /// apostrophes as backticks ("Sir Lucan D`Lere", "Rysva To`Biath").</summary>
+    /// apostrophes as backticks ("Sir Lucan D`Lere", "Rysva To`Biath") — and a wiki may leave the
+    /// apostrophe out altogether (the game's "Jahsohn Ak`sot" was eqlwiki's "Jahsohn Aksot": a
+    /// hand-in nobody took, owner 2 Jan), so apostrophes are dropped on both sides.</summary>
     public static string Who(string name)
     {
-        string w = name.Trim().TrimStart('*').Trim().Replace('`', '\'').Replace('\u2019', '\'');
+        string w = name.Trim().TrimStart('*').Trim().Replace("`", "").Replace("'", "").Replace("\u2019", "");
         return Regex.Replace(w, @"\s+", " ").ToLowerInvariant();
     }
     private sealed record PendingOffer(DateTime At, string ItemKey, int N, string RawLine);
