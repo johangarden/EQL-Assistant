@@ -657,7 +657,7 @@ these, so merged cross-machine history survives a reset).
   a proven step marks the steps that looted / were given / combined what it consumed, recursively —
   never "everything earlier" (parts run side by side); only the last step marks the whole quest. The
   view (`QuestLinesView.Pack`) opens epics on "Fits my combo" and folds the other classes to one line
-  each. In: all 16 classes — 454 steps (Berserker from eqlwiki's narrative walkthrough plus
+  each. In: all 16 classes — 471 steps (the magician's Shovel of Ponz and Broom of Trilon are written out since 2 Jan: eqlwiki's two quest pages, Vira in the Temple of Solusek Ro, the parts' droppers from the item pages; Berserker from eqlwiki's narrative walkthrough plus
   eqprogression; Beastlord from eqlwiki's EQ Legends page, no reward stats — `NO_STATS_YET` in the script). Two more matching laws for unverified names: a mob's leading
   a/an/the is ignored (`KillSeen` — the wiki's "Spiroc Lord" is the game's "The Spiroc Lord") and a said
   keyword matches with or without "?". `Quest.Parallel` (the ranger's Swiftwind + Earthcaller): no step
