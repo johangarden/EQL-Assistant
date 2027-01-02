@@ -765,6 +765,14 @@ public partial class App : Application
                         throw new Exception("magician epic: the three pages handed to Jahsohn Ak`sot do not prove the hand-in and its page steps");
                     if (QuestLines.Who("Jahsohn Aksot") != QuestLines.Who("Jahsohn Ak`sot") || QuestLines.Who("*Sir Lucan D'Lere") != QuestLines.Who("Sir Lucan D`Lere"))
                         throw new Exception("quest names: an apostrophe the wiki left out makes another NPC");
+                    // and the next hand-in, as the game printed it at 16:09 the same day
+                    gl.ProcessLine(JL(1317, "You offered 1 Words of Magi`kot to Rykas."));
+                    gl.ProcessLine(JL(1319, "You offered 1 Words of Mastery to Rykas."));
+                    gl.ProcessLine(JL(1321, "You offered 1 Power of the Elements to Rykas."));
+                    gl.ProcessLine(JL(1322, "You complete the trade with Rykas."));
+                    if (!gl.IsDone(gq, gq.Steps.First(s => s.Id == "orb-power")))
+                        throw new Exception("magician epic: the two Words and the Power of the Elements handed to Rykas do not prove the hand-in: "
+                            + string.Join(" | ", gl.PartialOf(gq, gq.Steps.First(s => s.Id == "orb-power"))));
                 }
                 var th = TrackedDemo(cards: false);
                 th.Show();
@@ -780,6 +788,9 @@ public partial class App : Application
                 var td = TrackedDemo(allInHand: true);
                 td.Show();
                 td.UpdateLayout();
+                // UP NEXT is the hand-in to Duriek: its items are listed, the ones in hand ticked
+                if (!td.CardTexts.Any(t => t.StartsWith("✓ ", StringComparison.Ordinal)) || td.CardTexts.Count(t => t.StartsWith("✓ ", StringComparison.Ordinal) || t.StartsWith("☐ ", StringComparison.Ordinal)) < 2)
+                    throw new Exception("tracked cards: UP NEXT does not list what the hand-in takes: " + string.Join(" | ", td.CardTexts));
                 if (!td.CardTexts.Any(t => t.EndsWith("of them counted from what you hold")))
                     throw new Exception("tracked cards: everything in hand, yet PROGRESS names nothing gathered ahead: " + string.Join(" | ", td.CardTexts));
                 if (!td.CardTexts.Contains("Everything in hand · nothing left to gather") || td.CardTexts.Contains("YOU ARE HERE"))
