@@ -850,8 +850,11 @@ these, so merged cross-machine history survives a reset).
   `tracked:done`; checks in the MAIN suite.
 - **No pack notices** (owner, 31 Dec: "remove the amber pre-Kunark warnings"): the epics' and the Trials' `notice` is ""
   in both build scripts, so the amber box above the badges is not drawn; a quest's own `Warning` stays.
-- **No "Fits my combo" pill** (owner, 31 Dec): a class pack under ALL always reads your /who combo's quests as cards and the
-  other classes folded to a line each (`QuestLinesView.Grouped`); Notable quests shows everything; ★ Tracked stays.
+- **No "Fits my combo" pill, and /who does not sort a class pack** (owner, 31 Dec + 2 Jan: he works a Magician epic as SHD/SHM/ENC and
+  the combo's three still got the cards): a class pack under ALL shows the quests you ★ TRACKED or STARTED (a step done) as cards —
+  undone first, tracked first among them, then the furthest along, finished last — and every other class folded to a line
+  (`QuestLinesView.Grouped` / `Started`); the cards carry a plain class chip, never "in your combo". The badges' blue /who dot and the
+  detail's "in your combo ✓" chip stay. Notable quests shows everything; ★ Tracked stays.
 - **Dungeon Crawl reward card** (28 Dec, mock agreed — `DungeonCrawl` + `DungeonCrawlWindow`, the level-up
   card's sibling: top-centre, never focused, fades after 90 s, a click pins, "Got it" closes). "You have completed
   the Dungeon Crawl and earned reward loot!" opens a chest; for 5 log seconds it takes "You gained reward

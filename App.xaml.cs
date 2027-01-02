@@ -3919,25 +3919,34 @@ public partial class App : Application
                     string vwPath = Path.Combine(Path.GetTempPath(), "eql_test_epics_view.json");
                     try { File.Delete(vwPath); } catch { /* fresh */ }
                     var csE = new ConfigService();
-                    var skyE = new Views.SkyWindow(new SkyQuests(csE, new LootTracker(csE)), null, () => "SHD/SHM/NEC", new QuestLines(csE, null, vwPath))
+                    var qlE = new QuestLines(csE, null, vwPath);
+                    // cards are what you tracked or started, whatever /who says: the necromancer is in the combo and untouched
+                    qlE.SetTracked(qlE.Quests.First(q => q.Key == "epic-shd"), true);
+                    { var q1 = qlE.Quests.First(q => q.Key == "epic-shm"); qlE.Tick(q1, q1.Steps.First(x => !x.Optional)); }
+                    qlE.SetTracked(qlE.Quests.First(q => q.Key == "cab-shm"), true);
+                    { var q2 = qlE.Quests.First(q => q.Key == "cab-shd"); qlE.Tick(q2, q2.Steps.First(x => !x.Optional)); }
+                    var skyE = new Views.SkyWindow(new SkyQuests(csE, new LootTracker(csE)), null, () => "SHD/SHM/NEC", qlE)
                     {
                         WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false,
                     };
                     skyE.Show();
                     skyE.ShowPack("cabilis");
                     var cabTexts = skyE.LinesViewForTest.ListTextsForTest.ToList();
-                    Check("cabilis view: its own tab — a SHD/SHM/NEC sees those three trials as cards, the warrior, monk and beastlord folded, the pack's notice up",
+                    Check("cabilis view: its own tab — the tracked and the started trial are cards, the necromancer of the /who combo folded with the rest, no notice, no combo chip",
                         skyE.Pack == "cabilis" && skyE.LinesViewForTest.Pack == "cabilis" && skyE.LinesViewForTest.NoticeForTest == ""
-                        && cabTexts.Contains("Trial of the Shadow Knight") && cabTexts.Contains("Trial of the Shaman") && cabTexts.Contains("Trial of the Necromancer")
-                        && !cabTexts.Contains("Trial of the Monk") && cabTexts.Any(t => t.Contains("3 other classes", StringComparison.Ordinal)));
+                        && cabTexts.Contains("Trial of the Shadow Knight") && cabTexts.Contains("Trial of the Shaman") && !cabTexts.Contains("Trial of the Necromancer")
+                        && cabTexts.IndexOf("Trial of the Shaman") < cabTexts.IndexOf("Trial of the Shadow Knight")
+                        && !cabTexts.Any(t => t.Contains("in your combo", StringComparison.Ordinal))
+                        && !cabTexts.Contains("Trial of the Monk") && cabTexts.Any(t => t.Contains("4 other classes", StringComparison.Ordinal)));
                     skyE.ShowPack("epics");
                     var epicView = skyE.LinesViewForTest;
                     var listTexts = epicView.ListTextsForTest.ToList();
                     var detail = epicView.DetailTextsForTest.ToList();
-                    Check("epics view: the tab shows the pack — notice up, your combo's epics as cards, the rest folded under \"N other classes\", the shadow knight selected",
+                    Check("epics view: the tab shows the pack — the tracked and the started epic as cards, the rest folded under \"N other classes\", the tracked shadow knight selected",
                         skyE.Pack == "epics" && epicView.Pack == "epics" && epicView.NoticeForTest == ""
                         && listTexts.Contains("Shadow Knight Epic") && listTexts.Contains("Shaman Epic") && !listTexts.Contains("Enchanter Epic")
-                        && !listTexts.Contains("Druid Epic") && listTexts.Any(t => t.Contains(" other classes", StringComparison.Ordinal)) && epicView.SelectedKey == "epic-shd");
+                        && !listTexts.Contains("Druid Epic") && !listTexts.Contains("Necromancer Epic")
+                        && listTexts.Any(t => t.Contains("14 other classes", StringComparison.Ordinal)) && epicView.SelectedKey == "epic-shd");
                     Check("epics view: parts head the steps — five of them, the two optional ones tagged, only the part holding the next step open; the whole-quest warning shows",
                         detail.Count(t => t.StartsWith("PART ", StringComparison.Ordinal)) == 5 && detail.Count(t => t == "OPTIONAL") == 2
                         && detail.Any(t => t.StartsWith("Whole quest: Con INDIFFERENT", StringComparison.Ordinal))
