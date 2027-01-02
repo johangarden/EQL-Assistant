@@ -846,7 +846,7 @@ these, so merged cross-machine history survives a reset).
   (owner, 2 Jan: "the progress tracker says to farm pages but those are already farmed"): `QuestPrefarm.Gathered` = the undone kill /
   loot / buy / forage steps whose every drop the prefarm check finds in hand (never a hand-in, a combine or a mob the quest calls). They
   are not DONE — the log has not proven them — but UP NEXT skips them, on the PROGRESS card and in the Quests window; the card says
-  "N more gathered ahead" and draws them as a gold stretch of its bar. Render `tracked` /
+  "N more gathered ahead" and draws them as a gold stretch of its bar. IN HAND COUNTS (owner, 2 Jan, later: "if the prefarm shows that I have it, it should imply that I killed the npc for the drop"): in the Quests window a gathered step draws as done with a gold "in hand" tag, its switch on, and counts in the ring, the part counts, the class badges and the folded lines (`QuestLinesView.Held` / `DoneOrHeld`, once per refresh); the PROGRESS card's figure is done + held, "N of them counted from what you hold". It is a VIEW count only: `QuestLines.DoneCount` / `Started` / `IsComplete` stay log-proven, held steps never make a quest a card, and a later dump without the item opens the step again. PARTLY on a kill step = evidence seen but the quest not started by a hand-in, a said keyword, a combine or a tick. Render `tracked` /
   `tracked:done`; checks in the MAIN suite.
 - **No pack notices** (owner, 31 Dec: "remove the amber pre-Kunark warnings"): the epics' and the Trials' `notice` is ""
   in both build scripts, so the amber box above the badges is not drawn; a quest's own `Warning` stays.

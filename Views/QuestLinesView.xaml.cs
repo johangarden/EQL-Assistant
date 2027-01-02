@@ -143,7 +143,7 @@ public partial class QuestLinesView : UserControl
         (int Done, int Total) Tally(string abbr)
         {
             var qs = all.Where(q => q.Classes.Contains(abbr, StringComparer.OrdinalIgnoreCase)).ToList();
-            return steps ? (qs.Sum(_lines!.DoneCount), qs.Sum(_lines.RequiredCount)) : (qs.Count(_lines!.IsComplete), qs.Count);
+            return steps ? (qs.Sum(DoneOrHeld), qs.Sum(_lines!.RequiredCount)) : (qs.Count(_lines!.IsComplete), qs.Count);
         }
         var have = SkyWindow.ClassBadges.Where(b => Tally(b.Abbr).Total > 0).ToList();
         BadgeHost.Visibility = have.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -279,6 +279,7 @@ public partial class QuestLinesView : UserControl
     public void Refresh()
     {
         if (_lines is null) return;
+        _held.Clear();
         PaintPills();
         var mine = MyClasses();
         var all = PackQuests();
@@ -295,7 +296,7 @@ public partial class QuestLinesView : UserControl
         // Yours first: tracked, then the furthest along, the finished ones last (owner, 2 Jan).
         if (Grouped)
             quests = quests.OrderBy(q => _lines.IsComplete(q)).ThenByDescending(q => _lines.IsTracked(q))
-                .ThenByDescending(q => _lines.DoneCount(q) / (double)Math.Max(1, _lines.RequiredCount(q))).ToList();
+                .ThenByDescending(q => DoneOrHeld(q) / (double)Math.Max(1, _lines.RequiredCount(q))).ToList();
 
         if (_selected is null || all.All(q => q.Key != _selected))
             _selected = (all.FirstOrDefault(q => _lines.IsTracked(q) && !_lines.IsComplete(q))
@@ -318,7 +319,7 @@ public partial class QuestLinesView : UserControl
         foreach (var q in quests)
         {
             bool sel = q.Key == _selected && !_house;
-            int done = _lines!.DoneCount(q), total = _lines.RequiredCount(q);
+            int done = DoneOrHeld(q), total = _lines!.RequiredCount(q);
             bool complete = _lines.IsComplete(q);
 
             var grid = new Grid();
@@ -405,7 +406,7 @@ public partial class QuestLinesView : UserControl
                 {
                     bool sel = q.Key == _selected;
                     var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(2, 0, 0, 0) };
-                    var count = new TextBlock { Text = $"{_lines!.DoneCount(q)}/{_lines.RequiredCount(q)}", Foreground = Faint, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+                    var count = new TextBlock { Text = $"{DoneOrHeld(q)}/{_lines!.RequiredCount(q)}", Foreground = Faint, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
                     DockPanel.SetDock(count, Dock.Right);
                     row.Children.Add(count);
                     row.Children.Add(new TextBlock
@@ -484,7 +485,7 @@ public partial class QuestLinesView : UserControl
 
     private void BuildDetail(QuestLines.Quest q, HashSet<string> mine)
     {
-        int done = _lines!.DoneCount(q), total = _lines.RequiredCount(q);
+        int done = DoneOrHeld(q), total = _lines!.RequiredCount(q);
 
         // header
         var head = new Grid();
@@ -568,7 +569,7 @@ public partial class QuestLinesView : UserControl
 
         // up next
         // A farm step whose drop the prefarm check finds in hand is not what comes next (owner, 2 Jan).
-        var gathered = GatheredSteps(q);
+        var gathered = Held(q);
         var next = q.Steps.FirstOrDefault(s => !s.Optional && !_lines.IsDone(q, s) && !gathered.Contains(s)) ?? _lines.NextStep(q);
         if (next is not null)
         {
@@ -614,13 +615,13 @@ public partial class QuestLinesView : UserControl
         for (int i = 0; i < q.Steps.Count; i++)
         {
             var s = q.Steps[i];
-            bool isDone = _lines.IsDone(q, s);
+            bool isDone = _lines.IsDone(q, s) || gathered.Contains(s);   // what you hold counts: its kill, loot, purchase is behind you
             if (parted && s.Part != curPart)
             {
                 curPart = s.Part;
                 partNo++;
                 var inPart = q.Steps.Where(x => x.Part == curPart).ToList();
-                if (_leftOnly && inPart.All(x => _lines.IsDone(q, x))) { partOpen = false; hidden += inPart.Count; continue; }
+                if (_leftOnly && inPart.All(x => _lines.IsDone(q, x) || gathered.Contains(x))) { partOpen = false; hidden += inPart.Count; continue; }
                 string flipKey = q.Key + "|" + curPart;
                 partOpen = (next is not null && inPart.Contains(next)) ^ _partFlips.Contains(flipKey);
                 steps.Children.Add(PartHeader(q, curPart, partNo, inPart, partOpen, flipKey));
@@ -712,6 +713,18 @@ public partial class QuestLinesView : UserControl
 
     internal void CheckPrefarmForTest() { _prefarmChecked = true; Refresh(); }
     internal void ShowPrefarmOptionalForTest() { _prefarmOptional = true; Refresh(); }
+
+    private readonly Dictionary<string, HashSet<QuestLines.Step>> _held = new(StringComparer.Ordinal);
+    /// <summary>The quest's steps that are IN HAND (owner, 2 Jan: "if the prefarm shows that I have it, it should imply that I
+    /// killed the npc for the drop"): undone world steps whose every drop the prefarm check finds. They draw as done with
+    /// an IN HAND tag and count in the rings and the part counts; a later dump without the item opens them again. Never
+    /// a hand-in or a combine, and never what makes a quest "started". Worked out once per refresh.</summary>
+    private HashSet<QuestLines.Step> Held(QuestLines.Quest q)
+    {
+        if (!_held.TryGetValue(q.Key, out var set)) _held[q.Key] = set = GatheredSteps(q);
+        return set;
+    }
+    private int DoneOrHeld(QuestLines.Quest q) => _lines!.DoneCount(q) + Held(q).Count(s => !s.Optional);
 
     /// <summary>The undone farm steps whose drops are in hand by the prefarm check — none without a dump.</summary>
     private HashSet<QuestLines.Step> GatheredSteps(QuestLines.Quest q)
@@ -936,7 +949,8 @@ public partial class QuestLinesView : UserControl
         var required = inPart.Where(x => !x.Optional).ToList();
         bool optionalPart = required.Count == 0;
         var counted = optionalPart ? inPart : required;
-        int done = counted.Count(x => _lines!.IsDone(q, x));
+        var heldHere = Held(q);
+        int done = counted.Count(x => _lines!.IsDone(q, x) || heldHere.Contains(x));
         bool complete = !optionalPart && done == counted.Count;
 
         var dock = new DockPanel { Margin = new Thickness(0, no == 1 ? 0 : 6, 0, 8), Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = open ? "Fold this part" : "Show this part's steps" };
@@ -1002,6 +1016,7 @@ public partial class QuestLinesView : UserControl
     private FrameworkElement StepCard(QuestLines.Quest q, QuestLines.Step s, int no, bool done, bool current, bool connect)
     {
         var mark = _lines!.MarkOf(q, s);
+        bool proven = _lines.IsDone(q, s), inHand = !proven && Held(q).Contains(s);
         var row = new Grid { Margin = new Thickness(0, connect ? 4 : 0, 0, 8) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(34) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
@@ -1125,8 +1140,9 @@ public partial class QuestLinesView : UserControl
                 ? (s.ClickText.Length > 0 ? $"Right-clicking {s.Click} prints a line the log reads — flip this only if it didn't" : $"The log can't see a right-click — flip this once you've clicked {s.Click}")
                 : "Tick a step the log missed; a step the log proved itself stays ticked (Data → reset clears it)",
         };
+        if (inHand) sw.ToolTip = "Counted because you hold what this step yields — it opens again if a later inventory dump no longer has it";
         sw.Checked += (_, _) => { if (!done) _lines.Tick(q, s); };
-        sw.Unchecked += (_, _) => { if (done && !_lines.Untick(q, s)) sw.IsChecked = true; };
+        sw.Unchecked += (_, _) => { if (inHand || (done && !_lines.Untick(q, s))) sw.IsChecked = true; };
         DockPanel.SetDock(sw, Dock.Right);
         ev.Children.Add(sw);
         var evText = new TextBlock { FontSize = 10.5, Foreground = Faint, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
@@ -1135,6 +1151,11 @@ public partial class QuestLinesView : UserControl
             evText.Inlines.Add(EvTag(mark.How == "you" ? "you" : mark.How == "implied" ? "implied" : "auto",
                 mark.How == "you" ? Gold : Green));
             evText.Inlines.Add(new System.Windows.Documents.Run(" " + (mark.How == "auto" ? mark.Evidence : mark.Evidence + $" · {mark.When:d MMM HH:mm}")));
+        }
+        else if (inHand)
+        {
+            evText.Inlines.Add(EvTag("in hand", Gold));
+            evText.Inlines.Add(new System.Windows.Documents.Run(" you hold " + Join(QuestPrefarm.Yields(s)) + (partial.Count > 0 ? " · " + string.Join(" · ", _lines.EvidenceOf(q, s)) : " — by your inventory dump and the loot since")));
         }
         else if (partial.Count > 0)
         {

@@ -386,8 +386,9 @@ public partial class SkyHelperWindow : Window
         var gathered = QuestPrefarm.Gathered(q, QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done), dumpRows ?? new List<InventoryStore.CarryRow>(), Done,
             _lines.HeldSince(_dump?.Stamp ?? DateTime.MinValue)), Done);
         int ahead = q.Steps.Count(s => !s.Optional && gathered.Contains(s));
-        var (card, body) = CardShell("PROGRESS", q.Name, $"{done} / {of} steps", of == 0 ? 0 : (double)done / of, Green, of == 0 ? 0 : (double)ahead / of);
-        if (ahead > 0) body.Children.Add(Say($"{ahead} more gathered ahead — their drops are in hand", Gold, 10.5));
+        // What you hold counts as done, like in the Quests window (owner, 2 Jan); the gold stretch of the bar is that share.
+        var (card, body) = CardShell("PROGRESS", q.Name, $"{done + ahead} / {of} steps", of == 0 ? 0 : (double)done / of, Green, of == 0 ? 0 : (double)ahead / of);
+        if (ahead > 0) body.Children.Add(Say($"{ahead} of them counted from what you hold", Gold, 10.5));
         var open = q.Steps.Where(s => !s.Optional && !Done(s) && !gathered.Contains(s)).Take(3).ToList();
         if (open.Count == 0) return card;
         var next = open[0];
