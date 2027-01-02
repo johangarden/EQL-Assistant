@@ -52,7 +52,7 @@ public sealed class ResistBook
     };
     private static readonly Regex TimestampPrefix = new(@"^\[(?<ts>.+?)\]\s?", RegexOptions.Compiled);
     private static readonly Regex ConRx = new(
-        @"^(?<mob>.+?) (?:scowls at you|glowers at you|glares at you|regards you|looks upon you|judges you|kindly considers you|looks)\b.*\(Lvl: (?<lvl>\d+)\)",
+        @"^(?<mob>.+?)(?: - [^-]+ -)? (?:scowls at you|glowers at you|glares at you|regards you|looks upon you|judges you|kindly considers you|looks)\b.*\(Lvl: (?<lvl>\d+)\)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private readonly string _path;

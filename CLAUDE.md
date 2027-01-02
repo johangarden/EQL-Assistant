@@ -910,6 +910,7 @@ Timestamps: `[ddd MMM d(d) HH:mm:ss yyyy] `. Key bodies (see
   RUNS `You gain experience (with a bonus)! (N%)` (27 Nov: unread by both the combat text and the
   session panel, so XP "stopped" when a bonus began). One opening for both readers,
   `CombatParser.XpHead`; any bracketed note before the "!" is let through.
+- Con: `<mob> <regard verb> … (Lvl: N)` — and for some mobs the game puts a TAG between name and regard: `Gorgalosk - a rare creature - regards you indifferently -- … (Lvl: 60)` (2 Jan: the quest dropper card, the charm book and the resist book all read the tag as part of the name or not at all; the three con regexes now skip `(?: - [^-]+ -)?`).
 - Casts: `You begin casting <Spell> <rank>.` · deaths: `You have slain <mob>!`
   / `<mob> has been slain by <who>!` · zone: `You have entered <zone>.` ·
   crits: ` (Critical)` suffix · loot: `You looted a <item> from <mob>'s corpse...`

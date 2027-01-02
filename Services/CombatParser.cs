@@ -888,7 +888,7 @@ public sealed class CombatParser
     // you, ready to attack -- ... (Lvl: 40)" — mob first, a small set of
     // regard verbs, "(Lvl: N)" anchoring the tail.
     private static readonly Regex ConRx = new(
-        @"^(?<mob>.+?) (?:scowls at you|glowers at you|glares at you|regards you"
+        @"^(?<mob>.+?)(?: - [^-]+ -)? (?:scowls at you|glowers at you|glares at you|regards you"   // "X - a rare creature - regards you…"
         + @"|looks upon you|judges you|kindly considers you)\b.*\(Lvl: (?<lvl>\d+)\)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 

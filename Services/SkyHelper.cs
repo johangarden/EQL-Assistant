@@ -86,7 +86,8 @@ public sealed class SkyHelper
             _mobs.Add(new MobWatch
             {
                 Name = name,
-                ConRx = new Regex($@"^{n} (?:{ConVerbs})\b.*\(Lvl: \d+\)", opts),
+                // "Gorgalosk - a rare creature - regards you…": the game's tag between name and regard (owner, 2 Jan)
+                ConRx = new Regex($@"^{n}(?: - [^-]+ -)? (?:{ConVerbs})\b.*\(Lvl: \d+\)", opts),
                 ActorRx = new Regex(
                     $@"^{n} (?:(?:{Verbs}) |tr(?:y|ies) to \w+ |begins? (?:casting|singing)"
                     + $@"|activates |has taken \d|resisted |healed )", opts),
