@@ -114,7 +114,57 @@ public partial class MainWindow : Window
         Closing += OnClosing;
     }
 
-    private void OnLoaded(object? sender, RoutedEventArgs e)
+    /// <summary>The update check comes BEFORE anything is built (owner, 2 Jan: the panels all came up and
+    /// then closed again for the update). Nothing but this window — empty, transparent — exists yet.</summary>
+    private async void OnLoaded(object? sender, RoutedEventArgs e)
+    {
+        await PreflightUpdateAsync();   // hands off and exits the process when an update is taken
+        StartUp();
+    }
+
+    private bool _preflightAnswered;   // GitHub answered before the panels: the startup flow does not ask again
+    private const int PreflightMs = 3000;
+
+    private async Task PreflightUpdateAsync()
+    {
+        try
+        {
+            var (answered, rel) = await UpdateService.Within(UpdateService.CheckLatestAsync(), PreflightMs);
+            if (!answered) { Log.Info("Update check: no answer in 3 s — the panels load first, the check follows."); return; }
+            _preflightAnswered = true;
+            if (rel is null || !UpdateService.IsNewer(rel.Version))
+            {
+                Log.Info(rel is null ? "Update check: no downloadable release found." : $"Update check: up to date (latest is {rel.Tag}).");
+                return;
+            }
+            Log.Info($"Update available: {rel.Tag} ({rel.AssetName}, {rel.AssetSize / (1024 * 1024)} MB) — asked before the panels load.");
+            if (!AskUpdate(rel)) return;
+            var progress = new Views.UpdateProgressDialog(rel.Tag);
+            progress.Show();
+            string tempExe;
+            try { tempExe = await UpdateService.DownloadAsync(rel, new Progress<double>(progress.SetProgress), progress.Cancellation); }
+            catch (OperationCanceledException) { Log.Info("Update cancelled by user."); return; }
+            catch (Exception ex) { progress.Close(); Log.Error("Update download failed", ex); return; }
+            progress.SetStatus("Restarting…");
+            string target = Environment.ProcessPath!;
+            Log.Info($"Update: handing off to '{tempExe}' -> '{target}' before anything was loaded.");
+            UpdateService.LaunchFinisher(tempExe, target);
+            Environment.Exit(0);   // nothing was loaded, so there is no state to save and no tray to dispose
+        }
+        catch (Exception ex)
+        {
+            _preflightAnswered = true;   // GitHub not reachable: asking again a second later changes nothing
+            Log.Warn("Update check failed: " + ex.Message);
+        }
+    }
+
+    private static bool AskUpdate(ReleaseInfo rel) => ConfirmDialog.Show(null, "Update available",
+        $"EQL Assistant {rel.Tag} is available — you have v{UpdateService.CurrentVersion.ToString(3)}.\n\n" +
+        "Update now? The new version is downloaded, the app restarts itself, " +
+        "and all your settings and history are untouched.",
+        yesText: "Update now", noText: "Later");
+
+    private void StartUp()
     {
         try
         {
@@ -332,15 +382,15 @@ public partial class MainWindow : Window
         lastSeenTick.Tick += (_, _) => SaveLastSeen();
         lastSeenTick.Start();
 
-        // Startup flow: update check FIRST — catching up a log for an app we're
-        // about to replace would be wasted work. Then catch-up ALWAYS runs:
+        // Startup flow: the update check ran before the panels (PreflightUpdateAsync); it is asked
+        // here only when GitHub had not answered by then. Then catch-up ALWAYS runs:
         // log data is the app's foundation, every consumer dedupes, and alerts
         // stay quiet for old lines, so there is no reason to ask.
         var startupFlow = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         startupFlow.Tick += async (_, _) =>
         {
             startupFlow.Stop();
-            await CheckForUpdates(manual: false);
+            if (!_preflightAnswered) await CheckForUpdates(manual: false);   // only when GitHub was too slow before the panels
             if (_updateHandoff) return;
 
             // Give the watcher a moment to resolve which log file to follow.
@@ -402,12 +452,7 @@ public partial class MainWindow : Window
             }
 
             Log.Info($"Update available: {rel.Tag} ({rel.AssetName}, {rel.AssetSize / (1024 * 1024)} MB).");
-            bool yes = ConfirmDialog.Show(null, "Update available",
-                $"EQL Assistant {rel.Tag} is available — you have v{UpdateService.CurrentVersion.ToString(3)}.\n\n" +
-                "Update now? The new version is downloaded, the app restarts itself, " +
-                "and all your settings and history are untouched.",
-                yesText: "Update now", noText: "Later");
-            if (yes) await RunUpdateAsync(rel);
+            if (AskUpdate(rel)) await RunUpdateAsync(rel);
         }
         finally
         {

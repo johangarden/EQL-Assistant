@@ -2806,6 +2806,9 @@ public partial class App : Application
                 && rel.Version == new Version(9, 9, 0, 0));
             Check("update: exe-less release is rejected",
                 UpdateService.ParseRelease("""{"tag_name":"v9.9.0","assets":[{"name":"a.zip","size":1,"browser_download_url":"u"}]}""") is null);
+            Check("update: the startup check waits for an answer only so long — a ready answer is taken, a silent one lets the panels load",
+                UpdateService.Within(Task.FromResult("v"), 50).GetAwaiter().GetResult() is { Answered: true, Value: "v" }
+                && UpdateService.Within(new TaskCompletionSource<string>().Task, 50).GetAwaiter().GetResult() is { Answered: false, Value: null });
             Check("update: newer/equal compare",
                 UpdateService.IsNewer(new Version(99, 0, 0, 0))
                 && !UpdateService.IsNewer(UpdateService.CurrentVersion));

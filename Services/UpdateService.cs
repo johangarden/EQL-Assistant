@@ -28,6 +28,18 @@ public static class UpdateService
     public static Version CurrentVersion { get; } =
         Normalize(Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0, 0));
 
+    /// <summary>The task's answer if it comes within the wait — else "not answered" and the task is left to finish
+    /// unobserved (its failure too). The startup check must never hold the panels back for a slow network.</summary>
+    public static async Task<(bool Answered, T? Value)> Within<T>(Task<T> task, int ms)
+    {
+        if (await Task.WhenAny(task, Task.Delay(ms)).ConfigureAwait(false) != task)
+        {
+            _ = task.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+            return (false, default);
+        }
+        return (true, await task.ConfigureAwait(false));
+    }
+
     public static async Task<ReleaseInfo?> CheckLatestAsync(CancellationToken ct = default)
     {
         using var http = NewClient();
