@@ -192,6 +192,9 @@ public static class QuestPrefarm
     /// are already farmed"): an undone kill / loot / buy / forage step whose every drop is in hand by the
     /// prefarm check. Never a hand-in or a combine, never a mob the quest itself calls. Such a step is not
     /// DONE — the log has not proven it — but it is not what comes next either.</summary>
+    /// <summary>What a world step puts in your bags: its drops, and what a buy / forage / ground step gets.</summary>
+    public static List<string> Yields(QuestLines.Step s) => (WorldKinds.Contains(s.Kind) ? s.Loot.Concat(s.Get) : s.Loot).ToList();
+
     public static HashSet<QuestLines.Step> Gathered(QuestLines.Quest q, IEnumerable<Row> rows, Func<QuestLines.Step, bool> done)
     {
         var inHand = new Dictionary<string, bool>(StringComparer.Ordinal);

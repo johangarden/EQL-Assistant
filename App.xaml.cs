@@ -770,7 +770,7 @@ public partial class App : Application
                 var td = TrackedDemo(allInHand: true);
                 td.Show();
                 td.UpdateLayout();
-                if (!td.CardTexts.Any(t => t.EndsWith("gathered ahead — their drops are in hand")))
+                if (!td.CardTexts.Any(t => t.EndsWith("of them counted from what you hold")))
                     throw new Exception("tracked cards: everything in hand, yet PROGRESS names nothing gathered ahead: " + string.Join(" | ", td.CardTexts));
                 if (!td.CardTexts.Contains("Everything in hand · nothing left to gather") || td.CardTexts.Contains("YOU ARE HERE"))
                     throw new Exception("tracked cards: everything in hand is not one line: " + string.Join(" | ", td.CardTexts));
