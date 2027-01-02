@@ -518,6 +518,8 @@ these, so merged cross-machine history survives a reset).
 
 ## Design rules that keep recurring
 
+- **The update check comes before the panels** (owner, 2 Jan): `MainWindow.OnLoaded` awaits `PreflightUpdateAsync` and only then runs `StartUp` (the old OnLoaded body). GitHub gets 3 s (`UpdateService.Within`); an update taken there downloads, launches the finisher and `Environment.Exit`s — nothing was loaded, so no Close path. No answer in time = the panels load and the old startup-flow check asks once (`_preflightAnswered` false).
+
 - **Types own colors** (`TriggerColors`): buffs blue, HoTs green, DoTs red,
   debuffs yellow, cooldowns purple. No per-trigger color picking. HoTs =
   SHORT rotational heals only (≤120s): the regen line ("You begin to
