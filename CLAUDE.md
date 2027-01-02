@@ -838,7 +838,7 @@ these, so merged cross-machine history survives a reset).
   speaks only about the mob in front of you (`BuildCard`, every pack). PREFARM: "17 / 22", a bar, then ONLY what is
   still to get, by zone, the zone you stand in first and tagged YOU ARE HERE (`ZoneHead` folds "The", a comma tail, a " - " tier
   tail), twelve rows at most, the dump's day and storage count as its foot — the Quests window's own check (`QuestPrefarm.Check`
-  with `HeldSince`); everything in hand = one line. PROGRESS: steps done, the part you are in, UP NEXT with who and where, the two
+  with `HeldSince`); everything in hand = one line. PROGRESS: steps done, the part you are in, UP NEXT with who and where and WHAT IT TAKES (2 Jan: a hand-in's or combine's items, a line each, ticked green when the dump and the loot since hold them), the two
   steps after. Rebuilt only when the tracked set, the dump's clock, the zone or the quest engine moved (`_cardsSig`). A PANEL OF THEIR OWN
   (owner, 1 Jan, a day after: the cards had replaced the epic's dropper list and hung on the Quest droppers switch): `SkyHelperWindow` runs in
   two modes — droppers (the IN FRONT OF YOU card) and `cards: true` (the cards alone, placement

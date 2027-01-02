@@ -788,6 +788,9 @@ public partial class App : Application
                 var td = TrackedDemo(allInHand: true);
                 td.Show();
                 td.UpdateLayout();
+                // UP NEXT is the hand-in to Duriek: its items are listed, the ones in hand ticked
+                if (!td.CardTexts.Any(t => t.StartsWith("✓ ", StringComparison.Ordinal)) || td.CardTexts.Count(t => t.StartsWith("✓ ", StringComparison.Ordinal) || t.StartsWith("☐ ", StringComparison.Ordinal)) < 2)
+                    throw new Exception("tracked cards: UP NEXT does not list what the hand-in takes: " + string.Join(" | ", td.CardTexts));
                 if (!td.CardTexts.Any(t => t.EndsWith("of them counted from what you hold")))
                     throw new Exception("tracked cards: everything in hand, yet PROGRESS names nothing gathered ahead: " + string.Join(" | ", td.CardTexts));
                 if (!td.CardTexts.Contains("Everything in hand · nothing left to gather") || td.CardTexts.Contains("YOU ARE HERE"))

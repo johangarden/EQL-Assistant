@@ -383,8 +383,9 @@ public partial class SkyHelperWindow : Window
         int done = _lines!.DoneCount(q), of = _lines.RequiredCount(q);
         // What is gathered ahead is not what comes next: UP NEXT skips a farm step whose drop you hold.
         bool Done(QuestLines.Step s) => _lines!.IsDone(q, s);
+        var since = _lines.HeldSince(_dump?.Stamp ?? DateTime.MinValue);
         var gathered = QuestPrefarm.Gathered(q, QuestPrefarm.Check(q, QuestPrefarm.Items(q, Done), dumpRows ?? new List<InventoryStore.CarryRow>(), Done,
-            _lines.HeldSince(_dump?.Stamp ?? DateTime.MinValue)), Done);
+            since), Done);
         int ahead = q.Steps.Count(s => !s.Optional && gathered.Contains(s));
         // What you hold counts as done, like in the Quests window (owner, 2 Jan); the gold stretch of the bar is that share.
         var (card, body) = CardShell("PROGRESS", q.Name, $"{done + ahead} / {of} steps", of == 0 ? 0 : (double)done / of, Green, of == 0 ? 0 : (double)ahead / of);
@@ -413,6 +414,16 @@ public partial class SkyHelperWindow : Window
         box.Children.Add(Say("UP NEXT", Green, 9.5, FontWeights.Bold));
         box.Children.Add(Say(next.Title, Brushes.White, 12, FontWeights.SemiBold, new Thickness(0, 1, 0, 0)));
         if (Who(next).Length > 0) box.Children.Add(Say(Who(next), Sub, 10.5));
+        // What the step takes, an item a line (owner, 2 Jan: "list the items needed for the turn in"): ticked green when the
+        // dump and the loot since hold enough of it, a plain box when not — no dump, no verdict.
+        foreach (var need in next.Handin.Concat(next.Bring))
+        {
+            string k = QuestLines.Key(need.Name);
+            int have = (dumpRows?.Where(r => QuestLines.Key(r.Name) == k).Sum(r => Math.Max(1, r.Count)) ?? 0) + (since.TryGetValue(k, out var hs) ? hs.N : 0);
+            bool known = dumpRows is not null, ok = known && have >= Math.Max(1, need.Count);
+            string label = (need.Count > 1 ? need.Count + " × " : "") + need.Name + (known && !ok && need.Count > 1 ? $"  ({Math.Max(0, have)} of {need.Count})" : "");
+            box.Children.Add(Say((ok ? "✓ " : known ? "☐ " : "· ") + label, ok ? Green : Ink, 11, null, new Thickness(0, 2, 0, 0)));
+        }
         body.Children.Add(new Border { BorderBrush = GreenLine, BorderThickness = new Thickness(1), Background = NextBg, CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 5, 8, 6), Margin = new Thickness(0, 7, 0, 0), Child = box });
         foreach (var s in open.Skip(1))
         {
