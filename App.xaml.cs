@@ -4427,6 +4427,14 @@ public partial class App : Application
                     sighted.Count == 2 && sighted[1] == "Gorgalosk");
                 helper.ProcessLine("[x] You have slain a bixie drone!");
                 Check("sky helper: an unrelated mob sights nothing", sighted.Count == 2);
+                {
+                    var tagged = new SkyHelper(sq);   // a helper of its own: a mob is sighted once in two seconds
+                    var seen = new List<string>();
+                    tagged.Sighted += m => seen.Add(m);
+                    tagged.ProcessLine("[x] Gorgalosk - a rare creature - regards you indifferently -- looks like it would wipe the floor with you! (Lvl: 60)");
+                    Check("sky helper: a con with the game's tag between name and regard (- a rare creature -) sights the dropper",
+                        seen is ["Gorgalosk"]);
+                }
                 sq.SetCompleted(voice, true);
                 sighted.Clear();
                 helper.ProcessLine("[x] Keeper of Souls hits YOU for 120 points of damage.");
