@@ -109,6 +109,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Opacity = 0;   // nothing of the bars shows before the update check is through (see OnLoaded)
         Loaded += OnLoaded;
         SourceInitialized += OnSourceInitialized;
         Closing += OnClosing;
@@ -118,8 +119,12 @@ public partial class MainWindow : Window
     /// then closed again for the update). Nothing but this window — empty, transparent — exists yet.</summary>
     private async void OnLoaded(object? sender, RoutedEventArgs e)
     {
+        // This window IS the buff bars, and unlocked it wears its drag handle: invisible until the check is
+        // through (owner, 2 Jan: "one bar showed" beside the update question). StartUp's ApplyOpacity brings it back.
+        Opacity = 0;
         await PreflightUpdateAsync();   // hands off and exits the process when an update is taken
-        StartUp();
+        try { StartUp(); }
+        finally { if (Opacity == 0) Opacity = 1; }
     }
 
     private bool _preflightAnswered;   // GitHub answered before the panels: the startup flow does not ask again
